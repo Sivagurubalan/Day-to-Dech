@@ -1,0 +1,34 @@
+{
+  "expo": {
+    "name": "Day-to-Dech",
+    "slug": "day-to-dech",
+    "scheme": "daytodech",
+    "version": "0.2.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "icon": "./assets/brand/logo-dark.jpg",
+    "splash": {
+      "image": "./assets/brand/logo-dark.jpg",
+      "resizeMode": "contain",
+      "backgroundColor": "#0D0C0B"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.daytodech.app"
+    },
+    "android": {
+      "package": "com.daytodech.app",
+      "versionCode": 2,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/brand/logo-dark.jpg",
+        "backgroundColor": "#0D0C0B"
+      },
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION",
+        "POST_NOTIFICATIONS",
+        "INTERNET"
+      ]
+    }
+  }
+}

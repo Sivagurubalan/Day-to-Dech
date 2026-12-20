@@ -1,0 +1,21 @@
+{
+  "name": "routine",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Routine — personal routine enforcer with an AI email inbox",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "mobile": "npm run start -w @routine/mobile",
+    "api": "npm run dev -w @routine/api",
+    "web": "npm run web -w @routine/mobile",
+    "db:generate": "npm run prisma:generate -w @routine/api",
+    "db:migrate": "npm run prisma:migrate -w @routine/api",
+    "db:seed": "npm run prisma:seed -w @routine/api"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

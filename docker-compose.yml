@@ -1,0 +1,13 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: routine
+      POSTGRES_PASSWORD: routine
+      POSTGRES_DB: routine
+    ports:
+      - "5432:5432"
+    volumes:
+      - routine_pg:/var/lib/postgresql/data
+volumes:
+  routine_pg:

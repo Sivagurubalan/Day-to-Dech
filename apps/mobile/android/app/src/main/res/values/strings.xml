@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Day-to-Dech</string>
+    <string name="title_activity_main">Day-to-Dech</string>
+    <string name="package_name">com.daytodech.app</string>
+    <string name="custom_url_scheme">daytodech</string>
+</resources>

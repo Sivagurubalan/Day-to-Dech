@@ -444,7 +444,7 @@ export const useAppStore = create<AppState>()(
         pinHash: DEFAULT_VAULT_PIN_HASH,
       },
       lastFocusCategory: "work",
-      themeMode: "light",
+      themeMode: "dark",
       lastSyncSuccessAt: null,
       drafts: { ...EMPTY_DRAFTS },
       authSession: null,
@@ -1176,7 +1176,11 @@ export const useAppStore = create<AppState>()(
             recentNotesCount: state.notes.length,
             activeSessionCategory: state.activeSession?.category ?? null,
           },
-          { openaiKey: state.openaiApiKey, geminiKey: state.geminiApiKey },
+          {
+            openaiKey: state.openaiApiKey,
+            geminiKey: state.geminiApiKey,
+            authToken: state.authSession?.accessToken,
+          },
         );
 
         const assistantMsg: CompanionMessage = {

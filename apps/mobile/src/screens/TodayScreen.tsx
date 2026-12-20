@@ -98,82 +98,85 @@ const ActiveTimerCard = memo(function ActiveTimerCard({
     onSaved("Focus session completed and logged");
   };
 
+  const elapsedRingPercent = activeSession
+    ? Math.min(100, Math.round(((sessionSeconds % 1500) / 1500) * 100))
+    : 72;
+
   return (
     <Card
-      variant="cyan"
-      style={activeSession ? { borderColor: colors.primary, borderWidth: 1.5 } : undefined}
+      variant="silver"
+      style={activeSession ? { borderColor: colors.primaryStrong, borderWidth: 1.25 } : undefined}
     >
-      <SectionTitle
-        title={activeSession ? "Active Focus Session" : "Focus Block"}
-        icon="clock"
-        right={
-          activeSession ? (
-            <Badge label="IN SESSION" icon="radio" tone="primary" />
-          ) : (
-            <Badge label="READY" tone="silver" />
-          )
-        }
-      />
-
-      {activeSession ? (
+      <View style={styles.focusRingRow}>
         <View
           style={[
-            styles.timerBox,
-            { backgroundColor: colors.bg, borderColor: colors.line },
+            styles.focusRingOuter,
+            {
+              borderColor: colors.line,
+            },
           ]}
+          accessibilityLabel={`Focus timer, ${formatTimer(sessionSeconds)}`}
         >
-          <Text style={[styles.timerReadout, { color: colors.primaryStrong }]}>
-            {formatTimer(sessionSeconds)}
-          </Text>
           <View
             style={[
-              styles.categoryPill,
-              { borderColor: colors.lineStrong, backgroundColor: colors.surface },
+              styles.focusRingArc,
+              {
+                borderTopColor: colors.primaryStrong,
+                borderRightColor: colors.primaryStrong,
+                borderBottomColor: elapsedRingPercent > 50 ? colors.primaryStrong : "transparent",
+                borderLeftColor: elapsedRingPercent > 75 ? colors.primaryStrong : "transparent",
+              },
             ]}
-          >
-            <Feather
-              name={CATEGORY_ICON_MAP[activeSession.category]}
-              size={14}
-              color={CATEGORY_META[activeSession.category].color}
-            />
-            <Text style={[ty.caption, { fontWeight: "700", color: colors.ink }]}>
-              {CATEGORY_META[activeSession.category].label}
-            </Text>
-          </View>
-          <Button
-            label="Complete & Save Session"
-            icon="check-circle"
-            tone="primary"
-            style={{ marginTop: tokens.space[12], width: "100%" }}
-            onPress={handleStop}
           />
-        </View>
-      ) : (
-        <View style={{ gap: tokens.space[8] }}>
-          <Text style={ty.caption}>
-            Smart default: {CATEGORY_META[selectedCategory].label}
+          <Text style={[styles.focusRingReadout, { color: colors.ink }]}>
+            {activeSession ? formatTimer(sessionSeconds) : "25:00"}
           </Text>
-          <Row>
-            {(["work", "focus", "health", "admin", "chores", "social"] as TaskCategory[]).map(
-              (cat) => (
-                <Chip
-                  key={cat}
-                  label={CATEGORY_META[cat].label.split(" ")[0]}
-                  dotColor={CATEGORY_META[cat].color}
-                  selected={selectedCategory === cat}
-                  onPress={() => setSelectedCategory(cat)}
-                />
-              ),
-            )}
-          </Row>
-          <Button
-            label={`Begin ${CATEGORY_META[selectedCategory].label}`}
-            icon="play"
-            tone="primary"
-            onPress={() => startSession(selectedCategory)}
-          />
         </View>
-      )}
+
+        <View style={{ flex: 1, gap: 6 }}>
+          <Text style={ty.caption}>Focus block</Text>
+          <Text style={[ty.title, { fontSize: 18 }]}>
+            {activeSession
+              ? CATEGORY_META[activeSession.category].label
+              : CATEGORY_META[selectedCategory].label}
+          </Text>
+          {activeSession ? (
+            <Button
+              label="Complete & Save"
+              icon="check-circle"
+              tone="primary"
+              size="sm"
+              style={{ alignSelf: "flex-start", marginTop: 4 }}
+              onPress={handleStop}
+            />
+          ) : (
+            <Button
+              label="Start Focus"
+              icon="play"
+              tone="primary"
+              size="sm"
+              style={{ alignSelf: "flex-start", marginTop: 4 }}
+              onPress={() => startSession(selectedCategory)}
+            />
+          )}
+        </View>
+      </View>
+
+      {!activeSession ? (
+        <Row style={{ marginTop: 4 }}>
+          {(["work", "focus", "health", "admin", "chores", "social"] as TaskCategory[]).map(
+            (cat) => (
+              <Chip
+                key={cat}
+                label={CATEGORY_META[cat].label.split(" ")[0]}
+                dotColor={CATEGORY_META[cat].color}
+                selected={selectedCategory === cat}
+                onPress={() => setSelectedCategory(cat)}
+              />
+            ),
+          )}
+        </Row>
+      ) : null}
     </Card>
   );
 });
@@ -324,29 +327,36 @@ export function TodayScreen({ onNavigate }: { onNavigate?: (tab: string) => void
       icon: "book-open",
       render: () => (
         <>
-          <Card variant="silver">
-            <BrandCrest size="md" />
-            <Row style={{ gap: tokens.space[8] }}>
-              <Button
-                label="Ask Your Companion"
-                icon="message-circle"
-                tone="primary"
-                size="sm"
-                style={{ flex: 1 }}
-                onPress={() => goToTab("Companion")}
-              />
-              <Button
-                label="Services"
-                icon="grid"
-                tone="cyanOutline"
-                size="sm"
-                style={{ flex: 1 }}
-                onPress={() => goToTab("Services")}
-              />
-            </Row>
-          </Card>
+          <ActiveTimerCard onSaved={(msg) => showToast(msg)} />
 
           <WeekCalendarStrip days={weekDays} />
+
+          {/* Nearby District News Spotlight Card */}
+          {localNews.length > 0 ? (
+            <Card variant="silver" style={{ gap: tokens.space[8] }}>
+              <Text style={ty.caption}>
+                Nearby · {userLocation.district || userLocation.city || "Your district"}
+              </Text>
+              <Text style={[ty.title, { fontSize: 17, lineHeight: 23 }]}>
+                {localNews[0].title}
+              </Text>
+              <Row style={{ gap: tokens.space[8], marginTop: 4 }}>
+                <Button
+                  label="Read story"
+                  icon="book-open"
+                  tone="secondary"
+                  size="sm"
+                  onPress={() => openStoryAt(0)}
+                />
+                <Button
+                  label="All local news"
+                  tone="ghost"
+                  size="sm"
+                  onPress={() => setActivePage(2)}
+                />
+              </Row>
+            </Card>
+          ) : null}
 
           {/* Ask Address / GPS Location Prompt when not yet set */}
           {!hasLocation ? (
@@ -964,6 +974,34 @@ const styles = StyleSheet.create({
     fontStyle: "italic",
     fontSize: 18,
     lineHeight: 26,
+  },
+  focusRingRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 18,
+  },
+  focusRingOuter: {
+    width: 104,
+    height: 104,
+    borderRadius: 52,
+    borderWidth: 7,
+    alignItems: "center",
+    justifyContent: "center",
+    position: "relative",
+  },
+  focusRingArc: {
+    position: "absolute",
+    top: -7,
+    left: -7,
+    width: 104,
+    height: 104,
+    borderRadius: 52,
+    borderWidth: 7,
+  },
+  focusRingReadout: {
+    fontSize: 17,
+    fontWeight: "800",
+    fontVariant: ["tabular-nums"],
   },
   timerBox: {
     paddingVertical: tokens.space[16],

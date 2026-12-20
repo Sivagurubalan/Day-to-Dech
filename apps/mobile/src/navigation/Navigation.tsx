@@ -46,7 +46,7 @@ class TabErrorBoundary extends React.Component<
               this.setState({ hasError: false });
               this.props.onReset();
             }}
-            style={{ backgroundColor: "#B45D3B", paddingHorizontal: 16, paddingVertical: 10, borderRadius: 8 }}
+            style={{ backgroundColor: "#2A5FE8", paddingHorizontal: 16, paddingVertical: 10, borderRadius: 14 }}
           >
             <Text style={{ color: "#FFFFFF", fontWeight: "600" }}>Return Home</Text>
           </Pressable>
@@ -350,23 +350,26 @@ export function NavigationShell() {
             styles.tabBarOuter,
             {
               backgroundColor: isDark
-                ? "rgba(22, 20, 18, 0.68)"
-                : "rgba(255, 255, 255, 0.66)",
+                ? "rgba(13, 21, 41, 0.78)"
+                : "rgba(255, 255, 255, 0.82)",
               borderColor: isDark
-                ? "rgba(255, 255, 255, 0.15)"
-                : "rgba(255, 255, 255, 0.78)",
+                ? "rgba(255, 255, 255, 0.12)"
+                : "rgba(42, 95, 232, 0.16)",
             },
             Platform.OS === "web" &&
               ({
-                backdropFilter: "blur(22px) saturate(165%)",
-                WebkitBackdropFilter: "blur(22px) saturate(165%)",
+                backgroundImage: isDark
+                  ? "linear-gradient(160deg, rgba(255,255,255,0.09), rgba(255,255,255,0.035))"
+                  : undefined,
+                backdropFilter: "blur(18px) saturate(160%)",
+                WebkitBackdropFilter: "blur(18px) saturate(160%)",
                 boxShadow: isDark
-                  ? "0 10px 32px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.12)"
-                  : "0 10px 32px rgba(72, 60, 44, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.85)",
+                  ? "0 20px 50px rgba(0, 0, 0, 0.50)"
+                  : "0 14px 36px rgba(15, 30, 66, 0.12)",
               } as ViewStyle),
           ]}
         >
-          <BlurView intensity={58} tint={isDark ? "dark" : "light"} style={StyleSheet.absoluteFill} />
+          <BlurView intensity={54} tint={isDark ? "dark" : "light"} style={StyleSheet.absoluteFill} />
           <View style={styles.tabBarInner}>
             {BOTTOM_TABS.map((tab) => {
               const isActive = activeTab === tab.key;
@@ -383,37 +386,29 @@ export function NavigationShell() {
                   onPress={() => navigate(tab.key)}
                   style={({ pressed }) => [
                     styles.tabButton,
+                    isActive && {
+                      backgroundColor: isDark
+                        ? "rgba(79, 141, 255, 0.20)"
+                        : "rgba(42, 95, 232, 0.12)",
+                    },
                     Platform.OS === "web" && ({ cursor: "pointer" } as ViewStyle),
                     pressed && { opacity: 0.78 },
                   ]}
                 >
-                  <View
-                    style={[
-                      styles.iconPill,
-                      isActive && {
-                        backgroundColor: isDark
-                          ? "rgba(217, 134, 96, 0.22)"
-                          : "rgba(180, 93, 59, 0.14)",
-                        borderWidth: 1,
-                        borderColor: isDark
-                          ? "rgba(217, 134, 96, 0.45)"
-                          : "rgba(180, 93, 59, 0.34)",
-                      },
-                    ]}
-                  >
+                  <View style={styles.iconPill}>
                     <Feather
                       name={tab.icon}
-                      size={18}
-                      color={isActive ? colors.primaryStrong : colors.inkMuted}
+                      size={19}
+                      color={isActive ? (isDark ? "#FFFFFF" : colors.primary) : colors.inkMuted}
                     />
                     {tab.key === "AI Inbox" && vaultLocked ? (
                       <View
                         style={[
                           styles.lockDot,
-                          { backgroundColor: colors.ink, borderColor: colors.bgElevated },
+                          { backgroundColor: colors.primaryStrong, borderColor: colors.bg },
                         ]}
                       >
-                        <Feather name="lock" size={8} color={colors.bg} />
+                        <Feather name="lock" size={8} color="#FFFFFF" />
                       </View>
                     ) : badgeCount > 0 ? (
                       <View
@@ -434,7 +429,7 @@ export function NavigationShell() {
                     style={[
                       styles.tabLabel,
                       {
-                        color: isActive ? colors.primaryStrong : colors.inkMuted,
+                        color: isActive ? (isDark ? "#FFFFFF" : colors.primary) : colors.inkMuted,
                         fontWeight: isActive ? "700" : "600",
                       },
                     ]}
@@ -471,15 +466,16 @@ const styles = StyleSheet.create({
   },
   tabBarOuter: {
     position: "relative",
-    width: "95%",
+    width: "94%",
     maxWidth: 640,
     alignSelf: "center",
     alignItems: "center",
     borderWidth: 1,
-    borderRadius: 24,
-    marginBottom: tokens.space[8],
-    paddingVertical: tokens.space[8],
-    paddingHorizontal: tokens.space[8],
+    borderRadius: 26,
+    marginBottom: tokens.space[12],
+    paddingVertical: 6,
+    paddingHorizontal: 6,
+    height: 68,
     overflow: "hidden",
   },
   tabBarInner: {
@@ -487,13 +483,14 @@ const styles = StyleSheet.create({
     width: "100%",
     maxWidth: 660,
     alignItems: "center",
-    justifyContent: "space-between",
+    justifyContent: "space-around",
   },
   tabButton: {
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
-    minHeight: 50,
+    height: 52,
+    borderRadius: 18,
     gap: 3,
   },
   iconPill: {

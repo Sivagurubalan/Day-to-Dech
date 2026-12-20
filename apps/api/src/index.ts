@@ -75,15 +75,43 @@ const accountDeleteParamsSchema = z.object({
   accountId: z.string().min(1).max(120).regex(/^[a-zA-Z0-9_-]+$/),
 });
 
+const RUNTIME_ENCRYPTION_FALLBACK_KEY = crypto.randomBytes(32);
+
+function resolveEncryptionKey(): Buffer {
+  const configured = process.env.TOKEN_ENCRYPTION_KEY?.trim();
+  if (configured && configured.length >= 16) {
+    return crypto.createHash("sha256").update(configured).digest();
+  }
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("TOKEN_ENCRYPTION_KEY (min 16 chars) is required in production.");
+  }
+  return RUNTIME_ENCRYPTION_FALLBACK_KEY;
+}
+
 export function encryptAtRest(plainText: string): string {
-  const secretKey = (process.env.TOKEN_ENCRYPTION_KEY || "32-byte-key-replace-in-production!!")
-    .padEnd(32)
-    .slice(0, 32);
-  const iv = crypto.randomBytes(16);
-  const cipher = crypto.createCipheriv("aes-256-cbc", Buffer.from(secretKey), iv);
+  const key = resolveEncryptionKey();
+  const iv = crypto.randomBytes(12);
+  const cipher = crypto.createCipheriv("aes-256-gcm", key, iv);
   let encrypted = cipher.update(plainText, "utf8", "hex");
   encrypted += cipher.final("hex");
-  return `${iv.toString("hex")}:${encrypted}`;
+  const authTag = cipher.getAuthTag().toString("hex");
+  return `v2:${iv.toString("hex")}:${authTag}:${encrypted}`;
+}
+
+export function decryptAtRest(payload: string): string {
+  if (!payload.startsWith("v2:")) {
+    throw new Error("Unsupported or legacy unauthenticated ciphertext.");
+  }
+  const [, ivHex, tagHex, dataHex] = payload.split(":");
+  if (!ivHex || !tagHex || !dataHex) {
+    throw new Error("Malformed encrypted payload.");
+  }
+  const key = resolveEncryptionKey();
+  const decipher = crypto.createDecipheriv("aes-256-gcm", key, Buffer.from(ivHex, "hex"));
+  decipher.setAuthTag(Buffer.from(tagHex, "hex"));
+  let plain = decipher.update(dataHex, "hex", "utf8");
+  plain += decipher.final("utf8");
+  return plain;
 }
 
 export async function fetchConnectedMailbox(_userId: string) {
@@ -151,7 +179,46 @@ export async function buildApp(options: BuildAppOptions = {}) {
   >();
   const app = Fastify({ logger: options.enableCron !== false });
 
-  await app.register(cors, { origin: true });
+  await app.register(cors, {
+    origin: (origin, cb) => {
+      if (!origin) return cb(null, true);
+      if (
+        /^https?:\/\/(localhost|127\.0\.0\.1|10\.0\.2\.2)(:\d+)?$/i.test(origin) ||
+        origin === "capacitor://localhost" ||
+        origin === "https://localhost" ||
+        origin === "http://localhost"
+      ) {
+        return cb(null, true);
+      }
+      const allowed = (process.env.ALLOWED_WEB_ORIGINS || "")
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+      if (allowed.includes(origin)) {
+        return cb(null, true);
+      }
+      return cb(new Error("Origin not permitted by CORS policy"), false);
+    },
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+  });
+
+  app.addHook("onSend", async (req, reply, payload) => {
+    reply.header("X-Content-Type-Options", "nosniff");
+    reply.header("X-Frame-Options", "DENY");
+    reply.header("Referrer-Policy", "no-referrer");
+    reply.header("X-Permitted-Cross-Domain-Policies", "none");
+    reply.header("Permissions-Policy", "camera=(self), geolocation=(self), microphone=()");
+    if (process.env.NODE_ENV === "production") {
+      reply.header("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+    }
+    if (req.url.startsWith("/v1/")) {
+      reply.header("Cache-Control", "no-store, no-cache, must-revalidate, private");
+      reply.header("Pragma", "no-cache");
+    }
+    return payload;
+  });
   await app.register(rateLimit, {
     global: true,
     max: 120,
@@ -1253,12 +1320,14 @@ export async function buildApp(options: BuildAppOptions = {}) {
   });
 
   // ---------------------------------------------------------------------------
-  // Server AI Proxy (keeps OpenAI key strictly on backend)
+  // Server AI Proxy (authenticated; keeps OpenAI key strictly on backend)
   // ---------------------------------------------------------------------------
   app.post(
     "/v1/companion/ask",
     { config: { rateLimit: { max: 20, timeWindow: "1 minute" } } },
     async (req, reply) => {
+      const authUser = await requireAuth(req, reply, db);
+      if (!authUser) return;
       const body = z
         .object({
           question: z.string().min(1).max(1200),

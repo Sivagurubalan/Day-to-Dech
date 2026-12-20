@@ -122,9 +122,13 @@ export function AlertsScreen() {
 
   return (
     <Screen
-      eyebrow="Escalation Protocol"
-      title="Alerts & Reminders"
-      subtitle={`${pendingEvents.length} pending · ${reminders.filter((r) => r.enabled).length} active schedules`}
+      eyebrow="Day-to-Dech Escalation"
+      title="Alerts"
+      subtitle={
+        pendingEvents.length > 0
+          ? `${pendingEvents.length} needs your answer`
+          : `${reminders.filter((r) => r.enabled).length} active schedules`
+      }
       bottomBar={
         toast ? (
           <ToastBar
@@ -135,83 +139,57 @@ export function AlertsScreen() {
         ) : undefined
       }
     >
-      <Card variant="silver">
-        <Row style={{ justifyContent: "space-between", gap: tokens.space[8] }}>
-          <Row style={{ gap: tokens.space[8] }}>
-            <Feather name="moon" size={16} color={colors.primary} />
-            <Text style={[ty.body, { fontWeight: "600" }]}>
-              Quiet Hours {quietHours.start} – {quietHours.end}
-            </Text>
-          </Row>
-          <Badge
-            label={inQuietNow ? "SILENCING ROUTINE" : "OUTSIDE QUIET"}
-            tone={inQuietNow ? "review" : "silver"}
-          />
-        </Row>
-        <Text style={ty.caption}>
-          {quietHours.criticalBypass
-            ? "Critical alerts bypass quiet hours and escalate to caregivers if missed."
-            : "Critical bypass is disabled during quiet hours."}
-        </Text>
-      </Card>
-
-      <Row>
-        {(["all", "critical", "important", "routine"] as const).map((filter) => (
-          <Chip
-            key={filter}
-            label={`${filter.charAt(0).toUpperCase() + filter.slice(1)} (${countFor(filter)})`}
-            selected={selectedFilter === filter}
-            onPress={() => setSelectedFilter(filter)}
-          />
-        ))}
-      </Row>
-
       <View style={{ gap: tokens.space[12] }}>
         {filteredPending.length === 0 ? (
           <Card variant="cyan">
-            <SectionTitle title="No Pending Alerts" icon="check-circle" />
+            <SectionTitle title="All Clear Right Now" icon="check-circle" />
             <Text style={ty.muted}>
-              No alerts currently require attention in this priority filter.
+              No alerts currently require your answer in this filter.
             </Text>
           </Card>
         ) : (
-          filteredPending.map((evt) => {
+          filteredPending.map((evt, index) => {
             const isCrit = evt.tier === "critical";
+            const isHero = index === 0;
             const level = evt.escalationLevel ?? 0;
             const catMeta = CATEGORY_META[evt.category];
 
             return (
               <Card
                 key={evt.id}
-                variant={isCrit ? "critical" : "default"}
-                style={
+                variant={isCrit && !isHero ? "critical" : "silver"}
+                style={[
+                  isHero && {
+                    borderColor: "rgba(79, 141, 255, 0.55)",
+                    borderWidth: 1.25,
+                    shadowColor: "#4F8DFF",
+                    shadowOpacity: 0.25,
+                    shadowRadius: 24,
+                  },
                   isCrit && level >= 2
                     ? { borderColor: colors.critical, borderWidth: 1.5 }
-                    : undefined
-                }
+                    : undefined,
+                ]}
               >
                 <Row style={{ justifyContent: "space-between", gap: tokens.space[8] }}>
-                  <Text style={[ty.subtitle, { flex: 1 }]}>{evt.title}</Text>
+                  <Text style={[ty.caption, { color: colors.inkMuted }]}>
+                    {isHero ? "Due now" : "Pending"} · {PRIORITY_META[evt.tier].label}
+                  </Text>
                   <Badge
                     label={PRIORITY_META[evt.tier].label.toUpperCase()}
                     tone={isCrit ? "critical" : evt.tier === "important" ? "review" : "silver"}
                   />
                 </Row>
 
-                <Text style={ty.caption}>
-                  Fired{" "}
-                  {new Date(evt.firedAt).toLocaleTimeString([], {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })}{" "}
-                  · {catMeta.label}
+                <Text style={[ty.title, { fontSize: isHero ? 20 : 17 }]}>{evt.title}</Text>
+
+                <Text style={[ty.caption, { lineHeight: 20 }]}>
                   {isCrit
-                    ? level === 0
-                      ? " · Stage 1: Initial nudge"
-                      : level === 1
-                      ? " · Stage 2: +2m escalation"
-                      : " · Stage 3: Caregiver notified"
-                    : ""}
+                    ? "Repeats in 2 minutes. If still unanswered, your saved mobile gets an SMS."
+                    : `${catMeta.label} · Fired at ${new Date(evt.firedAt).toLocaleTimeString([], {
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}`}
                 </Text>
 
                 {level >= 2 && caregiver && isCrit && (
@@ -317,9 +295,20 @@ export function AlertsScreen() {
         </Card>
       ) : null}
 
+      <Row>
+        {(["all", "critical", "important", "routine"] as const).map((filter) => (
+          <Chip
+            key={filter}
+            label={`${filter.charAt(0).toUpperCase() + filter.slice(1)} (${countFor(filter)})`}
+            selected={selectedFilter === filter}
+            onPress={() => setSelectedFilter(filter)}
+          />
+        ))}
+      </Row>
+
       <Card>
         <SectionTitle
-          title={`Routine Schedules (${reminders.length})`}
+          title={`Later today (${reminders.length})`}
           icon="clock"
           right={
             <Button

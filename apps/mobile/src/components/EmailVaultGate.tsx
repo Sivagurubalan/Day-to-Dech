@@ -4,17 +4,18 @@ import { Platform, Pressable, StyleSheet, Text, View, ViewStyle } from "react-na
 import { tokens } from "@routine/shared";
 import { verifyBiometricIdentity } from "../services/capacitorBridge";
 import { useAppStore } from "../store/useAppStore";
-import { Badge, BrandCrest, Button, Card, Row, useAppTheme, useThemedType } from "./ui";
+import { Badge, Button, Card, Row, useAppTheme, useThemedType } from "./ui";
 
 const KEYPAD_ROWS = [
   ["1", "2", "3"],
   ["4", "5", "6"],
   ["7", "8", "9"],
-  ["CLR", "0", "DEL"],
+  ["BIO", "0", "DEL"],
 ];
 
 export function EmailVaultGate({ featureName }: { featureName: string }) {
-  const { colors } = useAppTheme();
+  const { colors, resolved } = useAppTheme();
+  const isDark = resolved === "dark";
   const ty = useThemedType();
   const emails = useAppStore((s) => s.emails);
   const emailCategories = useAppStore((s) => s.emailCategories);
@@ -31,7 +32,7 @@ export function EmailVaultGate({ featureName }: { featureName: string }) {
       }));
       setError(null);
     } else {
-      setError(res.error || "Biometric unlock failed.");
+      setError(res.error || "Biometric unlock unavailable on this browser. Enter your 4-digit PIN.");
     }
   };
 
@@ -44,15 +45,19 @@ export function EmailVaultGate({ featureName }: { featureName: string }) {
       setError(null);
       setPinInput("");
     } else {
-      setError("Incorrect Vault PIN. Try your 4–6 digit PIN (initial PIN: 2468).");
+      setError("Incorrect Vault PIN. Try your 4–6 digit PIN (default: 2468).");
       setPinInput("");
     }
   };
 
   const handleKeyPress = (key: string) => {
     setError(null);
-    if (key === "CLR") {
-      setPinInput("");
+    if (key === "BIO") {
+      if (biometricLockEnabled) {
+        void handleBiometricUnlock();
+      } else {
+        setError("Enable Biometric Unlock in Settings, or enter your 4-digit Vault PIN (default: 2468).");
+      }
       return;
     }
     if (key === "DEL") {
@@ -68,7 +73,7 @@ export function EmailVaultGate({ featureName }: { featureName: string }) {
         setPinInput("");
         setError(null);
       } else {
-        setError("Incorrect PIN. Try 2468 (or your custom PIN).");
+        setError("Incorrect PIN. Default initial PIN: 2468.");
         setPinInput("");
       }
     }
@@ -76,46 +81,30 @@ export function EmailVaultGate({ featureName }: { featureName: string }) {
 
   return (
     <Card variant="silver" style={styles.vaultCard}>
-      <Row style={{ justifyContent: "space-between", width: "100%" }}>
-        <Badge label="PRIVATE VAULT" icon="lock" tone="primary" />
-        <Badge label="PROTECTED" icon="shield" tone="accent" />
-      </Row>
-
       <View
         style={[
-          styles.shieldIcon,
-          { backgroundColor: colors.primarySubtle, borderColor: colors.primaryBorder },
+          styles.lockEmblem,
+          {
+            backgroundColor: isDark ? "rgba(79, 141, 255, 0.18)" : colors.primarySubtle,
+            borderColor: isDark ? "rgba(255, 255, 255, 0.12)" : colors.primaryBorder,
+          },
         ]}
       >
-        <Feather name="shield" size={26} color={colors.primaryStrong} />
+        <Feather name="lock" size={26} color={isDark ? "#EEF2FB" : colors.primary} />
       </View>
 
-      <Text style={[ty.title, { textAlign: "center" }]}>Protected {featureName}</Text>
-      <Text style={[ty.caption, { textAlign: "center", maxWidth: 330 }]}>
-        Protected by Day-to-Dech — One Life, One Ecosystem. Unlock so only you can view your
-        emails and queries.
+      <Text style={[ty.display, { textAlign: "center", fontSize: 26 }]}>
+        Email Vault
       </Text>
-      <View style={{ width: "100%", paddingVertical: tokens.space[4] }}>
-        <BrandCrest size="sm" />
-      </View>
+      <Text style={[ty.caption, { textAlign: "center", maxWidth: 300 }]}>
+        Enter your Vault PIN to open your {featureName.toLowerCase()}.
+      </Text>
 
-      <Row style={{ justifyContent: "center", gap: tokens.space[8] }}>
-        <Badge label={`${emails.length} PROTECTED`} tone="silver" />
-        <Badge label={`${importantCount} IMPORTANT`} tone="critical" />
-        <Badge label={`${activeCatCount} CATEGORIES`} tone="accent" />
-      </Row>
-
-      {biometricLockEnabled ? (
-        <Button
-          label="Unlock with Biometric"
-          icon="shield"
-          tone="cyanOutline"
-          size="sm"
-          onPress={handleBiometricUnlock}
-        />
-      ) : null}
-
-      <View style={styles.dotsRow}>
+      {/* 4-dot PIN indicator */}
+      <View
+        style={styles.dotsRow}
+        accessibilityLabel={`${Math.min(4, pinInput.length)} of 4 digits entered`}
+      >
         {[0, 1, 2, 3].map((idx) => {
           const filled = idx < pinInput.length;
           return (
@@ -123,10 +112,9 @@ export function EmailVaultGate({ featureName }: { featureName: string }) {
               key={idx}
               style={[
                 styles.pinDot,
-                { borderColor: colors.lineStrong, backgroundColor: colors.surface },
-                filled && {
-                  backgroundColor: colors.primary,
-                  borderColor: colors.primaryStrong,
+                {
+                  borderColor: filled ? colors.primaryStrong : colors.inkMuted,
+                  backgroundColor: filled ? colors.primaryStrong : "transparent",
                 },
               ]}
             />
@@ -138,55 +126,60 @@ export function EmailVaultGate({ featureName }: { featureName: string }) {
         <Text
           style={[
             ty.caption,
-            { color: colors.critical, fontWeight: "600", textAlign: "center" },
+            { color: colors.critical, fontWeight: "600", textAlign: "center", maxWidth: 290 },
           ]}
         >
           {error}
         </Text>
       ) : (
         <Text style={[ty.caption, { color: colors.inkSubtle, textAlign: "center" }]}>
-          Enter 4-digit Privacy PIN (Default: 2468 · Change in Settings)
+          Encrypted local vault · Default PIN: 2468
         </Text>
       )}
 
+      {/* 3-Column Glass Keypad */}
       <View style={styles.keypad}>
         {KEYPAD_ROWS.map((row, rIdx) => (
           <View key={rIdx} style={styles.keypadRow}>
             {row.map((key) => {
-              const isAction = key === "CLR" || key === "DEL";
+              const isAction = key === "BIO" || key === "DEL";
               return (
                 <Pressable
                   key={key}
                   accessibilityRole="button"
                   accessibilityLabel={
-                    key === "DEL" ? "Delete digit" : key === "CLR" ? "Clear PIN" : `Digit ${key}`
+                    key === "DEL"
+                      ? "Delete digit"
+                      : key === "BIO"
+                      ? "Use biometrics"
+                      : `Digit ${key}`
                   }
                   onPress={() => handleKeyPress(key)}
                   style={({ pressed }) => [
                     styles.keyBtn,
-                    {
-                      borderColor: colors.lineStrong,
-                      backgroundColor: isAction ? colors.surfaceSilver : colors.surface,
-                    },
+                    isAction
+                      ? { borderWidth: 0, backgroundColor: "transparent" }
+                      : {
+                          borderColor: colors.line,
+                          backgroundColor: isDark ? "rgba(255, 255, 255, 0.06)" : colors.bgElevated,
+                        },
                     pressed && {
                       backgroundColor: colors.primarySubtle,
-                      borderColor: colors.primary,
+                      borderColor: colors.primaryStrong,
                     },
                     Platform.OS === "web" && ({ cursor: "pointer" } as ViewStyle),
                   ]}
                 >
-                  {key === "DEL" ? (
-                    <Feather name="delete" size={18} color={colors.inkMuted} />
+                  {key === "BIO" ? (
+                    <Feather
+                      name="shield"
+                      size={22}
+                      color={biometricLockEnabled ? colors.primaryStrong : colors.inkMuted}
+                    />
+                  ) : key === "DEL" ? (
+                    <Feather name="delete" size={22} color={colors.inkMuted} />
                   ) : (
-                    <Text
-                      style={[
-                        styles.keyLabel,
-                        { color: isAction ? colors.inkMuted : colors.ink },
-                        isAction && { fontSize: 12 },
-                      ]}
-                    >
-                      {key}
-                    </Text>
+                    <Text style={[styles.keyLabel, { color: colors.ink }]}>{key}</Text>
                   )}
                 </Pressable>
               );
@@ -200,9 +193,15 @@ export function EmailVaultGate({ featureName }: { featureName: string }) {
           label="Unlock Vault"
           icon="unlock"
           onPress={() => tryUnlock(pinInput)}
-          style={{ width: "100%" }}
+          style={{ width: "100%", maxWidth: 252 }}
         />
       ) : null}
+
+      <Row style={{ justifyContent: "center", gap: tokens.space[8], marginTop: tokens.space[8] }}>
+        <Badge label={`${emails.length} PROTECTED`} icon="lock" tone="silver" />
+        <Badge label={`${importantCount} IMPORTANT`} tone="critical" />
+        <Badge label={`${activeCatCount} CATEGORIES`} tone="accent" />
+      </Row>
     </Card>
   );
 }
@@ -213,19 +212,19 @@ const styles = StyleSheet.create({
     paddingVertical: tokens.space[24],
     gap: tokens.space[12],
   },
-  shieldIcon: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
+  lockEmblem: {
+    width: 64,
+    height: 64,
+    borderRadius: 20,
     borderWidth: 1,
     alignItems: "center",
     justifyContent: "center",
-    marginTop: tokens.space[4],
+    marginTop: tokens.space[8],
   },
   dotsRow: {
     flexDirection: "row",
-    gap: tokens.space[16],
-    marginVertical: tokens.space[8],
+    gap: 16,
+    marginVertical: tokens.space[12],
   },
   pinDot: {
     width: 14,
@@ -235,24 +234,25 @@ const styles = StyleSheet.create({
   },
   keypad: {
     width: "100%",
-    maxWidth: 290,
-    gap: tokens.space[8],
+    maxWidth: 252,
+    gap: 12,
     marginTop: tokens.space[4],
   },
   keypadRow: {
     flexDirection: "row",
-    gap: tokens.space[8],
+    justifyContent: "space-between",
+    gap: 12,
   },
   keyBtn: {
-    flex: 1,
-    height: 52,
-    borderRadius: tokens.radius.md,
+    width: 76,
+    height: 64,
+    borderRadius: 20,
     borderWidth: 1,
     alignItems: "center",
     justifyContent: "center",
   },
   keyLabel: {
-    fontSize: 20,
+    fontSize: 22,
     fontWeight: "700",
     fontVariant: ["tabular-nums"],
   },

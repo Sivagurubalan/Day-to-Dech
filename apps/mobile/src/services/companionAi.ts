@@ -64,12 +64,17 @@ function buildSystemSummary(ctx: CompanionContext): string {
 async function queryBackendCompanionProxy(
   prompt: string,
   ctx: CompanionContext,
+  authToken?: string | null,
 ): Promise<CompanionReply | null> {
+  if (!authToken) return null;
   const apiUrl = resolveSecureApiUrl();
   try {
     const res = await resilientFetch(`${apiUrl}/v1/companion/ask`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${authToken}`,
+      },
       timeoutMs: 6500,
       retries: 0,
       body: JSON.stringify({
@@ -276,10 +281,14 @@ export function predictLocalCompanionReply(
 export async function askYourCompanion(
   question: string,
   ctx: CompanionContext,
-  sessionKeys?: { openaiKey?: string | null; geminiKey?: string | null },
+  sessionKeys?: {
+    openaiKey?: string | null;
+    geminiKey?: string | null;
+    authToken?: string | null;
+  },
 ): Promise<CompanionReply> {
-  // 1. Prefer secure backend proxy so API keys never live in client bundle
-  const proxyReply = await queryBackendCompanionProxy(question, ctx);
+  // 1. Prefer secure authenticated backend proxy so API keys never live in client bundle
+  const proxyReply = await queryBackendCompanionProxy(question, ctx, sessionKeys?.authToken);
   if (proxyReply) return proxyReply;
 
   // 2. Optional user-supplied volatile in-memory session key (never hardcoded or persisted)

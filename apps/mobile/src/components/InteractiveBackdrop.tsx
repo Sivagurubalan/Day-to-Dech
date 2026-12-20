@@ -106,11 +106,11 @@ export function InteractiveBackdrop({
       <LinearGradient
         colors={
           isDark
-            ? ["rgba(217, 130, 94, 0.08)", "rgba(18, 17, 16, 0)"]
-            : ["rgba(255, 252, 245, 0.95)", "rgba(247, 244, 238, 0)"]
+            ? ["rgba(23, 48, 107, 0.55)", "#070B16", "rgba(16, 42, 102, 0.50)"]
+            : ["rgba(42, 95, 232, 0.12)", "#F3F6FD", "rgba(79, 141, 255, 0.10)"]
         }
-        start={{ x: 0.5, y: 0 }}
-        end={{ x: 0.5, y: 0.45 }}
+        start={{ x: 0.1, y: 0 }}
+        end={{ x: 1, y: 1 }}
         style={[StyleSheet.absoluteFill, { pointerEvents: "none" }]}
       />
     );
@@ -140,18 +140,18 @@ export function InteractiveBackdrop({
         colors={
           isDark
             ? [
-                "rgba(15, 14, 13, 0.72)",
-                "rgba(18, 17, 16, 0.78)",
-                "rgba(14, 13, 12, 0.88)",
+                "rgba(23, 48, 107, 0.72)",
+                "rgba(7, 11, 22, 0.86)",
+                "rgba(16, 42, 102, 0.78)",
               ]
             : [
-                "rgba(247, 244, 238, 0.68)",
-                "rgba(247, 244, 238, 0.76)",
-                "rgba(247, 244, 238, 0.86)",
+                "rgba(243, 246, 253, 0.72)",
+                "rgba(243, 246, 253, 0.80)",
+                "rgba(235, 241, 252, 0.88)",
               ]
         }
-        start={{ x: 0.2, y: 0 }}
-        end={{ x: 0.8, y: 1 }}
+        start={{ x: 0.1, y: 0 }}
+        end={{ x: 0.95, y: 1 }}
         style={StyleSheet.absoluteFill}
       />
       <View

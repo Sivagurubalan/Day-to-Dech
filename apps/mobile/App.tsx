@@ -29,17 +29,17 @@ class AppErrorBoundary extends React.Component<
         <View
           style={{
             flex: 1,
-            backgroundColor: "#F7F4EE",
+            backgroundColor: "#070B16",
             alignItems: "center",
             justifyContent: "center",
             padding: 24,
             gap: 12,
           }}
         >
-          <Text style={{ fontSize: 18, fontWeight: "700", color: "#1C1917" }}>
+          <Text style={{ fontSize: 18, fontWeight: "700", color: "#EEF2FB" }}>
             Day-to-Dech Recovery
           </Text>
-          <Text style={{ fontSize: 13, color: "#57534E", textAlign: "center", maxWidth: 360 }}>
+          <Text style={{ fontSize: 13, color: "#9FABC6", textAlign: "center", maxWidth: 360 }}>
             {this.state.error.message || "Unexpected rendering issue."}
           </Text>
           <Pressable
@@ -59,10 +59,10 @@ class AppErrorBoundary extends React.Component<
               }
             }}
             style={{
-              backgroundColor: "#B45D3B",
+              backgroundColor: "#2A5FE8",
               paddingHorizontal: 18,
               paddingVertical: 10,
-              borderRadius: 10,
+              borderRadius: 14,
             }}
           >
             <Text style={{ color: "#FFFFFF", fontWeight: "700" }}>
@@ -157,7 +157,7 @@ export default function App() {
     };
   }, []);
 
-  const resolvedTheme = themeMode === "system" ? "light" : themeMode;
+  const resolvedTheme = themeMode === "system" ? "dark" : themeMode;
   const colors = useMemo(() => getThemeColors(resolvedTheme), [resolvedTheme]);
   const isDark = resolvedTheme === "dark";
 

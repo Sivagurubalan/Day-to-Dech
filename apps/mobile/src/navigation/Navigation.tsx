@@ -285,11 +285,19 @@ export function NavigationShell() {
     () => ({
       opacity: pageAnim.interpolate({
         inputRange: [0, 1],
-        outputRange: [0.35, 1],
+        outputRange: [0.25, 1],
       }),
       translateX: pageAnim.interpolate({
         inputRange: [0, 1],
-        outputRange: [dir * 24, 0],
+        outputRange: [dir * 26, 0],
+      }),
+      translateY: pageAnim.interpolate({
+        inputRange: [0, 1],
+        outputRange: [10, 0],
+      }),
+      scale: pageAnim.interpolate({
+        inputRange: [0, 1],
+        outputRange: [0.985, 1],
       }),
     }),
     [dir, pageAnim],
@@ -315,7 +323,11 @@ export function NavigationShell() {
                     opacity: pageTransitionStyles.opacity,
                     transform: reduceMotion
                       ? []
-                      : [{ translateX: pageTransitionStyles.translateX }],
+                      : [
+                          { translateX: pageTransitionStyles.translateX },
+                          { translateY: pageTransitionStyles.translateY },
+                          { scale: pageTransitionStyles.scale },
+                        ],
                   },
                 ]}
               >

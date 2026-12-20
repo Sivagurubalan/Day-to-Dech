@@ -3,6 +3,7 @@ import { Animated, Platform, Pressable, StyleSheet, Text, View } from "react-nat
 import { StatusBar } from "expo-status-bar";
 import { getThemeColors } from "@routine/shared";
 import { InteractiveBackdrop } from "./src/components/InteractiveBackdrop";
+import { LiquidTouchAura, LiquidTouchAuraHandle } from "./src/components/LiquidTouchAura";
 import { BrandCrest, Button, Card, FocusedInput, Row, ScrollContext, ThemeContext } from "./src/components/ui";
 import { NavigationShell } from "./src/navigation/Navigation";
 import { LoginDashboardScreen } from "./src/screens/LoginDashboardScreen";
@@ -91,6 +92,7 @@ export default function App() {
   const pointerX = useRef(new Animated.Value(0)).current;
   const pointerY = useRef(new Animated.Value(0)).current;
   const rafRef = useRef<number | null>(null);
+  const liquidAuraRef = useRef<LiquidTouchAuraHandle | null>(null);
 
   useEffect(() => {
     hideNativeSplash();
@@ -170,16 +172,56 @@ export default function App() {
     [themeMode, resolvedTheme, colors],
   );
 
-  const webMouseHandlers =
-    Platform.OS === "web"
+  const extractXY = (e: any): { x: number; y: number } | null => {
+    const touch = e?.nativeEvent?.touches?.[0] ?? e?.touches?.[0];
+    const x =
+      touch?.pageX ??
+      touch?.clientX ??
+      e?.nativeEvent?.clientX ??
+      e?.nativeEvent?.pageX ??
+      e?.clientX;
+    const y =
+      touch?.pageY ??
+      touch?.clientY ??
+      e?.nativeEvent?.clientY ??
+      e?.nativeEvent?.pageY ??
+      e?.clientY;
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+    return { x, y };
+  };
+
+  const liquidInteractionHandlers = {
+    onTouchStartCapture: (e: any) => {
+      const pt = extractXY(e);
+      if (!pt) return;
+      liquidAuraRef.current?.movePointer(pt.x, pt.y);
+      liquidAuraRef.current?.spawnBubble(pt.x, pt.y, "tap");
+    },
+    onTouchMoveCapture: (e: any) => {
+      const pt = extractXY(e);
+      if (!pt) return;
+      liquidAuraRef.current?.movePointer(pt.x, pt.y);
+      liquidAuraRef.current?.spawnBubble(pt.x, pt.y, "trail");
+    },
+    onTouchEndCapture: () => {
+      liquidAuraRef.current?.releasePointer();
+    },
+    ...(Platform.OS === "web"
       ? ({
+          onPointerDownCapture: (e: any) => {
+            const pt = extractXY(e);
+            if (!pt) return;
+            liquidAuraRef.current?.movePointer(pt.x, pt.y);
+            liquidAuraRef.current?.spawnBubble(pt.x, pt.y, "tap");
+          },
           onMouseMove: (e: any) => {
             if (typeof window === "undefined") return;
-            const rawX = e?.nativeEvent?.clientX ?? e?.nativeEvent?.pageX ?? e?.clientX;
-            const rawY = e?.nativeEvent?.clientY ?? e?.nativeEvent?.pageY ?? e?.clientY;
-            if (!Number.isFinite(rawX) || !Number.isFinite(rawY)) return;
-            const nx = Math.max(-1, Math.min(1, (rawX / Math.max(1, window.innerWidth)) * 2 - 1));
-            const ny = Math.max(-1, Math.min(1, (rawY / Math.max(1, window.innerHeight)) * 2 - 1));
+            const pt = extractXY(e);
+            if (!pt) return;
+            liquidAuraRef.current?.movePointer(pt.x, pt.y);
+            liquidAuraRef.current?.spawnBubble(pt.x, pt.y, "trail");
+            const nx = Math.max(-1, Math.min(1, (pt.x / Math.max(1, window.innerWidth)) * 2 - 1));
+            const ny = Math.max(-1, Math.min(1, (pt.y / Math.max(1, window.innerHeight)) * 2 - 1));
             if (rafRef.current !== null) return;
             rafRef.current = requestAnimationFrame(() => {
               rafRef.current = null;
@@ -187,20 +229,25 @@ export default function App() {
               pointerY.setValue(ny);
             });
           },
+          onMouseLeave: () => {
+            liquidAuraRef.current?.releasePointer();
+          },
         } as any)
-      : {};
+      : {}),
+  };
 
   return (
     <AppErrorBoundary>
       <ThemeContext.Provider value={themeCtx}>
         <ScrollContext.Provider value={scrollY}>
-        <View style={[styles.container, { backgroundColor: colors.bg }]} {...webMouseHandlers}>
+        <View style={[styles.container, { backgroundColor: colors.bg }]} {...liquidInteractionHandlers}>
           <InteractiveBackdrop
             scene={backdropScene}
             scrollY={scrollY}
             pointerX={pointerX}
             pointerY={pointerY}
           />
+          <LiquidTouchAura ref={liquidAuraRef} />
           <StatusBar style={isDark ? "light" : "dark"} backgroundColor={colors.bg} />
           {!authSession ? (
             <LoginDashboardScreen />

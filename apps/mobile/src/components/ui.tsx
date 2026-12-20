@@ -403,31 +403,37 @@ export function Card({
 
   let bg = hasScenicBg
     ? resolved === "dark"
-      ? "rgba(26, 24, 22, 0.72)"
-      : "rgba(255, 255, 255, 0.74)"
-    : colors.surface;
+      ? "rgba(24, 24, 28, 0.64)"
+      : "rgba(255, 255, 255, 0.68)"
+    : resolved === "dark"
+    ? "rgba(28, 28, 32, 0.78)"
+    : "rgba(255, 255, 255, 0.84)";
   let border = hasScenicBg
     ? resolved === "dark"
-      ? "rgba(255, 255, 255, 0.14)"
-      : "rgba(255, 255, 255, 0.78)"
+      ? "rgba(186, 230, 253, 0.22)"
+      : "rgba(255, 255, 255, 0.88)"
     : colors.line;
   if (variant === "cyan") {
     bg = hasScenicBg
       ? resolved === "dark"
-        ? "rgba(33, 29, 26, 0.76)"
-        : "rgba(255, 253, 249, 0.78)"
-      : colors.surface;
-    border = colors.morningBorder;
+        ? "rgba(16, 36, 48, 0.66)"
+        : "rgba(240, 250, 255, 0.72)"
+      : resolved === "dark"
+      ? "rgba(18, 34, 44, 0.80)"
+      : "rgba(246, 252, 255, 0.88)";
+    border = resolved === "dark" ? "rgba(56, 189, 248, 0.36)" : "rgba(56, 189, 248, 0.42)";
   } else if (variant === "silver") {
     bg = hasScenicBg
       ? resolved === "dark"
-        ? "rgba(38, 35, 32, 0.74)"
-        : "rgba(245, 240, 232, 0.76)"
-      : colors.surfaceRaised;
+        ? "rgba(32, 34, 38, 0.66)"
+        : "rgba(248, 250, 252, 0.72)"
+      : resolved === "dark"
+      ? "rgba(34, 36, 40, 0.82)"
+      : "rgba(246, 248, 250, 0.88)";
     border = hasScenicBg
       ? resolved === "dark"
-        ? "rgba(255, 255, 255, 0.16)"
-        : "rgba(255, 255, 255, 0.72)"
+        ? "rgba(226, 232, 240, 0.24)"
+        : "rgba(255, 255, 255, 0.90)"
       : colors.lineStrong;
   } else if (variant === "evening") {
     bg = colors.accentSubtle;
@@ -440,16 +446,14 @@ export function Card({
   const webPaperShadow =
     Platform.OS === "web"
       ? ({
-          ...(hasScenicBg
-            ? {
-                backdropFilter: "blur(18px) saturate(150%)",
-                WebkitBackdropFilter: "blur(18px) saturate(150%)",
-              }
-            : {}),
+          backdropFilter: "blur(24px) saturate(175%)",
+          WebkitBackdropFilter: "blur(24px) saturate(175%)",
+          transition:
+            "transform 240ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 260ms ease, border-color 240ms ease, background-color 240ms ease",
           boxShadow:
             resolved === "dark"
-              ? "0 10px 30px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.10)"
-              : "0 8px 28px rgba(84, 72, 56, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.85)",
+              ? "0 14px 36px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 0 24px rgba(56, 189, 248, 0.08)"
+              : "0 12px 34px rgba(30, 58, 84, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.94), 0 0 20px rgba(14, 165, 233, 0.07)",
         } as ViewStyle)
       : undefined;
 
@@ -913,8 +917,13 @@ export function Button({
         {
           backgroundColor: bg,
           borderColor: border,
-          opacity: disabled ? 0.55 : pressed ? 0.84 : 1,
+          opacity: disabled ? 0.55 : pressed ? 0.90 : 1,
+          transform: [{ scale: !disabled && pressed ? 0.97 : 1 }],
         },
+        Platform.OS === "web" &&
+          ({
+            transition: "transform 180ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease, box-shadow 200ms ease",
+          } as ViewStyle),
         webPointer,
         style,
       ]}

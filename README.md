@@ -27,7 +27,8 @@
 ```mermaid
 flowchart LR
     subgraph Client["Day-to-Dech Client (Web & Capacitor Android APK)"]
-        Login["LoginDashboardScreen\n(Google OAuth · Email OTP · Mobile OTP)"]
+        Login["LoginDashboardScreen\n(Email OTP Verify · Mobile SMS OTP)"]
+        Aura["LiquidTouchAura & InteractiveBackdrop\n(Cursor/Touch Bubbles · Parallax Scenes)"]
         Tabs["NavigationShell (Glassmorphism Dock)\nHome · Inbox · Queries · Companion · Alerts · Services"]
         Store["Zustand Store + Offline Queue\n(AsyncStorage / Capacitor Preferences)"]
         Native["Capacitor Plugins\nBiometricPrompt · Camera · Geolocation · Push · Share"]
@@ -63,33 +64,23 @@ flowchart LR
 
 ## End-to-End Application Workflows
 
-### 1. Authentication, Google Sign-In & Verification Workflow
+### 1. Authentication, Email Verification & Mobile OTP Workflow
 
-Day-to-Dech enforces server-verified identity before unlocking the workspace. Users can authenticate through three channels:
+Day-to-Dech enforces server-verified identity before unlocking the workspace. Users can authenticate using **Email + Verification** or **Mobile Number + SMS OTP**:
 
 ```mermaid
 sequenceDiagram
     actor User
     participant UI as LoginDashboardScreen
     participant API as Fastify Backend (/v1/auth/*)
-    participant Auth as Supabase / Google / Email
+    participant Auth as Supabase / Email / Twilio
 
-    alt Continue with Google (OAuth 2.0 PKCE)
-        User->>UI: Tap "Continue with Google"
-        UI->>API: POST /v1/auth/google/start (validated redirectTo)
-        API-->>UI: Google/Supabase OAuth URL + CSRF state
-        UI->>Auth: Google Account Picker & Consent
-        Auth-->>UI: Redirect back (?code & state or daytodech://auth/callback)
-        UI->>API: POST /v1/auth/google/callback
-        API->>Auth: Server-side token exchange & verify email_verified = true
-        API->>API: Upsert User (no duplicates), update lastLoginAt
-        API-->>UI: Signed AuthSession (accessToken + refreshToken)
-    else Email & Password + Ownership Verification
+    alt Email & Password + Ownership Verification
         User->>UI: Enter Name, Email & Password -> Register
         UI->>API: POST /v1/auth/register (format + MX domain check)
         API->>Auth: Send 6-digit OTP & verification link (60s cooldown)
         API-->>UI: 201 { pendingVerification: true } (no session tokens yet)
-        User->>UI: Enter 6-digit OTP (or click verification link)
+        User->>UI: Enter 6-digit OTP (or open verification link)
         UI->>API: POST /v1/auth/email/verify
         API-->>UI: Activate User (emailVerified = true) + AuthSession
     else Mobile Number + Strict SMS OTP
@@ -105,18 +96,17 @@ sequenceDiagram
 **Built-in safeguards:**
 - Unverified email accounts receive `403 EMAIL_NOT_VERIFIED` if attempting to log in or access protected endpoints.
 - Resending verification emails enforces a 60-second cooldown (`429 VERIFICATION_COOLDOWN`) and rate limiting.
-- OAuth redirect targets are strictly validated against an origin allowlist (`http://localhost:*`, `https://localhost*`, `daytodech://auth/callback`, and `ALLOWED_OAUTH_REDIRECTS`).
-- Google-only users requesting Forgot Password are informed clearly that their account is managed by Google authentication.
+- Password recovery supports email code verification (`POST /v1/auth/reset-request`, `POST /v1/auth/reset-confirm`) and revokes all prior sessions on password change.
 
 ---
 
-### 2. Six-Tab Navigation & Screen Map
+### 2. Six-Tab Navigation, Glassmorphism & Liquid Bubble UX
 
-All core daily workflows live inside the persistent floating glassmorphism bottom dock (`Navigation.tsx`), with lazy-loaded secondary modules and Android hardware back-button support:
+All core daily workflows live inside the persistent floating glassmorphism bottom dock (`Navigation.tsx`), wrapped with `LiquidTouchAura` for cursor-following liquid glow on laptop, interactive fingertip bubbles on phone touch, and smooth directional page transitions:
 
 ```mermaid
 flowchart TD
-    AuthGate{Authenticated?} -->|No| Login["LoginDashboardScreen\n(Google OAuth · Email Verify · Mobile OTP)"]
+    AuthGate{Authenticated?} -->|No| Login["LoginDashboardScreen\n(Email Verify · Forgot Password · Mobile OTP)"]
     AuthGate -->|Yes + App Lock| Biometric["Biometric / Vault PIN Gate"]
     AuthGate -->|Unlocked| Shell["NavigationShell (Bottom Dock)"]
 

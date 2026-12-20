@@ -1,6 +1,6 @@
 import React, { lazy, memo, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Feather from "@expo/vector-icons/Feather";
-import { Image, Pressable, StyleSheet, Text, View, ViewStyle, Platform } from "react-native";
+import { Animated, Easing, Image, Pressable, StyleSheet, Text, View, ViewStyle, Platform } from "react-native";
 import {
   CATEGORY_META,
   NewsScope,
@@ -220,6 +220,7 @@ export function TodayScreen({ onNavigate }: { onNavigate?: (tab: string) => void
 
   const [toast, setToast] = useState<{ message: string; onUndo?: () => void } | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const dashEnter = useRef(new Animated.Value(0)).current;
 
   const showToast = useCallback((message: string, onUndo?: () => void) => {
     setToast({ message, onUndo });
@@ -228,10 +229,16 @@ export function TodayScreen({ onNavigate }: { onNavigate?: (tab: string) => void
   }, []);
 
   useEffect(() => {
+    Animated.timing(dashEnter, {
+      toValue: 1,
+      duration: 420,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: Platform.OS !== "web",
+    }).start();
     return () => {
       if (toastTimer.current) clearTimeout(toastTimer.current);
     };
-  }, []);
+  }, [dashEnter]);
 
   const hasLocation = Boolean(userLocation.city.trim() || userLocation.district.trim());
   useEffect(() => {
@@ -912,11 +919,25 @@ export function TodayScreen({ onNavigate }: { onNavigate?: (tab: string) => void
         ) : undefined
       }
     >
-      <JournalPageTurner
-        pages={pages}
-        activePage={activePage}
-        onChangePage={setActivePage}
-      />
+      <Animated.View
+        style={{
+          opacity: dashEnter,
+          transform: [
+            {
+              translateY: dashEnter.interpolate({
+                inputRange: [0, 1],
+                outputRange: [14, 0],
+              }),
+            },
+          ],
+        }}
+      >
+        <JournalPageTurner
+          pages={pages}
+          activePage={activePage}
+          onChangePage={setActivePage}
+        />
+      </Animated.View>
 
       {readerOpen ? (
         <Suspense fallback={null}>

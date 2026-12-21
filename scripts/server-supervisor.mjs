@@ -90,21 +90,17 @@ let shuttingDown = false;
 
 function startApiProcess() {
   if (shuttingDown) return;
-  const tsxBin = path.join(
-    ROOT_DIR,
-    "node_modules",
-    ".bin",
-    process.platform === "win32" ? "tsx.cmd" : "tsx",
-  );
-  const cmd = fs.existsSync(tsxBin) ? tsxBin : "npx";
-  const args = fs.existsSync(tsxBin) ? ["src/index.ts"] : ["tsx", "src/index.ts"];
+  const tsxCli = path.join(ROOT_DIR, "node_modules", "tsx", "dist", "cli.mjs");
+  const hasLocalTsx = fs.existsSync(tsxCli);
+  const cmd = hasLocalTsx ? process.execPath : "npx";
+  const args = hasLocalTsx ? [tsxCli, "src/index.ts"] : ["tsx", "src/index.ts"];
 
-  logLine(`Starting Day-to-Dech API (${cmd} ${args.join(" ")}) on port ${API_PORT}...`);
+  logLine(`Starting Day-to-Dech API (${path.basename(cmd)} ${args.join(" ")}) on port ${API_PORT}...`);
   apiChild = spawn(cmd, args, {
     cwd: API_DIR,
     env: { ...process.env, API_PORT: String(API_PORT) },
     stdio: ["ignore", "pipe", "pipe"],
-    shell: process.platform === "win32",
+    shell: !hasLocalTsx && process.platform === "win32",
     windowsHide: true,
   });
 

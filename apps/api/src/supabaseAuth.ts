@@ -69,18 +69,31 @@ export interface SupabaseAuthAdapter {
   getUserByAccessToken: (accessToken: string) => Promise<SupabaseVerifiedProfile>;
 }
 
-async function parseSupabaseError(res: Response, fallback: string): Promise<string> {
+export class SupabaseHttpError extends Error {
+  status: number;
+  code?: string;
+
+  constructor(status: number, message: string, code?: string) {
+    super(message);
+    this.name = "SupabaseHttpError";
+    this.status = status;
+    this.code = code;
+  }
+}
+
+async function buildSupabaseError(res: Response, fallback: string): Promise<SupabaseHttpError> {
   try {
     const json: any = await res.json();
-    return (
+    const message =
       json?.msg ||
       json?.error_description ||
       json?.message ||
       json?.error ||
-      fallback
-    );
+      fallback;
+    const code = typeof json?.error_code === "string" ? json.error_code : undefined;
+    return new SupabaseHttpError(res.status, String(message), code);
   } catch {
-    return fallback;
+    return new SupabaseHttpError(res.status, fallback);
   }
 }
 
@@ -227,7 +240,7 @@ export function createSupabaseAuthAdapter(
         body: JSON.stringify({ phone: phoneNumber, create_user: true }),
       });
       if (!res.ok) {
-        throw new Error(await parseSupabaseError(res, "Supabase failed to send SMS OTP."));
+        throw await buildSupabaseError(res, "Supabase failed to send SMS OTP.");
       }
       const json: any = await res.json().catch(() => ({}));
       return { messageId: json?.message_id };
@@ -246,8 +259,9 @@ export function createSupabaseAuthAdapter(
         body: JSON.stringify({ phone: phoneNumber, token: code, type: "sms" }),
       });
       if (!res.ok) {
-        throw new Error(
-          await parseSupabaseError(res, "Invalid or expired OTP from mobile number."),
+        throw await buildSupabaseError(
+          res,
+          "Invalid or expired OTP from mobile number.",
         );
       }
       const json: any = await res.json();
@@ -279,8 +293,9 @@ export function createSupabaseAuthAdapter(
         }),
       });
       if (!res.ok) {
-        throw new Error(
-          await parseSupabaseError(res, "Failed to dispatch verification email via Supabase."),
+        throw await buildSupabaseError(
+          res,
+          "Failed to dispatch verification email via Supabase.",
         );
       }
       const json: any = await res.json().catch(() => ({}));
@@ -300,8 +315,9 @@ export function createSupabaseAuthAdapter(
         body: JSON.stringify({ email, token, type }),
       });
       if (!res.ok) {
-        throw new Error(
-          await parseSupabaseError(res, "Invalid or expired email verification code."),
+        throw await buildSupabaseError(
+          res,
+          "Invalid or expired email verification code.",
         );
       }
       const json: any = await res.json();
@@ -324,7 +340,7 @@ export function createSupabaseAuthAdapter(
         body: JSON.stringify({ token_hash: tokenHash, type }),
       });
       if (!res.ok) {
-        throw new Error(await parseSupabaseError(res, "Verification link is invalid or expired."));
+        throw await buildSupabaseError(res, "Verification link is invalid or expired.");
       }
       const json: any = await res.json();
       if (!json?.user?.id) {
@@ -349,7 +365,7 @@ export function createSupabaseAuthAdapter(
         body: JSON.stringify({ email }),
       });
       if (!res.ok) {
-        throw new Error(await parseSupabaseError(res, "Could not send password recovery email."));
+        throw await buildSupabaseError(res, "Could not send password recovery email.");
       }
     },
 
@@ -410,7 +426,7 @@ export function createSupabaseAuthAdapter(
         }),
       });
       if (!res.ok) {
-        throw new Error(await parseSupabaseError(res, "Google OAuth code exchange failed."));
+        throw await buildSupabaseError(res, "Google OAuth code exchange failed.");
       }
       const json: any = await res.json();
       if (!json?.user?.id) {
@@ -430,7 +446,7 @@ export function createSupabaseAuthAdapter(
         },
       });
       if (!res.ok) {
-        throw new Error(await parseSupabaseError(res, "Invalid or expired OAuth access token."));
+        throw await buildSupabaseError(res, "Invalid or expired OAuth access token.");
       }
       const user: any = await res.json();
       if (!user?.id) {

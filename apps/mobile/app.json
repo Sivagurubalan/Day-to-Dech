@@ -16,6 +16,9 @@
       "supportsTablet": true,
       "bundleIdentifier": "com.daytodech.app"
     },
+    "web": {
+      "favicon": "./assets/brand/favicon.png"
+    },
     "android": {
       "package": "com.daytodech.app",
       "versionCode": 2,

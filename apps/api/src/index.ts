@@ -22,6 +22,7 @@ import {
   createPkcePair,
   createSupabaseAuthAdapter,
   SupabaseAuthAdapter,
+  SupabaseHttpError,
   SupabaseVerifiedProfile,
 } from "./supabaseAuth";
 import {
@@ -56,6 +57,24 @@ function loadEnvLocalFile() {
   }
 }
 loadEnvLocalFile();
+
+function extractSupabaseRateLimit(err: any): {
+  isRateLimited: boolean;
+  retryAfterSec: number;
+  message: string;
+} {
+  const msg = String(err?.message || "");
+  const code = String(err?.code || "").toLowerCase();
+  const status = err instanceof SupabaseHttpError ? err.status : Number(err?.status || 0);
+  const afterMatch = msg.match(/after\s+(\d+)\s+seconds?/i);
+  const isRateLimited =
+    status === 429 ||
+    code.includes("rate_limit") ||
+    Boolean(afterMatch) ||
+    /too many requests|rate limit/i.test(msg);
+  const retryAfterSec = afterMatch ? Math.max(1, Number(afterMatch[1])) : 60;
+  return { isRateLimited, retryAfterSec, message: msg };
+}
 
 const userIdParamsSchema = z.object({
   userId: z.string().min(1).max(120).regex(/^[a-zA-Z0-9_-]+$/),
@@ -446,6 +465,14 @@ export async function buildApp(options: BuildAppOptions = {}) {
         deliveredVia: dispatch.deliveredVia,
       });
     } catch (err: any) {
+      const rate = extractSupabaseRateLimit(err);
+      if (rate.isRateLimited) {
+        return reply.code(429).send({
+          error: rate.message || `Please wait ${rate.retryAfterSec}s before requesting another verification email.`,
+          retryAfterSec: rate.retryAfterSec,
+          code: "VERIFICATION_COOLDOWN",
+        });
+      }
       const msg = String(err?.message || "Failed to send verification email.");
       const isUnconfigured = msg.startsWith("EMAIL_PROVIDER_UNCONFIGURED");
       const status = isUnconfigured ? 503 : 502;
@@ -513,6 +540,14 @@ export async function buildApp(options: BuildAppOptions = {}) {
         deliveredVia: dispatch.deliveredVia,
       };
     } catch (err: any) {
+      const rate = extractSupabaseRateLimit(err);
+      if (rate.isRateLimited) {
+        return reply.code(429).send({
+          error: rate.message || `Please wait ${rate.retryAfterSec}s before resending the verification email.`,
+          retryAfterSec: rate.retryAfterSec,
+          code: "VERIFICATION_COOLDOWN",
+        });
+      }
       return reply.code(502).send({
         error: err?.message || "Could not resend verification email.",
       });
@@ -1058,6 +1093,16 @@ export async function buildApp(options: BuildAppOptions = {}) {
         );
         return { requested: true, deliveredVia: "supabase" };
       } catch (err: any) {
+        const rate = extractSupabaseRateLimit(err);
+        if (rate.isRateLimited) {
+          return reply.code(429).send({
+            error:
+              rate.message ||
+              `Please wait ${rate.retryAfterSec}s before requesting another password recovery email.`,
+            retryAfterSec: rate.retryAfterSec,
+            code: "RECOVERY_COOLDOWN",
+          });
+        }
         return reply.code(502).send({
           error: err?.message || "Supabase password recovery email could not be sent.",
         });

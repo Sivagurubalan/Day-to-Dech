@@ -47,8 +47,12 @@ const DASHBOARD_CSS = `
   color:var(--dtd-text);
   -webkit-font-smoothing:antialiased;
   overflow-x:hidden;
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
   display:grid;
   grid-template-columns:1.1fr 1fr;
+  grid-template-rows:minmax(max-content,1fr);
+  height:100%;
   min-height:100vh;
   width:100%;
 }
@@ -133,12 +137,13 @@ const DASHBOARD_CSS = `
 @keyframes dtd-shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
 .dtd-foot{margin-top:24px;text-align:center;color:var(--dtd-muted);font-size:14px}
 @media (max-width:900px){
-  .dtd-shell{grid-template-columns:1fr}
-  .dtd-brand{padding:28px 24px 36px;gap:24px}
+  .dtd-shell{display:flex;flex-direction:column;grid-template-columns:none;grid-template-rows:none}
+  .dtd-brand{flex:0 0 auto;padding:24px 20px 28px;gap:18px}
   .dtd-floaters{display:none}
-  .dtd-hero h1{font-size:38px}
-  .dtd-auth{padding:20px 16px 40px}
-  .dtd-card{padding:30px 22px}
+  .dtd-hero h1{font-size:34px}
+  .dtd-hero p{margin-top:12px;font-size:15px;line-height:1.5}
+  .dtd-auth{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:16px 16px 36px}
+  .dtd-card{padding:26px 20px}
 }
 @media (prefers-reduced-motion:reduce){.dtd-shell *{animation:none!important;transition:none!important}}
 .dtd-shell :focus-visible{outline:2px solid var(--dtd-blue2);outline-offset:2px}
@@ -367,18 +372,14 @@ export function LoginDashboardScreen() {
     setStatusMsg(null);
     clearAuthBanner();
     setEmailTouched(true);
-
-    if (!isEmailValid) {
-      triggerShake();
-      return;
+    const needsPassword = emailMode !== "reset" || resetSent;
+    if (needsPassword) {
+      setPwTouched(true);
     }
 
-    if (emailMode !== "reset" || resetSent) {
-      setPwTouched(true);
-      if (!isPasswordValid) {
-        triggerShake();
-        return;
-      }
+    if (!isEmailValid || (needsPassword && !isPasswordValid)) {
+      triggerShake();
+      return;
     }
 
     setBusy(true);

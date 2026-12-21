@@ -1858,7 +1858,7 @@ const isEntrypoint =
 if (isEntrypoint) {
   (async () => {
     const app = await buildApp();
-    const port = Number(process.env.API_PORT ?? 4000);
+    const port = Number(process.env.PORT ?? process.env.API_PORT ?? 4000);
     await app.listen({ port, host: "0.0.0.0" });
   })().catch((err) => {
     console.error("Failed to start Day-to-Dech API:", err);

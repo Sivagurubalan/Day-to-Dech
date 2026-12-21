@@ -1,0 +1,46 @@
+services:
+  # Day-to-Dech Production Backend API (Fastify + Prisma + Supabase + Twilio + OpenAI Proxy)
+  - type: web
+    name: day-to-dech-api
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run db:generate
+    startCommand: npm run start -w @routine/api
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: AUTH_JWT_SECRET
+        generateValue: true
+      - key: TOKEN_ENCRYPTION_KEY
+        generateValue: true
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: TWILIO_ACCOUNT_SID
+        sync: false
+      - key: TWILIO_AUTH_TOKEN
+        sync: false
+      - key: TWILIO_FROM_NUMBER
+        sync: false
+      - key: ALLOWED_WEB_ORIGINS
+        sync: false
+
+  # Day-to-Dech Web Application (Static Site)
+  - type: web
+    name: day-to-dech-web
+    runtime: static
+    buildCommand: npm ci && cd apps/mobile && npx expo export --platform web --output-dir dist --clear && find dist -type f -name "*.map" -delete
+    staticPublishPath: apps/mobile/dist
+    envVars:
+      - key: EXPO_PUBLIC_API_URL
+        sync: false
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html

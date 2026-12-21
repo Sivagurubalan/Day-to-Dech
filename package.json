@@ -8,6 +8,7 @@
     "packages/*"
   ],
   "scripts": {
+    "live": "node scripts/server-supervisor.mjs",
     "mobile": "npm run start -w @routine/mobile",
     "api": "npm run dev -w @routine/api",
     "web": "npm run web -w @routine/mobile",

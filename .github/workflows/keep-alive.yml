@@ -1,0 +1,27 @@
+name: Keep Cloud Server Alive
+
+on:
+  schedule:
+    # Pings the hosted HTTPS API every 10 minutes so free-tier cloud servers stay warm 24/7
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping-server:
+    name: Heartbeat Ping Day-to-Dech API
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping live API /ping and /health endpoints
+        env:
+          API_URL: ${{ vars.EXPO_PUBLIC_API_URL }}
+        run: |
+          if [ -z "$API_URL" ] || echo "$API_URL" | grep -qE "localhost|127\.0\.0\.1"; then
+            echo "Set Repository Variable EXPO_PUBLIC_API_URL to your live HTTPS server URL to activate 24/7 cloud pings."
+            exit 0
+          fi
+          BASE="${API_URL%/}"
+          echo "Pinging $BASE/ping ..."
+          curl -fsS --max-time 20 "$BASE/ping"
+          echo ""
+          curl -fsS --max-time 20 "$BASE/health"
+          echo ""

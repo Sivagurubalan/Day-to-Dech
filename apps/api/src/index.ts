@@ -264,6 +264,12 @@ export async function buildApp(options: BuildAppOptions = {}) {
     });
   });
 
+  app.get("/ping", async () => ({
+    ok: true,
+    service: "day-to-dech-api",
+    ts: Date.now(),
+  }));
+
   app.get("/health", async () => ({
     ok: true,
     service: "day-to-dech-api",

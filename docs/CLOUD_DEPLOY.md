@@ -29,3 +29,10 @@ Once `day-to-dech-api` is live at `https://<your-api>.onrender.com`:
 
 ## 3. Publish on Google Play Store
 Follow [PLAY_STORE_RELEASE.md](./PLAY_STORE_RELEASE.md) and [PRIVACY_POLICY.md](./PRIVACY_POLICY.md) to add your upload keystore secrets and download **`Day-to-Dech-playstore.aab`** for Google Play Console.
+
+---
+
+## 4. Keep the Server Live Every Minute (24/7 Uptime)
+- **Local PC 24/7 Supervisor:** Run `npm run live` or register auto-start at Windows logon via `powershell -ExecutionPolicy Bypass -File scripts/install-always-on.ps1` (launches [scripts/server-supervisor.mjs](../scripts/server-supervisor.mjs), probes `/ping` every 30s, and auto-restarts on any crash).
+- **Cloud 24/7 Keep-Alive:** [.github/workflows/keep-alive.yml](../.github/workflows/keep-alive.yml) pings `${EXPO_PUBLIC_API_URL}/ping` and `/health` every 10 minutes automatically once `EXPO_PUBLIC_API_URL` is set in GitHub Variables. For 1-minute checks on free-tier hosts, add an HTTP monitor (such as UptimeRobot or Better Stack) pointing to `https://<your-api>/ping`.
+

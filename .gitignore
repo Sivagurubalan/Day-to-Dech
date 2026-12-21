@@ -18,6 +18,8 @@ apps/mobile/dist
 *.tsbuildinfo
 prisma/*.db
 .turbo
+*.apk
+*.aab
 *.jks
 *.keystore
 keystore.properties

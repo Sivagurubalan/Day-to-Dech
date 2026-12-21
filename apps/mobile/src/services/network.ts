@@ -3,13 +3,84 @@ import { SyncOperationalMode } from "@routine/shared";
 
 export type ConnectionQuality = "good" | "slow" | "offline";
 
+const API_URL_STORAGE_KEY = "dtd_api_url_override";
+
+function isPrivateOrLoopbackUrl(raw: string): boolean {
+  try {
+    const u = new URL(raw);
+    return /^(localhost|127\.0\.0\.1|10\.0\.2\.2|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})$/i.test(
+      u.hostname,
+    );
+  } catch {
+    return /^https?:\/\/(localhost|127\.0\.0\.1|10\.0\.2\.2)(:\d+)?(\/|$)/i.test(raw);
+  }
+}
+
+export function getRuntimeApiUrl(): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const saved = window.localStorage?.getItem(API_URL_STORAGE_KEY)?.trim();
+    return saved || null;
+  } catch {
+    return null;
+  }
+}
+
+export function setRuntimeApiUrl(rawUrl: string | null): string {
+  const cleaned = rawUrl?.trim().replace(/\/+$/, "") || "";
+  if (typeof window !== "undefined") {
+    try {
+      if (!cleaned) window.localStorage?.removeItem(API_URL_STORAGE_KEY);
+      else window.localStorage?.setItem(API_URL_STORAGE_KEY, resolveSecureApiUrl(cleaned));
+    } catch {
+      // ignore storage restrictions
+    }
+  }
+  return resolveSecureApiUrl(cleaned || undefined);
+}
+
 export function resolveSecureApiUrl(rawUrl?: string): string {
-  const base = (rawUrl || process.env.EXPO_PUBLIC_API_URL || "http://localhost:4000").trim();
-  const isLocal = /^https?:\/\/(localhost|127\.0\.0\.1|10\.0\.2\.2)(:\d+)?(\/|$)/i.test(base);
-  if (!isLocal && base.startsWith("http://")) {
-    return base.replace(/^http:\/\//i, "https://");
+  const runtimeOverride = !rawUrl ? getRuntimeApiUrl() : null;
+  const envUrl = process.env.EXPO_PUBLIC_API_URL?.trim();
+  let base = (rawUrl || runtimeOverride || envUrl || "http://localhost:4000").trim();
+
+  // When loaded on a phone browser over Wi-Fi (e.g. http://192.168.1.50:8081), target that host's :4000 API
+  if (
+    !rawUrl &&
+    !runtimeOverride &&
+    base === "http://localhost:4000" &&
+    typeof window !== "undefined" &&
+    window.location?.protocol === "http:" &&
+    window.location?.hostname &&
+    window.location.hostname !== "localhost" &&
+    window.location.hostname !== "127.0.0.1"
+  ) {
+    base = `http://${window.location.hostname}:4000`;
+  }
+
+  if (base.startsWith("http://") && !isPrivateOrLoopbackUrl(base)) {
+    base = base.replace(/^http:\/\//i, "https://");
   }
   return base.replace(/\/+$/, "");
+}
+
+export async function checkApiHealth(customUrl?: string): Promise<{
+  ok: boolean;
+  url: string;
+  error?: string;
+}> {
+  const url = resolveSecureApiUrl(customUrl);
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 4500);
+    const res = await fetch(`${url}/health`, { signal: controller.signal });
+    clearTimeout(timer);
+    if (!res.ok) return { ok: false, url, error: `HTTP ${res.status}` };
+    const data: any = await res.json().catch(() => null);
+    return { ok: Boolean(data?.ok), url };
+  } catch (err: any) {
+    return { ok: false, url, error: err?.message || "Unreachable" };
+  }
 }
 
 const inFlightGetRequests = new Map<string, Promise<Response>>();
@@ -161,7 +232,28 @@ export async function resilientFetch(
         }
       }
     }
-    throw lastErr instanceof Error ? lastErr : new Error("Network request failed");
+    const targetOrigin = (() => {
+      try {
+        return new URL(url).origin;
+      } catch {
+        return url;
+      }
+    })();
+    if (lastErr instanceof Error) {
+      const m = lastErr.message || "";
+      if (
+        lastErr.name === "AbortError" ||
+        /failed to fetch|networkerror|network request failed|load failed|fetch/i.test(m)
+      ) {
+        throw new Error(
+          `Cannot reach Day-to-Dech server (${targetOrigin}). Check your internet or tap "Server settings" to connect a live API URL.`,
+        );
+      }
+      throw lastErr;
+    }
+    throw new Error(
+      `Cannot reach Day-to-Dech server (${targetOrigin}). Check your internet or tap "Server settings" to connect a live API URL.`,
+    );
   };
 
   if (dedupeKey) {

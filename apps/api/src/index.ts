@@ -143,16 +143,16 @@ export interface BuildAppOptions {
 
 const EMAIL_RESEND_COOLDOWN_SEC = 60;
 
+const PRIVATE_LAN_HOST_RE =
+  /^(localhost|127\.0\.0\.1|10\.0\.2\.2|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})$/i;
+
 function isAllowedRedirectUrl(rawUrl: string): boolean {
   try {
     const u = new URL(rawUrl);
     if (u.protocol === "daytodech:") {
       return u.hostname === "auth" || u.hostname === "today" || u.hostname === "settings";
     }
-    if (
-      (u.protocol === "http:" || u.protocol === "https:") &&
-      (u.hostname === "localhost" || u.hostname === "127.0.0.1")
-    ) {
+    if ((u.protocol === "http:" || u.protocol === "https:") && PRIVATE_LAN_HOST_RE.test(u.hostname)) {
       return true;
     }
     const extra = (process.env.ALLOWED_OAUTH_REDIRECTS || "")
@@ -182,12 +182,18 @@ export async function buildApp(options: BuildAppOptions = {}) {
   await app.register(cors, {
     origin: (origin, cb) => {
       if (!origin) return cb(null, true);
-      if (
-        /^https?:\/\/(localhost|127\.0\.0\.1|10\.0\.2\.2)(:\d+)?$/i.test(origin) ||
-        origin === "capacitor://localhost" ||
-        origin === "https://localhost" ||
-        origin === "http://localhost"
-      ) {
+      try {
+        const u = new URL(origin);
+        if (
+          (u.protocol === "http:" || u.protocol === "https:") &&
+          PRIVATE_LAN_HOST_RE.test(u.hostname)
+        ) {
+          return cb(null, true);
+        }
+      } catch {
+        // fall through to explicit checks
+      }
+      if (origin === "capacitor://localhost") {
         return cb(null, true);
       }
       const allowed = (process.env.ALLOWED_WEB_ORIGINS || "")

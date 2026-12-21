@@ -24,6 +24,11 @@ import {
   useAppTheme,
   useThemedType,
 } from "../components/ui";
+import {
+  checkApiHealth,
+  resolveSecureApiUrl,
+  setRuntimeApiUrl,
+} from "../services/network";
 import { useAppStore } from "../store/useAppStore";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -181,11 +186,50 @@ export function LoginDashboardScreen() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [cooldownLeft, setCooldownLeft] = useState(0);
 
+  const [serverOpen, setServerOpen] = useState(false);
+  const [serverInput, setServerInput] = useState(() => resolveSecureApiUrl());
+  const [serverState, setServerState] = useState<{
+    checking: boolean;
+    ok: boolean;
+    url: string;
+    detail?: string;
+  }>(() => ({ checking: true, ok: true, url: resolveSecureApiUrl() }));
+
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const brandRef = useRef<HTMLElement | null>(null);
   const orbARef = useRef<HTMLDivElement | null>(null);
   const orbBRef = useRef<HTMLDivElement | null>(null);
   const cardRef = useRef<HTMLDivElement | null>(null);
+
+  // Check backend API reachability on mount so users see connection state immediately
+  useEffect(() => {
+    if (Platform.OS !== "web") return;
+    let alive = true;
+    checkApiHealth().then((res) => {
+      if (!alive) return;
+      setServerState({ checking: false, ok: res.ok, url: res.url, detail: res.error });
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const handleSaveServerUrl = async (candidate?: string) => {
+    const nextUrl = setRuntimeApiUrl(candidate ?? serverInput);
+    setServerInput(nextUrl);
+    setServerState({ checking: true, ok: false, url: nextUrl });
+    const res = await checkApiHealth(nextUrl);
+    setServerState({ checking: false, ok: res.ok, url: res.url, detail: res.error });
+    if (res.ok) {
+      setErrorMsg(null);
+      setStatusMsg(`Connected to Day-to-Dech server (${res.url}).`);
+      setServerOpen(false);
+    } else {
+      setErrorMsg(
+        `Could not reach ${res.url} (${res.error || "unreachable"}). For a phone APK over mobile/Wi-Fi, host apps/api on HTTPS or run "adb reverse tcp:4000 tcp:4000" over USB.`,
+      );
+    }
+  };
 
   // Load Google Manrope font & remembered email on Web
   useEffect(() => {
@@ -1068,6 +1112,96 @@ export function LoginDashboardScreen() {
                 ),
               )
             : null,
+
+          /* Live Server Connection Status & URL Override (helpful on Android APK & custom deployments) */
+          h(
+            "div",
+            {
+              style: {
+                marginTop: 18,
+                paddingTop: 14,
+                borderTop: "1px solid rgba(255,255,255,.08)",
+                fontSize: 12.5,
+                color: "var(--dtd-muted)",
+              },
+            },
+            h(
+              "div",
+              { className: "dtd-row", style: { justifyContent: "space-between", gap: 8 } },
+              h(
+                "span",
+                { style: { display: "inline-flex", alignItems: "center", gap: 7 } },
+                h("span", {
+                  style: {
+                    width: 8,
+                    height: 8,
+                    borderRadius: "50%",
+                    background: serverState.checking
+                      ? "#fbbf24"
+                      : serverState.ok
+                      ? "var(--dtd-ok)"
+                      : "var(--dtd-err)",
+                  },
+                }),
+                serverState.checking
+                  ? "Checking server..."
+                  : serverState.ok
+                  ? `Server online (${serverState.url.replace(/^https?:\/\//, "")})`
+                  : `Server offline (${serverState.url.replace(/^https?:\/\//, "")})`,
+              ),
+              h(
+                "button",
+                {
+                  type: "button",
+                  className: "dtd-link",
+                  style: { fontSize: 12.5 },
+                  onClick: () => setServerOpen((v) => !v),
+                },
+                serverOpen ? "Hide" : "Server settings",
+              ),
+            ),
+            serverOpen
+              ? h(
+                  "div",
+                  { style: { marginTop: 12, display: "grid", gap: 8 } },
+                  h(
+                    "div",
+                    { className: "dtd-inp" },
+                    h("input", {
+                      type: "url",
+                      placeholder: "https://your-api-url.com or http://localhost:4000",
+                      value: serverInput,
+                      onChange: (e: any) => setServerInput(e.target.value),
+                      style: { height: 42, fontSize: 13.5 },
+                    }),
+                  ),
+                  h(
+                    "div",
+                    { className: "dtd-row", style: { gap: 8 } },
+                    h(
+                      "button",
+                      {
+                        type: "button",
+                        className: "dtd-btn ghost",
+                        style: { height: 38, fontSize: 12.5 },
+                        onClick: () => handleSaveServerUrl(),
+                      },
+                      "Save & Test",
+                    ),
+                    h(
+                      "button",
+                      {
+                        type: "button",
+                        className: "dtd-btn ghost",
+                        style: { height: 38, fontSize: 12.5 },
+                        onClick: () => handleSaveServerUrl("http://10.0.2.2:4000"),
+                      },
+                      "Emulator (10.0.2.2)",
+                    ),
+                  ),
+                )
+              : null,
+          ),
         ),
       ),
     );

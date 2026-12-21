@@ -12,7 +12,7 @@ import {
 } from "@routine/shared";
 import { resilientFetch, resolveSecureApiUrl } from "./network";
 
-const API_BASE_URL = resolveSecureApiUrl();
+const apiBase = () => resolveSecureApiUrl();
 
 export interface InboxResponse {
   messages: EmailMessage[];
@@ -85,7 +85,7 @@ export interface AuthProvidersStatus {
 }
 
 export async function authProvidersApi(): Promise<AuthProvidersStatus> {
-  const res = await resilientFetch(`${API_BASE_URL}/v1/auth/providers`, {
+  const res = await resilientFetch(`${apiBase()}/v1/auth/providers`, {
     timeoutMs: 4500,
   });
   if (!res.ok) throw new Error("Could not check authentication providers");
@@ -98,7 +98,7 @@ export async function authRegisterApi(input: {
   name?: string;
   redirectTo?: string;
 }): Promise<RegisterPendingResponse> {
-  const res = await resilientFetch(`${API_BASE_URL}/v1/auth/register`, {
+  const res = await resilientFetch(`${apiBase()}/v1/auth/register`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(input),
@@ -116,7 +116,7 @@ export async function authVerifyEmailOtpApi(input: {
   code: string;
   deviceInfo?: string;
 }): Promise<AuthSession> {
-  const res = await resilientFetch(`${API_BASE_URL}/v1/auth/email/verify`, {
+  const res = await resilientFetch(`${apiBase()}/v1/auth/email/verify`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(input),
@@ -137,7 +137,7 @@ export async function authVerifyEmailTokenApi(input: {
   type?: "email" | "signup" | "magiclink" | "recovery";
   deviceInfo?: string;
 }): Promise<AuthSession> {
-  const res = await resilientFetch(`${API_BASE_URL}/v1/auth/email/verify-token`, {
+  const res = await resilientFetch(`${apiBase()}/v1/auth/email/verify-token`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(input),
@@ -154,7 +154,7 @@ export async function authResendVerificationApi(input: {
   email: string;
   redirectTo?: string;
 }): Promise<{ resent?: boolean; alreadyVerified?: boolean; cooldownSeconds?: number; message?: string; deliveredVia?: string }> {
-  const res = await resilientFetch(`${API_BASE_URL}/v1/auth/email/resend`, {
+  const res = await resilientFetch(`${apiBase()}/v1/auth/email/resend`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(input),
@@ -171,7 +171,7 @@ export async function authLoginApi(input: {
   email: string;
   password: string;
 }): Promise<AuthSession> {
-  const res = await resilientFetch(`${API_BASE_URL}/v1/auth/login`, {
+  const res = await resilientFetch(`${apiBase()}/v1/auth/login`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(input),
@@ -187,7 +187,7 @@ export async function authLoginApi(input: {
 export async function authGoogleStartApi(
   redirectTo: string,
 ): Promise<{ url: string; state: string; provider: "supabase" | "google" }> {
-  const res = await resilientFetch(`${API_BASE_URL}/v1/auth/google/start`, {
+  const res = await resilientFetch(`${apiBase()}/v1/auth/google/start`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ redirectTo }),
@@ -208,7 +208,7 @@ export async function authGoogleCallbackApi(input: {
   redirectTo?: string;
   deviceInfo?: string;
 }): Promise<AuthSession & { isNewUser?: boolean }> {
-  const res = await resilientFetch(`${API_BASE_URL}/v1/auth/google/callback`, {
+  const res = await resilientFetch(`${apiBase()}/v1/auth/google/callback`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(input),
@@ -222,7 +222,7 @@ export async function authGoogleCallbackApi(input: {
 }
 
 export async function authRefreshApi(refreshToken: string): Promise<AuthSession> {
-  const res = await resilientFetch(`${API_BASE_URL}/v1/auth/refresh`, {
+  const res = await resilientFetch(`${apiBase()}/v1/auth/refresh`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ refreshToken }),
@@ -233,7 +233,7 @@ export async function authRefreshApi(refreshToken: string): Promise<AuthSession>
 }
 
 export async function authLogoutApi(accessToken: string): Promise<void> {
-  await resilientFetch(`${API_BASE_URL}/v1/auth/logout`, {
+  await resilientFetch(`${apiBase()}/v1/auth/logout`, {
     method: "POST",
     headers: authHeaders(accessToken),
     timeoutMs: 4000,
@@ -249,7 +249,7 @@ export async function authResetRequestApi(
   message?: string;
   devResetCode?: string;
 }> {
-  const res = await resilientFetch(`${API_BASE_URL}/v1/auth/reset-request`, {
+  const res = await resilientFetch(`${apiBase()}/v1/auth/reset-request`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ email, redirectTo }),
@@ -265,7 +265,7 @@ export async function authResetConfirmApi(input: {
   accessToken?: string;
   newPassword: string;
 }): Promise<{ reset: boolean }> {
-  const res = await resilientFetch(`${API_BASE_URL}/v1/auth/reset-confirm`, {
+  const res = await resilientFetch(`${apiBase()}/v1/auth/reset-confirm`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(input),
@@ -284,7 +284,7 @@ export async function authOtpRequestApi(input: {
   expiresInSec: number;
   deliveredVia: "supabase" | "twilio";
 }> {
-  const res = await resilientFetch(`${API_BASE_URL}/v1/auth/otp-request`, {
+  const res = await resilientFetch(`${apiBase()}/v1/auth/otp-request`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(input),
@@ -300,7 +300,7 @@ export async function authOtpVerifyApi(input: {
   name?: string;
   deviceInfo?: string;
 }): Promise<AuthSession> {
-  const res = await resilientFetch(`${API_BASE_URL}/v1/auth/otp-verify`, {
+  const res = await resilientFetch(`${apiBase()}/v1/auth/otp-verify`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(input),
@@ -329,7 +329,7 @@ export async function notifyUserMobileApi(
   smsDelivered: boolean;
 }> {
   const res = await resilientFetch(
-    `${API_BASE_URL}/v1/messages/${encodeURIComponent(userId)}/notify-mobile`,
+    `${apiBase()}/v1/messages/${encodeURIComponent(userId)}/notify-mobile`,
     {
       method: "POST",
       headers: authHeaders(accessToken, true),
@@ -342,7 +342,7 @@ export async function notifyUserMobileApi(
 }
 
 export async function fetchInbox(userId: string, accessToken?: string): Promise<InboxResponse> {
-  const res = await resilientFetch(`${API_BASE_URL}/v1/inbox/${encodeURIComponent(userId)}`, {
+  const res = await resilientFetch(`${apiBase()}/v1/inbox/${encodeURIComponent(userId)}`, {
     headers: authHeaders(accessToken),
     timeoutMs: 4500,
     retries: 2,
@@ -356,7 +356,7 @@ export async function triggerInboxSync(
   accessToken?: string,
 ): Promise<{ synced: number }> {
   const res = await resilientFetch(
-    `${API_BASE_URL}/v1/inbox/${encodeURIComponent(userId)}/sync`,
+    `${apiBase()}/v1/inbox/${encodeURIComponent(userId)}/sync`,
     {
       method: "POST",
       headers: authHeaders(accessToken),
@@ -375,7 +375,7 @@ export async function renameCategoryApi(
   accessToken?: string,
 ) {
   const res = await resilientFetch(
-    `${API_BASE_URL}/v1/inbox/${encodeURIComponent(userId)}/categories/${encodeURIComponent(
+    `${apiBase()}/v1/inbox/${encodeURIComponent(userId)}/categories/${encodeURIComponent(
       categoryId,
     )}/rename`,
     {
@@ -397,7 +397,7 @@ export async function respondReminderApi(
   accessToken?: string,
 ) {
   const res = await resilientFetch(
-    `${API_BASE_URL}/v1/reminders/${encodeURIComponent(id)}/respond`,
+    `${apiBase()}/v1/reminders/${encodeURIComponent(id)}/respond`,
     {
       method: "POST",
       headers: authHeaders(accessToken, true),
@@ -418,7 +418,7 @@ export async function deleteRemoteAccountApi(
   const path = accountId
     ? `/v1/accounts/${encodeURIComponent(userId)}/${encodeURIComponent(accountId)}`
     : `/v1/accounts/${encodeURIComponent(userId)}`;
-  const res = await resilientFetch(`${API_BASE_URL}${path}`, {
+  const res = await resilientFetch(`${apiBase()}${path}`, {
     method: "DELETE",
     headers: authHeaders(accessToken),
     timeoutMs: 4500,
@@ -434,7 +434,7 @@ export async function registerPushDeviceApi(
   accessToken?: string,
 ) {
   const res = await resilientFetch(
-    `${API_BASE_URL}/v1/devices/${encodeURIComponent(userId)}`,
+    `${apiBase()}/v1/devices/${encodeURIComponent(userId)}`,
     {
       method: "POST",
       headers: authHeaders(accessToken, true),
@@ -458,7 +458,7 @@ export async function pushSyncBatchApi(
     deleted?: boolean;
   }>,
 ): Promise<{ processedIds: string[]; conflictsResolved: string[]; syncedAt: string }> {
-  const res = await resilientFetch(`${API_BASE_URL}/v1/sync/${encodeURIComponent(userId)}/push`, {
+  const res = await resilientFetch(`${apiBase()}/v1/sync/${encodeURIComponent(userId)}/push`, {
     method: "POST",
     headers: authHeaders(accessToken, true),
     body: JSON.stringify({ items }),
@@ -473,7 +473,7 @@ export async function uploadCloudBackupApi(
   accessToken: string,
   bundleJson: string,
 ): Promise<BackupReceipt & { ok: boolean }> {
-  const res = await resilientFetch(`${API_BASE_URL}/v1/backups/${encodeURIComponent(userId)}`, {
+  const res = await resilientFetch(`${apiBase()}/v1/backups/${encodeURIComponent(userId)}`, {
     method: "POST",
     headers: authHeaders(accessToken, true),
     body: JSON.stringify({ bundleJson }),
@@ -488,7 +488,7 @@ export async function fetchLatestCloudBackupApi(
   accessToken: string,
 ): Promise<{ id: string; checksum: string; sizeBytes: number; bundleJson: string; createdAt: string }> {
   const res = await resilientFetch(
-    `${API_BASE_URL}/v1/backups/${encodeURIComponent(userId)}/latest`,
+    `${apiBase()}/v1/backups/${encodeURIComponent(userId)}/latest`,
     {
       headers: authHeaders(accessToken),
       timeoutMs: 6000,
@@ -503,7 +503,7 @@ export async function fetchNotificationsApi(
   userId: string,
   accessToken: string,
 ): Promise<{ items: NotificationItem[] }> {
-  const res = await resilientFetch(`${API_BASE_URL}/v1/notifications/${encodeURIComponent(userId)}`, {
+  const res = await resilientFetch(`${apiBase()}/v1/notifications/${encodeURIComponent(userId)}`, {
     headers: authHeaders(accessToken),
     timeoutMs: 5000,
     retries: 1,
@@ -518,7 +518,7 @@ export async function markNotificationReadApi(
   accessToken: string,
 ) {
   await resilientFetch(
-    `${API_BASE_URL}/v1/notifications/${encodeURIComponent(userId)}/${encodeURIComponent(notifId)}/read`,
+    `${apiBase()}/v1/notifications/${encodeURIComponent(userId)}/${encodeURIComponent(notifId)}/read`,
     {
       method: "POST",
       headers: authHeaders(accessToken),
@@ -539,7 +539,7 @@ export async function sendNotificationApi(
   },
 ) {
   const res = await resilientFetch(
-    `${API_BASE_URL}/v1/notifications/${encodeURIComponent(userId)}/send`,
+    `${apiBase()}/v1/notifications/${encodeURIComponent(userId)}/send`,
     {
       method: "POST",
       headers: authHeaders(accessToken, true),

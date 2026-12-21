@@ -1,10 +1,10 @@
 services:
-  # Day-to-Dech Production Backend API (Fastify + Prisma + Supabase + Twilio + OpenAI Proxy)
+  # Day-to-Dech Unified Production App (Serves Web UI + Hardened Fastify API + Database)
   - type: web
-    name: day-to-dech-api
+    name: day-to-dech
     runtime: node
     plan: free
-    buildCommand: npm ci && npm run db:generate
+    buildCommand: npm ci && npm run db:generate && cd apps/mobile && npx expo export --platform web --output-dir dist --clear && find dist -type f -name "*.map" -delete
     startCommand: npm run start -w @routine/api
     healthCheckPath: /health
     envVars:
@@ -30,17 +30,3 @@ services:
         sync: false
       - key: ALLOWED_WEB_ORIGINS
         sync: false
-
-  # Day-to-Dech Web Application (Static Site)
-  - type: web
-    name: day-to-dech-web
-    runtime: static
-    buildCommand: npm ci && cd apps/mobile && npx expo export --platform web --output-dir dist --clear && find dist -type f -name "*.map" -delete
-    staticPublishPath: apps/mobile/dist
-    envVars:
-      - key: EXPO_PUBLIC_API_URL
-        sync: false
-    routes:
-      - type: rewrite
-        source: /*
-        destination: /index.html

@@ -6,7 +6,7 @@ import rateLimit from "@fastify/rate-limit";
 import { z, ZodError } from "zod";
 import { CronJob } from "cron";
 import crypto from "crypto";
-import { pathToFileURL } from "url";
+import { fileURLToPath, pathToFileURL } from "url";
 import { PrismaClient } from "@prisma/client";
 import {
   hashPassword,
@@ -171,7 +171,12 @@ function isAllowedRedirectUrl(rawUrl: string): boolean {
     if (u.protocol === "daytodech:") {
       return u.hostname === "auth" || u.hostname === "today" || u.hostname === "settings";
     }
-    if ((u.protocol === "http:" || u.protocol === "https:") && PRIVATE_LAN_HOST_RE.test(u.hostname)) {
+    if (
+      (u.protocol === "http:" || u.protocol === "https:") &&
+      (PRIVATE_LAN_HOST_RE.test(u.hostname) ||
+        (u.protocol === "https:" &&
+          (u.hostname.endsWith(".trycloudflare.com") || u.hostname.endsWith(".onrender.com"))))
+    ) {
       return true;
     }
     const extra = (process.env.ALLOWED_OAUTH_REDIRECTS || "")
@@ -206,6 +211,12 @@ export async function buildApp(options: BuildAppOptions = {}) {
         if (
           (u.protocol === "http:" || u.protocol === "https:") &&
           PRIVATE_LAN_HOST_RE.test(u.hostname)
+        ) {
+          return cb(null, true);
+        }
+        if (
+          u.protocol === "https:" &&
+          (u.hostname.endsWith(".trycloudflare.com") || u.hostname.endsWith(".onrender.com"))
         ) {
           return cb(null, true);
         }
@@ -1931,6 +1942,59 @@ export async function buildApp(options: BuildAppOptions = {}) {
     });
     job.start();
   }
+
+  // Serve compiled Day-to-Dech Web App directly when apps/mobile/dist is present
+  const webDistDir = path.resolve(
+    path.dirname(fileURLToPath(import.meta.url)),
+    "../../mobile/dist",
+  );
+  const STATIC_MIME: Record<string, string> = {
+    ".html": "text/html; charset=utf-8",
+    ".js": "application/javascript; charset=utf-8",
+    ".css": "text/css; charset=utf-8",
+    ".json": "application/json; charset=utf-8",
+    ".ico": "image/x-icon",
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".png": "image/png",
+    ".svg": "image/svg+xml",
+    ".ttf": "font/ttf",
+    ".woff2": "font/woff2",
+  };
+  app.setNotFoundHandler((req, reply) => {
+    const rawPath = (req.url || "/").split("?")[0];
+    if (
+      req.method !== "GET" ||
+      rawPath.startsWith("/v1/") ||
+      !fs.existsSync(path.join(webDistDir, "index.html"))
+    ) {
+      return reply.code(404).send({ error: "Not found" });
+    }
+    let candidate = path.resolve(
+      webDistDir,
+      rawPath === "/" ? "index.html" : rawPath.replace(/^\/+/, ""),
+    );
+    const safeInsideDist = candidate === webDistDir || candidate.startsWith(webDistDir + path.sep);
+    const hasExt = path.extname(rawPath) !== "";
+    const exists =
+      safeInsideDist && fs.existsSync(candidate) && !fs.statSync(candidate).isDirectory();
+    if (!exists) {
+      if (hasExt || rawPath.startsWith("/_expo/") || rawPath.startsWith("/assets/")) {
+        return reply.code(404).send("Not found");
+      }
+      candidate = path.join(webDistDir, "index.html");
+    }
+    const ext = path.extname(candidate).toLowerCase();
+    const base = path.basename(candidate);
+    reply.header("Content-Type", STATIC_MIME[ext] || "application/octet-stream");
+    reply.header(
+      "Cache-Control",
+      base === "index.html" || base === "sw.js"
+        ? "no-cache, no-store, must-revalidate"
+        : "public, max-age=31536000, immutable",
+    );
+    return reply.send(fs.createReadStream(candidate));
+  });
 
   return app;
 }

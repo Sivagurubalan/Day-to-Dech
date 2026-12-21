@@ -12,6 +12,7 @@ const API_DIR = path.join(ROOT_DIR, "apps", "api");
 const DIST_DIR = path.join(ROOT_DIR, "apps", "mobile", "dist");
 const LOG_DIR = path.join(process.env.LOCALAPPDATA || os.tmpdir(), "DayToDech");
 const LOG_FILE = path.join(LOG_DIR, "server.log");
+const LIVE_URL_FILE = path.join(LOG_DIR, "live-url.txt");
 
 const WEB_PORT = Number(process.env.WEB_PORT ?? 8081);
 const API_PORT = Number(process.env.API_PORT ?? 4000);
@@ -84,9 +85,62 @@ const webServer = http.createServer((req, res) => {
 });
 
 let apiChild = null;
+let tunnelChild = null;
 let restartDelayMs = 1500;
+let tunnelRestartMs = 3000;
 let missedHeartbeats = 0;
 let shuttingDown = false;
+
+function findCloudflaredBin() {
+  const candidates = [
+    path.join(LOG_DIR, "cloudflared.exe"),
+    "C:\\Program Files (x86)\\cloudflared\\cloudflared.exe",
+    "C:\\Program Files\\cloudflared\\cloudflared.exe",
+  ];
+  for (const c of candidates) {
+    if (fs.existsSync(c)) return c;
+  }
+  return null;
+}
+
+function startPublicTunnel() {
+  if (shuttingDown) return;
+  const cfBin = findCloudflaredBin() || "cloudflared";
+  logLine(`Starting public HTTPS tunnel (${cfBin}) -> http://127.0.0.1:${API_PORT}...`);
+  tunnelChild = spawn(
+    cfBin,
+    ["tunnel", "--no-autoupdate", "--url", `http://127.0.0.1:${API_PORT}`],
+    {
+      cwd: ROOT_DIR,
+      stdio: ["ignore", "pipe", "pipe"],
+      windowsHide: true,
+    },
+  );
+  const scanOutput = (chunk) => {
+    const txt = chunk.toString();
+    const m = txt.match(/https:\/\/[a-z0-9-]+\.trycloudflare\.com/i);
+    if (m) {
+      try {
+        fs.writeFileSync(LIVE_URL_FILE, m[0], "utf8");
+      } catch {}
+      logLine(`LIVE PUBLIC HTTPS URL: ${m[0]}`);
+    }
+  };
+  tunnelChild.stdout?.on("data", scanOutput);
+  tunnelChild.stderr?.on("data", scanOutput);
+  tunnelChild.on("error", (err) => {
+    logLine(`Public tunnel unavailable (${err.message}); local ports stay online.`);
+  });
+  tunnelChild.on("exit", (code) => {
+    tunnelChild = null;
+    if (shuttingDown) return;
+    logLine(`Public tunnel exited (code=${code}); restarting in ${tunnelRestartMs}ms...`);
+    setTimeout(() => {
+      tunnelRestartMs = Math.min(tunnelRestartMs * 2, 30_000);
+      startPublicTunnel();
+    }, tunnelRestartMs);
+  });
+}
 
 function startApiProcess() {
   if (shuttingDown) return;
@@ -160,6 +214,7 @@ webServer.on("error", (err) => {
 webServer.listen(WEB_PORT, "0.0.0.0", () => {
   logLine(`Day-to-Dech Web server live 24/7 at http://localhost:${WEB_PORT}`);
   startApiProcess();
+  startPublicTunnel();
   setInterval(probeApiHealth, HEARTBEAT_MS);
 });
 
@@ -169,6 +224,9 @@ for (const sig of ["SIGINT", "SIGTERM"]) {
     logLine(`Shutting down supervisor (${sig})...`);
     try {
       apiChild?.kill("SIGTERM");
+    } catch {}
+    try {
+      tunnelChild?.kill("SIGTERM");
     } catch {}
     webServer.close(() => process.exit(0));
     setTimeout(() => process.exit(0), 2000);

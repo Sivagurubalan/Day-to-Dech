@@ -44,18 +44,21 @@ export function resolveSecureApiUrl(rawUrl?: string): string {
   const envUrl = process.env.EXPO_PUBLIC_API_URL?.trim();
   let base = (rawUrl || runtimeOverride || envUrl || "http://localhost:4000").trim();
 
-  // When loaded on a phone browser over Wi-Fi (e.g. http://192.168.1.50:8081), target that host's :4000 API
+  // When served live on a hosted HTTPS website or over LAN HTTP, talk to the same host cleanly
   if (
     !rawUrl &&
     !runtimeOverride &&
     base === "http://localhost:4000" &&
     typeof window !== "undefined" &&
-    window.location?.protocol === "http:" &&
     window.location?.hostname &&
     window.location.hostname !== "localhost" &&
     window.location.hostname !== "127.0.0.1"
   ) {
-    base = `http://${window.location.hostname}:4000`;
+    if (window.location.protocol === "https:") {
+      base = window.location.origin;
+    } else if (window.location.protocol === "http:") {
+      base = `http://${window.location.hostname}:4000`;
+    }
   }
 
   if (base.startsWith("http://") && !isPrivateOrLoopbackUrl(base)) {

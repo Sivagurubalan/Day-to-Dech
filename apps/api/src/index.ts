@@ -256,6 +256,21 @@ export async function buildApp(options: BuildAppOptions = {}) {
     at: new Date().toISOString(),
   }));
 
+  app.get("/privacy", async (_req, reply) => {
+    reply.type("text/html; charset=utf-8");
+    return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Day-to-Dech Privacy Policy</title>
+<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:740px;margin:40px auto;padding:0 20px;background:#070b16;color:#eef2fb;line-height:1.6}h1,h2{color:#fff}a{color:#4f8dff}.card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:20px;margin:16px 0}</style>
+</head><body>
+<h1>Day-to-Dech Privacy Policy</h1>
+<p><strong>Package:</strong> com.daytodech.app &middot; <em>One Life, One Ecosystem</em></p>
+<div class="card"><h2>Data We Use</h2><p>Email and mobile phone numbers are used strictly for account verification (Email OTP / SMS OTP) and user-configured focus or caregiver reminders. Optional GPS/address lookups fetch local district news on demand without continuous background tracking. Biometric unlock is processed strictly on-device by Android hardware.</p></div>
+<div class="card"><h2>Security & Encryption</h2><p>All remote calls require HTTPS. Connected mailbox credentials use AES-256-GCM encryption at rest; local device state is encrypted in client storage.</p></div>
+<div class="card"><h2>Account & Data Deletion</h2><p>Open <strong>Settings &rarr; Delete Account &amp; Wipe Data</strong> in Day-to-Dech to erase your sessions, backups, notifications, connected mailboxes, and local storage immediately.</p></div>
+</body></html>`;
+  });
+
   // ---------------------------------------------------------------------------
   // Authentication, Google OAuth, Email Verification, Password Reset & Sessions
   // ---------------------------------------------------------------------------

@@ -19,9 +19,9 @@ apps/mobile/dist
 prisma/*.db
 .turbo
 *.apk
-!releases/Day-to-Dech-debug.apk
 !releases/Day-to-Dech-release.apk
 *.aab
+!releases/Day-to-Dech-playstore.aab
 *.jks
 *.keystore
 keystore.properties

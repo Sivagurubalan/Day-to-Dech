@@ -61,11 +61,8 @@ export function SettingsScreen() {
   const lockEmailVault = useAppStore((s) => s.lockEmailVault);
   const setEmailVaultPin = useAppStore((s) => s.setEmailVaultPin);
   const authSession = useAppStore((s) => s.authSession);
-  const registerAccount = useAppStore((s) => s.registerAccount);
-  const loginAccount = useAppStore((s) => s.loginAccount);
+  const loginWithName = useAppStore((s) => s.loginWithName);
   const logoutAccount = useAppStore((s) => s.logoutAccount);
-  const requestPasswordReset = useAppStore((s) => s.requestPasswordReset);
-  const confirmPasswordReset = useAppStore((s) => s.confirmPasswordReset);
   const appLockEnabled = useAppStore((s) => s.appLockEnabled);
   const setAppLockEnabled = useAppStore((s) => s.setAppLockEnabled);
   const biometricLockEnabled = useAppStore((s) => s.biometricLockEnabled);
@@ -100,11 +97,7 @@ export function SettingsScreen() {
     getNotificationPermissionStatus(),
   );
   const [notifMsg, setNotifMsg] = useState<string | null>(null);
-  const [authMode, setAuthMode] = useState<"login" | "register" | "reset">("login");
-  const [authEmail, setAuthEmail] = useState("");
-  const [authPassword, setAuthPassword] = useState("");
-  const [authName, setAuthName] = useState("");
-  const [resetCode, setResetCode] = useState("");
+  const [profileNameInput, setProfileNameInput] = useState("");
   const [authBusy, setAuthBusy] = useState(false);
   const [authMsg, setAuthMsg] = useState<string | null>(null);
   const [biometricStatus, setBiometricStatus] = useState<{ available: boolean; label: string }>({
@@ -206,32 +199,15 @@ export function SettingsScreen() {
     setDataMsg(res.message);
   };
 
-  const handleAuthSubmit = async () => {
-    const cleanEmail = authEmail.trim();
-    if (!cleanEmail) return;
+  const handleNameSave = async () => {
+    const cleanName = profileNameInput.trim();
+    if (!cleanName) return;
     setAuthBusy(true);
     setAuthMsg(null);
     try {
-      if (authMode === "register") {
-        const res = await registerAccount(cleanEmail, authPassword, authName.trim() || undefined);
-        setAuthMsg(res.message);
-        if (res.ok) setAuthPassword("");
-      } else if (authMode === "login") {
-        const res = await loginAccount(cleanEmail, authPassword);
-        setAuthMsg(res.message);
-        if (res.ok) setAuthPassword("");
-      } else if (!resetCode.trim()) {
-        const res = await requestPasswordReset(cleanEmail);
-        setAuthMsg(res.message);
-      } else {
-        const res = await confirmPasswordReset(cleanEmail, resetCode.trim(), authPassword);
-        setAuthMsg(res.message);
-        if (res.ok) {
-          setResetCode("");
-          setAuthPassword("");
-          setAuthMode("login");
-        }
-      }
+      const res = await loginWithName(cleanName);
+      setAuthMsg(res.message);
+      if (res.ok) setProfileNameInput("");
     } finally {
       setAuthBusy(false);
     }
@@ -298,56 +274,30 @@ export function SettingsScreen() {
               ) : null}
               <View style={{ flex: 1, gap: 2 }}>
                 <Text style={[ty.body, { fontWeight: "700" }]}>
-                  {authSession.user.name ||
-                    authSession.user.email ||
-                    authSession.user.phoneNumber ||
-                    authSession.user.id}
+                  {authSession.user.name || authSession.user.id}
                 </Text>
                 <Text style={ty.caption}>
-                  {authSession.user.email || authSession.user.phoneNumber || authSession.user.id} ·{" "}
-                  {authSession.user.authProvider === "google"
-                    ? "Google Verified"
-                    : authSession.user.emailVerified
-                    ? "Email Verified"
-                    : "Mobile Verified"}
+                  Private Profile · Encrypted inside Day-to-Dech Database
                 </Text>
               </View>
             </Row>
             <Text style={ty.caption}>
-              Last login:{" "}
+              Last active:{" "}
               {authSession.user.lastLoginAt
                 ? new Date(authSession.user.lastLoginAt).toLocaleString()
                 : "Just now"}{" "}
               · Session expires {new Date(authSession.expiresAt).toLocaleTimeString()}
             </Text>
-            <Text style={ty.caption}>
-              Verified notification mobile: {mobileNumber || authSession.user.phoneNumber || "Not set"}
-            </Text>
             <Row style={{ gap: tokens.space[8] }}>
               <Button
-                label="Notify Mobile"
-                icon="message-square"
-                tone="cyanOutline"
-                size="sm"
-                style={{ flex: 1 }}
-                onPress={async () => {
-                  const res = await notifyMobileNumber({
-                    title: "Day-to-Dech Test Alert",
-                    message: "Confirmed mobile notification active with your saved address & tasks",
-                    context: "focus",
-                  });
-                  setAuthMsg(res.message);
-                }}
-              />
-              <Button
-                label="Sign Out"
+                label="Switch Name"
                 icon="log-out"
                 tone="secondary"
                 size="sm"
                 style={{ flex: 1 }}
                 onPress={() => {
                   logoutAccount();
-                  setAuthMsg("Signed out securely and revoked active server session.");
+                  setAuthMsg("Signed out securely and locked local workspace.");
                 }}
               />
               {appLockEnabled ? (
@@ -364,72 +314,18 @@ export function SettingsScreen() {
           </View>
         ) : (
           <View style={{ gap: tokens.space[8] }}>
-            <Row>
-              {(
-                [
-                  { key: "login", label: "Sign In" },
-                  { key: "register", label: "Register" },
-                  { key: "reset", label: "Reset Password" },
-                ] as const
-              ).map((m) => (
-                <Chip
-                  key={m.key}
-                  label={m.label}
-                  selected={authMode === m.key}
-                  onPress={() => {
-                    setAuthMode(m.key);
-                    setAuthMsg(null);
-                  }}
-                />
-              ))}
-            </Row>
             <FocusedInput
-              value={authEmail}
-              onChangeText={setAuthEmail}
-              placeholder="Email address"
-              keyboardType="email-address"
-              autoCapitalize="none"
+              value={profileNameInput}
+              onChangeText={setProfileNameInput}
+              placeholder="Enter your name..."
             />
-            {authMode === "register" ? (
-              <FocusedInput
-                value={authName}
-                onChangeText={setAuthName}
-                placeholder="Display name (optional)"
-              />
-            ) : null}
-            {authMode === "reset" ? (
-              <FocusedInput
-                value={resetCode}
-                onChangeText={setResetCode}
-                placeholder="6-digit recovery code (leave empty to request)"
-                keyboardType="numeric"
-              />
-            ) : null}
-            {authMode !== "reset" || resetCode.trim().length > 0 ? (
-              <FocusedInput
-                value={authPassword}
-                onChangeText={setAuthPassword}
-                placeholder={authMode === "reset" ? "New password (min 8 chars)" : "Password (min 8 chars)"}
-                secureTextEntry
-              />
-            ) : null}
             <Button
-              label={
-                authBusy
-                  ? "Connecting..."
-                  : authMode === "register"
-                  ? "Create Secure Account"
-                  : authMode === "login"
-                  ? "Sign In to Sync"
-                  : resetCode.trim()
-                  ? "Confirm New Password"
-                  : "Request Recovery Code"
-              }
+              label={authBusy ? "Saving..." : "Save Private Profile"}
               icon="lock"
               tone="primary"
               size="sm"
-              disabled={!authEmail.trim() || authBusy}
-              onPress={handleAuthSubmit}
+              disabled={!profileNameInput.trim() || authBusy}
+              onPress={handleNameSave}
             />
           </View>
         )}

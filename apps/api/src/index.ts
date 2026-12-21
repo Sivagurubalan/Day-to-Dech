@@ -375,10 +375,74 @@ export async function buildApp(options: BuildAppOptions = {}) {
     );
   };
 
+  // ---------------------------------------------------------------------------
+  // Private Name-Only Login / Registration (persisted & isolated in Database)
+  // ---------------------------------------------------------------------------
+  app.post("/v1/auth/name-session", authRateConfig, async (req, reply) => {
+    const body = z
+      .object({
+        name: z
+          .string()
+          .trim()
+          .min(1, "Please enter your name")
+          .max(80, "Name must be 80 characters or fewer"),
+        deviceInfo: z.string().max(120).optional(),
+      })
+      .parse(req.body);
+
+    const cleanName = body.name.replace(/[\u0000-\u001F\u007F]/g, "").replace(/\s+/g, " ").trim();
+    if (!cleanName) {
+      return reply.code(400).send({ error: "Please enter a valid name." });
+    }
+
+    let user = await db.user.findFirst({
+      where: {
+        authProvider: "name",
+        name: { equals: cleanName, mode: "insensitive" },
+      },
+    });
+    let isReturning = Boolean(user);
+
+    if (!user) {
+      user = await db.user.create({
+        data: {
+          name: cleanName,
+          authProvider: "name",
+          emailVerified: true,
+          role: "user",
+        },
+      });
+    } else {
+      user = await db.user.update({
+        where: { id: user.id },
+        data: {
+          name: cleanName,
+          emailVerified: true,
+        },
+      });
+    }
+
+    const session = await issueSessionTokens(db, user, body.deviceInfo);
+    await createAndDispatchNotification(db, {
+      userId: user.id,
+      title: isReturning ? `Welcome back, ${cleanName}` : `Private vault ready, ${cleanName}`,
+      body: "Your profile and workspace data are protected inside Day-to-Dech's encrypted database.",
+      category: "security",
+      priority: "routine",
+      deepLink: "daytodech://today",
+    }).catch(() => {});
+
+    return {
+      ...session,
+      isReturning,
+    };
+  });
+
   app.get("/v1/auth/providers", async () => {
     const status = await supabase.getProviderStatus();
     return {
       ...status,
+      nameOnboarding: true,
       resendConfigured: Boolean(process.env.RESEND_API_KEY?.trim()),
       googleReady: status.googleEnabled || status.directGoogleConfigured,
       emailReady: status.supabaseConfigured || Boolean(process.env.RESEND_API_KEY?.trim()),
@@ -1625,7 +1689,7 @@ export async function buildApp(options: BuildAppOptions = {}) {
           },
         },
         update: {
-          payloadJson: JSON.stringify(item.payload),
+          payloadJson: encryptAtRest(JSON.stringify(item.payload)),
           clientUpdatedAt: incomingDate,
           deleted: Boolean(item.deleted),
         },
@@ -1633,7 +1697,7 @@ export async function buildApp(options: BuildAppOptions = {}) {
           userId,
           entityType: item.entityType,
           clientId: item.clientId,
-          payloadJson: JSON.stringify(item.payload),
+          payloadJson: encryptAtRest(JSON.stringify(item.payload)),
           clientUpdatedAt: incomingDate,
           deleted: Boolean(item.deleted),
         },
@@ -1652,13 +1716,24 @@ export async function buildApp(options: BuildAppOptions = {}) {
     const { userId } = userIdParamsSchema.parse(req.params);
     if (!(await requireAuth(req, reply, db, userId))) return;
     const query = z.object({ since: z.string().datetime().optional() }).parse(req.query);
-    const records = await db.routineSyncRecord.findMany({
+    const rawRecords = await db.routineSyncRecord.findMany({
       where: {
         userId,
         ...(query.since ? { updatedAt: { gt: new Date(query.since) } } : {}),
       },
       orderBy: { updatedAt: "asc" },
       take: 250,
+    });
+    const records = rawRecords.map((rec: any) => {
+      let plainPayload = rec.payloadJson;
+      if (typeof plainPayload === "string" && plainPayload.startsWith("v2:")) {
+        try {
+          plainPayload = decryptAtRest(plainPayload);
+        } catch {
+          // keep as-is if unreadable
+        }
+      }
+      return { ...rec, payloadJson: plainPayload };
     });
     return { records, pulledAt: new Date().toISOString() };
   });
@@ -1694,7 +1769,7 @@ export async function buildApp(options: BuildAppOptions = {}) {
         userId,
         checksum,
         sizeBytes,
-        payloadJson: body.bundleJson,
+        payloadJson: encryptAtRest(body.bundleJson),
       },
     });
 
@@ -1724,11 +1799,15 @@ export async function buildApp(options: BuildAppOptions = {}) {
       orderBy: { createdAt: "desc" },
     });
     if (!latest) return reply.code(404).send({ error: "No cloud backup found." });
+    let plainBundle = latest.payloadJson;
+    if (typeof plainBundle === "string" && plainBundle.startsWith("v2:")) {
+      plainBundle = decryptAtRest(plainBundle);
+    }
     return {
       id: latest.id,
       checksum: latest.checksum,
       sizeBytes: latest.sizeBytes,
-      bundleJson: latest.payloadJson,
+      bundleJson: plainBundle,
       createdAt: new Date(latest.createdAt).toISOString(),
     };
   });

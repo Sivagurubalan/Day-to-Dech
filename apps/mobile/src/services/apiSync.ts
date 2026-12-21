@@ -84,6 +84,23 @@ export interface AuthProvidersStatus {
   emailReady: boolean;
 }
 
+export async function authNameSessionApi(input: {
+  name: string;
+  deviceInfo?: string;
+}): Promise<AuthSession & { isReturning?: boolean }> {
+  const res = await resilientFetch(`${apiBase()}/v1/auth/name-session`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+    timeoutMs: 6500,
+  });
+  if (!res.ok) {
+    const err = await parseErrorPayload(res, "Could not create your private workspace");
+    throw new ApiAuthError(err.message, res.status, err);
+  }
+  return res.json();
+}
+
 export async function authProvidersApi(): Promise<AuthProvidersStatus> {
   const res = await resilientFetch(`${apiBase()}/v1/auth/providers`, {
     timeoutMs: 4500,

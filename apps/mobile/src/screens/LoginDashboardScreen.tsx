@@ -1,27 +1,23 @@
 import React, { useEffect, useRef, useState } from "react";
-import Feather from "@expo/vector-icons/Feather";
 import {
-  ActivityIndicator,
+  Animated,
   KeyboardAvoidingView,
   Platform,
-  Pressable,
   SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,
   View,
 } from "react-native";
-import { tokens } from "@routine/shared";
+import { AuthSession, tokens } from "@routine/shared";
 import {
   BRAND_LOGO_DARK,
   BrandCrest,
   Button,
   Card,
-  Chip,
   FocusedInput,
   OfflineBanner,
   Row,
-  useAppTheme,
   useThemedType,
 } from "../components/ui";
 import {
@@ -31,12 +27,10 @@ import {
 } from "../services/network";
 import { useAppStore } from "../store/useAppStore";
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-
 const DASHBOARD_CSS = `
 :root{
   --dtd-bg:#05070d; --dtd-navy:#0a1124; --dtd-charcoal:#12161f;
-  --dtd-text:#eef2fb; --dtd-muted:#8c97ad; --dtd-line:rgba(255,255,255,.09);
+  --dtd-text:#eef2fb; --dtd-muted:#8c97ad; --dtd-line:rgba(255,255,255,.10);
   --dtd-blue:#3b82ff; --dtd-blue2:#6aa4ff; --dtd-ok:#34d399; --dtd-err:#ff6b7a;
   --dtd-font:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;
 }
@@ -48,16 +42,15 @@ const DASHBOARD_CSS = `
   -webkit-font-smoothing:antialiased;
   overflow-x:hidden;
   overflow-y:auto;
-  -webkit-overflow-scrolling:touch;
   display:grid;
-  grid-template-columns:1.1fr 1fr;
+  grid-template-columns:1.05fr 1fr;
   grid-template-rows:minmax(max-content,1fr);
   height:100%;
   min-height:100vh;
   width:100%;
 }
 .dtd-brand{
-  position:relative;overflow:hidden;padding:48px 64px;
+  position:relative;overflow:hidden;padding:48px 58px;
   display:flex;flex-direction:column;justify-content:space-between;
   background:radial-gradient(120% 90% at 0% 0%,#0d1a3a 0%,var(--dtd-navy) 40%,var(--dtd-bg) 100%);
 }
@@ -71,9 +64,9 @@ const DASHBOARD_CSS = `
   background:linear-gradient(145deg,var(--dtd-blue2),#1d4ed8);box-shadow:0 0 28px rgba(59,130,255,.55);border:1px solid rgba(255,255,255,.16)}
 .dtd-logo-img{width:100%;height:100%;object-fit:cover;display:block}
 .dtd-hero{position:relative;max-width:520px}
-.dtd-hero h1{font-size:clamp(38px,5.1vw,66px);line-height:1.03;letter-spacing:-.035em;font-weight:800;color:var(--dtd-text)}
+.dtd-hero h1{font-size:clamp(34px,4.8vw,62px);line-height:1.05;letter-spacing:-.035em;font-weight:800;color:var(--dtd-text)}
 .dtd-hero h1 span{display:block;color:transparent;background:linear-gradient(90deg,#cfe0ff,var(--dtd-blue2));-webkit-background-clip:text;background-clip:text}
-.dtd-hero p{margin-top:22px;color:var(--dtd-muted);font-size:17px;line-height:1.6;max-width:450px}
+.dtd-hero p{margin-top:20px;color:var(--dtd-muted);font-size:16.5px;line-height:1.6;max-width:450px}
 .dtd-floaters{position:relative;height:132px}
 .dtd-chip{position:absolute;display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:16px;font-size:13px;font-weight:600;color:var(--dtd-text);
   background:rgba(255,255,255,.055);border:1px solid var(--dtd-line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
@@ -86,63 +79,64 @@ const DASHBOARD_CSS = `
 
 .dtd-auth{display:grid;place-items:center;padding:32px;position:relative;
   background:radial-gradient(70% 60% at 70% 20%,rgba(59,130,255,.12),transparent 70%),var(--dtd-bg)}
-.dtd-card{width:100%;max-width:440px;padding:38px 34px;border-radius:28px;
-  background:linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.025));
+.dtd-card{width:100%;max-width:470px;padding:34px 30px;border-radius:28px;
+  background:linear-gradient(160deg,rgba(255,255,255,.085),rgba(255,255,255,.03));
   border:1px solid var(--dtd-line);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
   box-shadow:0 30px 80px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.08)}
-.dtd-card h2{font-size:28px;font-weight:700;letter-spacing:-.025em;color:var(--dtd-text)}
-.dtd-card .dtd-sub{margin-top:8px;color:var(--dtd-muted);font-size:15px;line-height:1.5}
-.dtd-tabs{margin-top:20px;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:5px;border-radius:14px;
-  background:rgba(8,12,22,.68);border:1px solid var(--dtd-line)}
-.dtd-tab{height:38px;border:0;border-radius:10px;background:transparent;color:var(--dtd-muted);
-  font:600 13.5px var(--dtd-font);cursor:pointer;transition:.18s}
-.dtd-tab.active{background:linear-gradient(135deg,rgba(79,141,255,.28),rgba(35,88,230,.36));
-  color:var(--dtd-text);border:1px solid rgba(106,164,255,.4);box-shadow:0 4px 16px rgba(35,88,230,.24)}
-.dtd-form{margin-top:22px;display:grid;gap:16px}
+
+.dtd-conv-head{display:flex;align-items:center;gap:12px;padding-bottom:16px;border-bottom:1px solid rgba(255,255,255,.09)}
+.dtd-avatar{width:40px;height:40px;border-radius:14px;background:rgba(79,141,255,.2);border:1px solid rgba(106,164,255,.45);
+  display:grid;place-items:center;font-weight:800;font-size:15px;color:#cfe0ff;box-shadow:0 0 22px rgba(59,130,255,.28)}
+.dtd-conv-head h2{font-size:19px;font-weight:700;color:var(--dtd-text);margin:0}
+.dtd-conv-head p{font-size:12.5px;color:var(--dtd-muted);margin:2px 0 0}
+
+.dtd-thread{margin-top:18px;display:flex;flex-direction:column;gap:11px;min-height:190px}
+.dtd-bubble{max-width:90%;padding:13px 16px;border-radius:18px;font-size:14.5px;line-height:1.52;
+  animation:dtd-msg-in .42s cubic-bezier(.22,1,.36,1) both}
+.dtd-bubble.bot{align-self:flex-start;border-bottom-left-radius:6px;color:var(--dtd-text);
+  background:rgba(255,255,255,.065);border:1px solid rgba(255,255,255,.11)}
+.dtd-bubble.user{align-self:flex-end;border-bottom-right-radius:6px;color:#fff;font-weight:700;
+  background:linear-gradient(135deg,#4f8dff,#2358e6);box-shadow:0 8px 24px rgba(35,88,230,.35)}
+.dtd-bubble strong{color:#cfe0ff}
+@keyframes dtd-msg-in{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+
+.dtd-typing{display:inline-flex;align-items:center;gap:5px;padding:12px 16px;border-radius:18px;border-bottom-left-radius:6px;
+  align-self:flex-start;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.1);animation:dtd-msg-in .25s ease both}
+.dtd-typing span{width:7px;height:7px;border-radius:50%;background:var(--dtd-blue2);animation:dtd-dot 1.1s infinite ease-in-out}
+.dtd-typing span:nth-child(2){animation-delay:.18s}
+.dtd-typing span:nth-child(3){animation-delay:.36s}
+@keyframes dtd-dot{0%,80%,100%{opacity:.3;transform:scale(.85)}40%{opacity:1;transform:scale(1.12)}}
+
+.dtd-form{margin-top:20px;display:grid;gap:14px}
 .dtd-field label{display:block;font-size:13px;font-weight:600;color:#c4cce0;margin-bottom:8px}
-.dtd-inp{position:relative}
 .dtd-inp input{width:100%;height:50px;padding:0 16px;border-radius:14px;font:500 15px var(--dtd-font);color:var(--dtd-text);
-  background:rgba(8,12,22,.7);border:1px solid var(--dtd-line);outline:none;transition:border-color .2s,box-shadow .2s}
-.dtd-inp input.has-eye{padding-right:48px}
+  background:rgba(8,12,22,.72);border:1px solid var(--dtd-line);outline:none;transition:border-color .2s,box-shadow .2s}
 .dtd-inp input::placeholder{color:#59627a}
 .dtd-inp input:focus{border-color:var(--dtd-blue);box-shadow:0 0 0 4px rgba(59,130,255,.18)}
-.dtd-field.bad input{border-color:var(--dtd-err);box-shadow:0 0 0 4px rgba(255,107,122,.12)}
-.dtd-field.good input{border-color:rgba(52,211,153,.55)}
-.dtd-inp .dtd-eye{position:absolute;right:6px;top:6px;width:38px;height:38px;border:0;border-radius:10px;background:none;color:var(--dtd-muted);cursor:pointer;display:grid;place-items:center}
-.dtd-inp .dtd-eye:hover{color:var(--dtd-text);background:rgba(255,255,255,.06)}
-.dtd-inp .dtd-eye svg{width:20px;height:20px}
-.dtd-msg{font-size:12.5px;color:var(--dtd-err);margin-top:6px}
-.dtd-row{display:flex;justify-content:space-between;align-items:center;font-size:14px;gap:10px}
-.dtd-check{display:flex;align-items:center;gap:10px;color:#c4cce0;cursor:pointer;user-select:none}
-.dtd-check input{appearance:none;width:20px;height:20px;border-radius:6px;border:1px solid rgba(255,255,255,.22);background:rgba(8,12,22,.7);display:grid;place-items:center;cursor:pointer;transition:.15s;position:relative}
-.dtd-check input:checked{background:var(--dtd-blue);border-color:var(--dtd-blue)}
-.dtd-check input:checked::after{content:"";width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
-.dtd-link{color:var(--dtd-blue2);text-decoration:none;font-weight:600;background:none;border:0;padding:0;font:600 14px var(--dtd-font);cursor:pointer}
-.dtd-link:hover{text-decoration:underline}
-.dtd-btn{height:52px;border-radius:14px;border:0;font:700 15px var(--dtd-font);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;transition:transform .15s,box-shadow .2s,filter .2s;width:100%}
+
+.dtd-btn{height:50px;border-radius:14px;border:0;font:700 15px var(--dtd-font);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;transition:transform .15s,box-shadow .2s,filter .2s;width:100%}
 .dtd-btn:active{transform:scale(.985)}
 .dtd-btn.primary{color:#fff;background:linear-gradient(135deg,#4f8dff,#2358e6);box-shadow:0 10px 30px rgba(35,88,230,.45),inset 0 1px 0 rgba(255,255,255,.25)}
 .dtd-btn.primary:hover{box-shadow:0 14px 38px rgba(35,88,230,.6);filter:brightness(1.06)}
-.dtd-btn.primary[disabled]{cursor:not-allowed;opacity:.68}
-.dtd-btn.ghost{color:var(--dtd-text);background:rgba(255,255,255,.05);border:1px solid var(--dtd-line);height:44px;font-size:13.5px}
+.dtd-btn.primary[disabled]{cursor:not-allowed;opacity:.65}
+.dtd-btn.ghost{color:var(--dtd-text);background:rgba(255,255,255,.05);border:1px solid var(--dtd-line);height:42px;font-size:13.5px}
 .dtd-btn.ghost:hover{background:rgba(255,255,255,.09)}
-.dtd-btn.ghost[disabled]{cursor:not-allowed;opacity:.55}
-.dtd-spin{width:18px;height:18px;border-radius:50%;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;animation:dtd-rot .7s linear infinite}
-@keyframes dtd-rot{to{transform:rotate(360deg)}}
-.dtd-alert{padding:13px 16px;border-radius:14px;font-size:13.5px;line-height:1.45;display:flex;align-items:flex-start;gap:10px;animation:dtd-pop .3s ease}
+.dtd-row{display:flex;justify-content:space-between;align-items:center;font-size:14px;gap:10px}
+.dtd-link{color:var(--dtd-blue2);text-decoration:none;font-weight:600;background:none;border:0;padding:0;font:600 13px var(--dtd-font);cursor:pointer}
+.dtd-link:hover{text-decoration:underline}
+.dtd-alert{padding:12px 14px;border-radius:14px;font-size:13px;line-height:1.45;animation:dtd-msg-in .28s ease}
 .dtd-alert.err{background:rgba(255,107,122,.1);border:1px solid rgba(255,107,122,.35);color:#ffb3bc}
 .dtd-alert.ok{background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.35);color:#9af0cb}
-@keyframes dtd-pop{from{opacity:0;transform:translateY(-6px)}}
-.dtd-shake{animation:dtd-shake .38s}
-@keyframes dtd-shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
-.dtd-foot{margin-top:24px;text-align:center;color:var(--dtd-muted);font-size:14px}
+.dtd-spin{width:18px;height:18px;border-radius:50%;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;animation:dtd-rot .7s linear infinite}
+@keyframes dtd-rot{to{transform:rotate(360deg)}}
+.dtd-shield{margin-top:14px;padding:10px 12px;border-radius:12px;background:rgba(52,211,153,.08);border:1px solid rgba(52,211,153,.24);
+  font-size:12.5px;color:#a7f3d0;display:flex;align-items:center;gap:8px;line-height:1.4}
 @media (max-width:900px){
-  .dtd-shell{display:flex;flex-direction:column;grid-template-columns:none;grid-template-rows:none}
-  .dtd-brand{flex:0 0 auto;padding:24px 20px 28px;gap:18px}
+  .dtd-shell{display:flex;flex-direction:column;height:100%;min-height:100vh}
+  .dtd-brand{flex:0 0 auto;padding:24px 20px 26px;gap:18px}
   .dtd-floaters{display:none}
   .dtd-hero h1{font-size:34px}
-  .dtd-hero p{margin-top:12px;font-size:15px;line-height:1.5}
-  .dtd-auth{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:16px 16px 36px}
+  .dtd-auth{flex:1 0 auto;padding:18px 16px 36px}
   .dtd-card{padding:26px 20px}
 }
 @media (prefers-reduced-motion:reduce){.dtd-shell *{animation:none!important;transition:none!important}}
@@ -150,46 +144,21 @@ const DASHBOARD_CSS = `
 `;
 
 export function LoginDashboardScreen() {
-  const mobileNumber = useAppStore((s) => s.mobileNumber);
-  const pendingOtp = useAppStore((s) => s.pendingOtp);
-  const pendingEmailVerification = useAppStore((s) => s.pendingEmailVerification);
-  const authRedirectBusy = useAppStore((s) => s.authRedirectBusy);
-  const authBannerMessage = useAppStore((s) => s.authBannerMessage);
-
-  const requestMobileOtp = useAppStore((s) => s.requestMobileOtp);
-  const verifyMobileOtp = useAppStore((s) => s.verifyMobileOtp);
-  const loginAccount = useAppStore((s) => s.loginAccount);
-  const registerAccount = useAppStore((s) => s.registerAccount);
-  const verifyEmailCode = useAppStore((s) => s.verifyEmailCode);
-  const resendEmailVerification = useAppStore((s) => s.resendEmailVerification);
-  const clearPendingEmailVerification = useAppStore((s) => s.clearPendingEmailVerification);
-  const clearAuthBanner = useAppStore((s) => s.clearAuthBanner);
-  const requestPasswordReset = useAppStore((s) => s.requestPasswordReset);
-  const confirmPasswordReset = useAppStore((s) => s.confirmPasswordReset);
-
-  const [authChannel, setAuthChannel] = useState<"email" | "phone">("email");
-  const [emailMode, setEmailMode] = useState<"login" | "register" | "reset">("login");
+  const loginWithName = useAppStore((s) => s.loginWithName);
+  const commitNameSession = useAppStore((s) => s.commitNameSession);
 
   const [nameInput, setNameInput] = useState("");
-  const [emailInput, setEmailInput] = useState(pendingEmailVerification?.email || "");
-  const [passwordInput, setPasswordInput] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(false);
-  const [emailTouched, setEmailTouched] = useState(false);
-  const [pwTouched, setPwTouched] = useState(false);
-  const [shakeCount, setShakeCount] = useState(0);
-
-  const [emailOtpInput, setEmailOtpInput] = useState("");
-  const [resetCodeInput, setResetCodeInput] = useState("");
-  const [resetSent, setResetSent] = useState(false);
-
-  const [phoneInput, setPhoneInput] = useState(mobileNumber || "");
-  const [otpInput, setOtpInput] = useState("");
+  const [stage, setStage] = useState<"ask" | "chat">("ask");
+  const [savedName, setSavedName] = useState("");
+  const [isReturningUser, setIsReturningUser] = useState(false);
+  const [pendingSession, setPendingSession] = useState<AuthSession | null>(null);
+  const [chatStep, setChatStep] = useState(0);
+  const [customNote, setCustomNote] = useState("");
+  const [userFollowup, setUserFollowup] = useState<string | null>(null);
 
   const [busy, setBusy] = useState(false);
-  const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [cooldownLeft, setCooldownLeft] = useState(0);
+  const [statusMsg, setStatusMsg] = useState<string | null>(null);
 
   const [serverOpen, setServerOpen] = useState(false);
   const [serverInput, setServerInput] = useState(() => resolveSecureApiUrl());
@@ -204,39 +173,7 @@ export function LoginDashboardScreen() {
   const brandRef = useRef<HTMLElement | null>(null);
   const orbARef = useRef<HTMLDivElement | null>(null);
   const orbBRef = useRef<HTMLDivElement | null>(null);
-  const cardRef = useRef<HTMLDivElement | null>(null);
 
-  // Check backend API reachability on mount so users see connection state immediately
-  useEffect(() => {
-    if (Platform.OS !== "web") return;
-    let alive = true;
-    checkApiHealth().then((res) => {
-      if (!alive) return;
-      setServerState({ checking: false, ok: res.ok, url: res.url, detail: res.error });
-    });
-    return () => {
-      alive = false;
-    };
-  }, []);
-
-  const handleSaveServerUrl = async (candidate?: string) => {
-    const nextUrl = setRuntimeApiUrl(candidate ?? serverInput);
-    setServerInput(nextUrl);
-    setServerState({ checking: true, ok: false, url: nextUrl });
-    const res = await checkApiHealth(nextUrl);
-    setServerState({ checking: false, ok: res.ok, url: res.url, detail: res.error });
-    if (res.ok) {
-      setErrorMsg(null);
-      setStatusMsg(`Connected to Day-to-Dech server (${res.url}).`);
-      setServerOpen(false);
-    } else {
-      setErrorMsg(
-        `Could not reach ${res.url} (${res.error || "unreachable"}). For a phone APK over mobile/Wi-Fi, host apps/api on HTTPS or run "adb reverse tcp:4000 tcp:4000" over USB.`,
-      );
-    }
-  };
-
-  // Load Google Manrope font & remembered email on Web
   useEffect(() => {
     if (Platform.OS !== "web" || typeof document === "undefined") return;
     if (!document.getElementById("dtd-manrope-font")) {
@@ -247,34 +184,34 @@ export function LoginDashboardScreen() {
         "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap";
       document.head.appendChild(link);
     }
-    try {
-      const saved = window.localStorage?.getItem("rememberedEmail");
-      if (saved && !emailInput) {
-        setEmailInput(saved);
-        setRememberMe(true);
-      }
-    } catch {
-      // ignore storage restriction
-    }
+    let alive = true;
+    checkApiHealth().then((res) => {
+      if (!alive) return;
+      setServerState({ checking: false, ok: res.ok, url: res.url, detail: res.error });
+    });
+    return () => {
+      alive = false;
+    };
   }, []);
 
-  // Countdown for email verification resend
+  // Animated progressive conversation sequence after the user enters their name
   useEffect(() => {
-    if (!pendingEmailVerification?.nextResendAt) {
-      setCooldownLeft(0);
+    if (stage !== "chat") {
+      setChatStep(0);
       return;
     }
-    const tick = () => {
-      setCooldownLeft(
-        Math.max(0, Math.ceil((pendingEmailVerification.nextResendAt - Date.now()) / 1000)),
-      );
+    setChatStep(1);
+    const t1 = setTimeout(() => setChatStep(2), 550);
+    const t2 = setTimeout(() => setChatStep(3), 1250);
+    const t3 = setTimeout(() => setChatStep(4), 1900);
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+      clearTimeout(t3);
     };
-    tick();
-    const iv = setInterval(tick, 1000);
-    return () => clearInterval(iv);
-  }, [pendingEmailVerification?.nextResendAt]);
+  }, [stage]);
 
-  // Animated particle constellation + subtle orb parallax on left brand panel
+  // Animated particle constellation on brand panel
   useEffect(() => {
     if (Platform.OS !== "web" || typeof window === "undefined") return;
     const canvas = canvasRef.current;
@@ -293,7 +230,7 @@ export function LoginDashboardScreen() {
       const r = brand.getBoundingClientRect();
       w = canvas.width = Math.max(1, r.width);
       h = canvas.height = Math.max(1, r.height);
-      const count = Math.min(70, Math.max(16, Math.floor((w * h) / 14000)));
+      const count = Math.min(65, Math.max(16, Math.floor((w * h) / 14000)));
       particles = Array.from({ length: count }, () => ({
         x: Math.random() * w,
         y: Math.random() * h,
@@ -331,274 +268,94 @@ export function LoginDashboardScreen() {
       if (!reduce) raf = window.requestAnimationFrame(draw);
     };
 
-    const onMove = (e: MouseEvent) => {
-      if (reduce) return;
-      const r = brand.getBoundingClientRect();
-      const mx = (e.clientX - r.left) / Math.max(1, r.width) - 0.5;
-      const my = (e.clientY - r.top) / Math.max(1, r.height) - 0.5;
-      if (orbARef.current) orbARef.current.style.translate = `${mx * 30}px ${my * 30}px`;
-      if (orbBRef.current) orbBRef.current.style.translate = `${mx * -24}px ${my * -24}px`;
-    };
-
     resize();
     draw();
     window.addEventListener("resize", resize);
-    brand.addEventListener("mousemove", onMove);
     return () => {
       window.removeEventListener("resize", resize);
-      brand.removeEventListener("mousemove", onMove);
       if (raf) window.cancelAnimationFrame(raf);
     };
   }, []);
 
-  // Re-trigger shake animation cleanly when shakeCount increments
-  useEffect(() => {
-    if (Platform.OS !== "web" || !cardRef.current || shakeCount === 0) return;
-    const el = cardRef.current;
-    el.classList.remove("dtd-shake");
-    void el.offsetWidth;
-    el.classList.add("dtd-shake");
-  }, [shakeCount]);
-
-  const emailTrimmed = emailInput.trim();
-  const isEmailValid = EMAIL_RE.test(emailTrimmed);
-  const isPasswordValid = passwordInput.length >= 8;
-
-  const triggerShake = () => setShakeCount((c) => c + 1);
-
-  const handleEmailSubmit = async (e?: any) => {
-    e?.preventDefault?.();
-    setErrorMsg(null);
-    setStatusMsg(null);
-    clearAuthBanner();
-    setEmailTouched(true);
-    const needsPassword = emailMode !== "reset" || resetSent;
-    if (needsPassword) {
-      setPwTouched(true);
+  const handleSaveServerUrl = async (candidate?: string) => {
+    const nextUrl = setRuntimeApiUrl(candidate ?? serverInput);
+    setServerInput(nextUrl);
+    setServerState({ checking: true, ok: false, url: nextUrl });
+    const res = await checkApiHealth(nextUrl);
+    setServerState({ checking: false, ok: res.ok, url: res.url, detail: res.error });
+    if (res.ok) {
+      setErrorMsg(null);
+      setStatusMsg(`Connected cleanly to ${res.url}.`);
+      setServerOpen(false);
+    } else {
+      setErrorMsg(`Could not reach ${res.url} (${res.error || "unreachable"}).`);
     }
+  };
 
-    if (!isEmailValid || (needsPassword && !isPasswordValid)) {
-      triggerShake();
+  const handleNameSubmit = async (e?: any) => {
+    e?.preventDefault?.();
+    const clean = nameInput.trim();
+    if (!clean) {
+      setErrorMsg("Please tell me your name to open your private space.");
       return;
     }
-
-    setBusy(true);
-    try {
-      if (emailMode === "login") {
-        const res = await loginAccount(emailTrimmed, passwordInput);
-        if (res.ok) {
-          try {
-            if (typeof window !== "undefined" && window.localStorage) {
-              if (rememberMe) window.localStorage.setItem("rememberedEmail", emailTrimmed);
-              else window.localStorage.removeItem("rememberedEmail");
-            }
-          } catch {
-            // ignore
-          }
-          setStatusMsg("Signed in. Taking you to your dashboard...");
-        } else if (res.requiresVerification) {
-          setStatusMsg(res.message);
-        } else {
-          setErrorMsg(res.message);
-          triggerShake();
-        }
-      } else if (emailMode === "register") {
-        const res = await registerAccount(emailTrimmed, passwordInput, nameInput.trim() || undefined);
-        if (res.ok) {
-          setStatusMsg(res.message);
-          setPasswordInput("");
-        } else {
-          setErrorMsg(res.message);
-          triggerShake();
-        }
-      } else if (!resetSent && !resetCodeInput.trim()) {
-        const res = await requestPasswordReset(emailTrimmed);
-        if (res.ok) {
-          setResetSent(true);
-          setStatusMsg(res.message);
-        } else {
-          setErrorMsg(res.message);
-          triggerShake();
-        }
-      } else {
-        const res = await confirmPasswordReset(emailTrimmed, resetCodeInput.trim(), passwordInput);
-        if (res.ok) {
-          setStatusMsg(res.message);
-          setResetSent(false);
-          setResetCodeInput("");
-          setPasswordInput("");
-          setEmailMode("login");
-        } else {
-          setErrorMsg(res.message);
-          triggerShake();
-        }
-      }
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const handleVerifyEmailOtp = async (e?: any) => {
-    e?.preventDefault?.();
-    const targetEmail = pendingEmailVerification?.email || emailTrimmed;
     setBusy(true);
     setErrorMsg(null);
     setStatusMsg(null);
     try {
-      const res = await verifyEmailCode(targetEmail, emailOtpInput);
-      if (!res.ok) {
+      const res = await loginWithName(clean, { deferEntry: true });
+      if (!res.ok || !res.session) {
         setErrorMsg(res.message);
-        triggerShake();
-      } else {
-        setStatusMsg(res.message);
+        return;
       }
+      setSavedName(res.session.user.name || clean);
+      setIsReturningUser(Boolean(res.isReturning));
+      setPendingSession(res.session);
+      setStage("chat");
     } finally {
       setBusy(false);
     }
   };
 
-  const handleResendVerification = async () => {
-    const targetEmail = pendingEmailVerification?.email || emailTrimmed;
-    setBusy(true);
-    setErrorMsg(null);
-    setStatusMsg(null);
-    try {
-      const res = await resendEmailVerification(targetEmail);
-      if (res.ok) setStatusMsg(res.message);
-      else setErrorMsg(res.message);
-    } finally {
-      setBusy(false);
-    }
+  const handleEnterWorkspace = (openingFocus?: string) => {
+    if (!pendingSession) return;
+    const focus = (openingFocus ?? userFollowup ?? customNote).trim() || undefined;
+    commitNameSession(pendingSession, focus);
   };
 
-  const handleSendSmsOtp = async (e?: any) => {
-    e?.preventDefault?.();
-    setBusy(true);
-    setErrorMsg(null);
-    setStatusMsg(null);
-    try {
-      const res = await requestMobileOtp(phoneInput, nameInput.trim() || undefined);
-      if (res.ok) setStatusMsg(res.message);
-      else {
-        setErrorMsg(res.message);
-        triggerShake();
-      }
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const handleVerifySmsOtp = async (e?: any) => {
-    e?.preventDefault?.();
-    const targetPhone = pendingOtp?.phoneNumber || phoneInput;
-    setBusy(true);
-    setErrorMsg(null);
-    try {
-      const res = await verifyMobileOtp(targetPhone, otpInput, nameInput.trim() || undefined);
-      if (!res.ok) {
-        setErrorMsg(res.message);
-        triggerShake();
-      }
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const activeBanner =
-    errorMsg
-      ? { tone: "err" as const, text: errorMsg }
-      : statusMsg
-      ? { tone: "ok" as const, text: statusMsg }
-      : authBannerMessage
-      ? {
-          tone: authBannerMessage.tone === "error" ? ("err" as const) : ("ok" as const),
-          text: authBannerMessage.text,
-        }
-      : null;
-
-  // Web & Capacitor Android View: faithful HTML login dashboard adaptation
   if (Platform.OS === "web") {
     const h = React.createElement;
-    const resolvedLogoSrc =
+    const logoSrc =
       typeof BRAND_LOGO_DARK === "string"
         ? BRAND_LOGO_DARK
-        : (BRAND_LOGO_DARK as any)?.uri || (BRAND_LOGO_DARK as any)?.default || "";
-
-    const emailFieldClass = `dtd-field${
-      emailTouched ? (isEmailValid ? " good" : " bad") : ""
-    }`;
-    const pwFieldClass = `dtd-field${
-      pwTouched ? (isPasswordValid ? " good" : " bad") : ""
-    }`;
-
-    const rightCardHeading = authRedirectBusy
-      ? "Verifying session"
-      : pendingEmailVerification
-      ? "Verify your email"
-      : authChannel === "phone"
-      ? pendingOtp
-        ? "Confirm SMS OTP"
-        : "Mobile login"
-      : emailMode === "register"
-      ? "Create your account"
-      : emailMode === "reset"
-      ? "Reset password"
-      : "Welcome back";
-
-    const rightCardSub = authRedirectBusy
-      ? "Validating your encrypted token and preparing your workspace."
-      : pendingEmailVerification
-      ? `Enter the 6-digit verification code sent to ${pendingEmailVerification.email}.`
-      : authChannel === "phone"
-      ? "Verify your device using a 6-digit OTP sent to your mobile number."
-      : emailMode === "register"
-      ? "Register with verified email ownership to unlock your Day-to-Dech dashboard."
-      : emailMode === "reset"
-      ? "Enter your email address to receive a recovery code and set a new password."
-      : "Sign in to continue to your Day-to-Dech dashboard.";
+        : (BRAND_LOGO_DARK as any)?.uri ?? "";
 
     return h(
       "div",
       { className: "dtd-shell" },
-      h("style", null, DASHBOARD_CSS),
+      h("style", { dangerouslySetInnerHTML: { __html: DASHBOARD_CSS } }),
 
-      /* LEFT: Brand + Particle Constellation + Orbs + Floating Chips */
+      /* Left Animated Brand Panel */
       h(
         "section",
-        { className: "dtd-brand", id: "brand", ref: brandRef },
-        h("canvas", { id: "dtd-fx", ref: canvasRef, "aria-hidden": true }),
+        { className: "dtd-brand", ref: brandRef },
         h("div", { className: "dtd-orb a", ref: orbARef }),
         h("div", { className: "dtd-orb b", ref: orbBRef }),
+        h("canvas", { id: "dtd-fx", ref: canvasRef, "aria-hidden": "true" }),
+
         h(
           "div",
           { className: "dtd-logo" },
           h(
             "i",
-            null,
-            resolvedLogoSrc
-              ? h("img", {
-                  src: resolvedLogoSrc,
-                  alt: "Day-to-Dech",
-                  className: "dtd-logo-img",
-                })
-              : h(
-                  "svg",
-                  {
-                    viewBox: "0 0 24 24",
-                    fill: "none",
-                    stroke: "#fff",
-                    strokeWidth: "2.2",
-                    strokeLinecap: "round",
-                    strokeLinejoin: "round",
-                    width: 20,
-                    height: 20,
-                  },
-                  h("circle", { cx: 12, cy: 12, r: 3 }),
-                  h("path", { d: "M12 3v3M12 18v3M3 12h3M18 12h3" }),
-                ),
+            { "aria-hidden": "true" },
+            logoSrc
+              ? h("img", { src: logoSrc, alt: "Day-to-Dech logo", className: "dtd-logo-img" })
+              : "D",
           ),
           "Day-to-Dech",
         ),
+
         h(
           "div",
           { className: "dtd-hero" },
@@ -606,103 +363,129 @@ export function LoginDashboardScreen() {
           h(
             "p",
             null,
-            "One environment, one solution application — your daily routines, verified emails, local district news, and AI companion connected and protected in one intelligent ecosystem.",
+            "One environment, one private solution. Just tell Day-to-Dech your name—your notes, inbox, location, and focus stay encrypted inside our database.",
           ),
         ),
+
         h(
           "div",
-          { className: "dtd-floaters", "aria-hidden": true },
-          h("div", { className: "dtd-chip" }, h("b"), "End-to-end encrypted"),
-          h("div", { className: "dtd-chip" }, h("b"), "All devices in sync"),
-          h("div", { className: "dtd-chip" }, h("b"), "Private by design"),
+          { className: "dtd-floaters", "aria-hidden": "true" },
+          h("div", { className: "dtd-chip" }, h("b"), "Encrypted Database"),
+          h("div", { className: "dtd-chip" }, h("b"), "Zero External Leaks"),
+          h("div", { className: "dtd-chip" }, h("b"), "Your Companion Ready"),
         ),
       ),
 
-      /* RIGHT: Auth Card */
+      /* Right Conversational Welcome Panel */
       h(
         "main",
         { className: "dtd-auth" },
         h(
           "div",
-          { className: "dtd-card", id: "card", ref: cardRef },
-          h("h2", null, rightCardHeading),
-          h("p", { className: "dtd-sub" }, rightCardSub),
+          { className: "dtd-card" },
+          h(
+            "div",
+            { className: "dtd-conv-head" },
+            h("div", { className: "dtd-avatar" }, "YC"),
+            h(
+              "div",
+              null,
+              h("h2", null, "Your Companion"),
+              h("p", null, "Day-to-Dech Private Assistant"),
+            ),
+          ),
 
-          /* Channel Tabs when not in email verification / redirect */
-          !authRedirectBusy && !pendingEmailVerification
-            ? h(
-                "div",
-                { className: "dtd-tabs", role: "tablist" },
-                h(
-                  "button",
-                  {
-                    type: "button",
-                    role: "tab",
-                    "aria-selected": authChannel === "email",
-                    className: `dtd-tab${authChannel === "email" ? " active" : ""}`,
-                    onClick: () => {
-                      setAuthChannel("email");
-                      setErrorMsg(null);
-                      setStatusMsg(null);
-                    },
-                  },
-                  "Email Sign In",
-                ),
-                h(
-                  "button",
-                  {
-                    type: "button",
-                    role: "tab",
-                    "aria-selected": authChannel === "phone",
-                    className: `dtd-tab${authChannel === "phone" ? " active" : ""}`,
-                    onClick: () => {
-                      setAuthChannel("phone");
-                      setErrorMsg(null);
-                      setStatusMsg(null);
-                    },
-                  },
-                  "Mobile + OTP",
-                ),
-              )
+          /* Live Animated Conversation Thread */
+          h(
+            "div",
+            { className: "dtd-thread" },
+            h(
+              "div",
+              { className: "dtd-bubble bot" },
+              "Welcome to ",
+              h("strong", null, "Day-to-Dech"),
+              ". Everything you save stays locked safely inside our database so nothing leaks out.",
+            ),
+            h(
+              "div",
+              { className: "dtd-bubble bot", style: { animationDelay: "120ms" } },
+              "First, what name should I save your private space under?",
+            ),
+
+            stage === "chat"
+              ? h(
+                  React.Fragment,
+                  null,
+                  h("div", { className: "dtd-bubble user" }, savedName),
+                  chatStep === 1
+                    ? h("div", { className: "dtd-typing", "aria-label": "Typing reply" }, h("span"), h("span"), h("span"))
+                    : null,
+                  chatStep >= 2
+                    ? h(
+                        "div",
+                        { className: "dtd-bubble bot" },
+                        isReturningUser
+                          ? h("span", null, "Welcome back, ", h("strong", null, savedName), "! I opened your saved profile cleanly from the database.")
+                          : h("span", null, "Nice to meet you, ", h("strong", null, savedName), "! I saved your name securely in our encrypted database."),
+                      )
+                    : null,
+                  chatStep === 2
+                    ? h("div", { className: "dtd-typing", "aria-label": "Typing reply" }, h("span"), h("span"), h("span"))
+                    : null,
+                  chatStep >= 3
+                    ? h(
+                        "div",
+                        { className: "dtd-bubble bot" },
+                        "Your notes, routines, emails, and address stay encrypted inside the app with zero external sharing.",
+                      )
+                    : null,
+                  chatStep === 3
+                    ? h("div", { className: "dtd-typing", "aria-label": "Typing reply" }, h("span"), h("span"), h("span"))
+                    : null,
+                  chatStep >= 4
+                    ? h(
+                        "div",
+                        { className: "dtd-bubble bot" },
+                        "What are we focusing on today, ",
+                        h("strong", null, savedName),
+                        "? Share a quick goal below or jump right into your dashboard.",
+                      )
+                    : null,
+                  userFollowup
+                    ? h("div", { className: "dtd-bubble user" }, userFollowup)
+                    : null,
+                )
+              : null,
+          ),
+
+          errorMsg
+            ? h("div", { className: "dtd-alert err", style: { marginTop: 14 }, role: "alert" }, errorMsg)
+            : null,
+          statusMsg
+            ? h("div", { className: "dtd-alert ok", style: { marginTop: 14 }, role: "status" }, statusMsg)
             : null,
 
-          /* Body content */
-          authRedirectBusy
-            ? h(
-                "div",
-                { className: "dtd-form", style: { justifyItems: "center", padding: "18px 0" } },
-                h("div", { className: "dtd-spin" }),
-              )
-            : pendingEmailVerification
+          /* Step 1 Input vs Step 2 Conversation Continuation */
+          stage === "ask"
             ? h(
                 "form",
-                { className: "dtd-form", noValidate: true, onSubmit: handleVerifyEmailOtp },
-                activeBanner
-                  ? h(
-                      "div",
-                      {
-                        className: `dtd-alert ${activeBanner.tone}`,
-                        role: activeBanner.tone === "err" ? "alert" : "status",
-                      },
-                      activeBanner.text,
-                    )
-                  : null,
+                { className: "dtd-form", noValidate: true, onSubmit: handleNameSubmit },
                 h(
                   "div",
                   { className: "dtd-field" },
-                  h("label", { htmlFor: "dtd-email-otp" }, "6-Digit Verification Code"),
+                  h("label", { htmlFor: "dtd-name" }, "Your Name"),
                   h(
                     "div",
                     { className: "dtd-inp" },
                     h("input", {
-                      id: "dtd-email-otp",
+                      id: "dtd-name",
                       type: "text",
-                      inputMode: "numeric",
-                      maxLength: 6,
-                      placeholder: "Enter 6-digit code",
-                      value: emailOtpInput,
+                      autoComplete: "name",
+                      maxLength: 80,
+                      placeholder: "e.g. Siva",
+                      value: nameInput,
                       onChange: (e: any) => {
-                        setEmailOtpInput(String(e.target.value || "").replace(/\D/g, "").slice(0, 6));
+                        setNameInput(e.target.value);
                         setErrorMsg(null);
                       },
                     }),
@@ -710,417 +493,83 @@ export function LoginDashboardScreen() {
                 ),
                 h(
                   "button",
-                  {
-                    type: "submit",
-                    className: "dtd-btn primary",
-                    disabled: busy || emailOtpInput.trim().length !== 6,
-                  },
+                  { type: "submit", className: "dtd-btn primary", disabled: busy },
                   busy ? h("span", { className: "dtd-spin" }) : null,
-                  h("span", null, busy ? "Verifying..." : "Verify email & open dashboard"),
-                ),
-                h(
-                  "div",
-                  { className: "dtd-row", style: { gap: 10 } },
-                  h(
-                    "button",
-                    {
-                      type: "button",
-                      className: "dtd-btn ghost",
-                      disabled: busy || cooldownLeft > 0,
-                      onClick: handleResendVerification,
-                    },
-                    cooldownLeft > 0 ? `Resend in ${cooldownLeft}s` : "Resend verification email",
-                  ),
-                  h(
-                    "button",
-                    {
-                      type: "button",
-                      className: "dtd-btn ghost",
-                      onClick: () => {
-                        clearPendingEmailVerification();
-                        setEmailOtpInput("");
-                        setErrorMsg(null);
-                        setStatusMsg(null);
-                      },
-                    },
-                    "Change email",
-                  ),
+                  h("span", null, busy ? "Saving to database..." : "Continue →"),
                 ),
               )
-            : authChannel === "email"
-            ? h(
+            : h(
                 "form",
-                { className: "dtd-form", id: "form", noValidate: true, onSubmit: handleEmailSubmit },
-                activeBanner
+                {
+                  className: "dtd-form",
+                  onSubmit: (e: any) => {
+                    e?.preventDefault?.();
+                    if (customNote.trim() && !userFollowup) {
+                      setUserFollowup(customNote.trim());
+                    } else {
+                      handleEnterWorkspace();
+                    }
+                  },
+                },
+                chatStep >= 4
                   ? h(
-                      "div",
-                      {
-                        className: `dtd-alert ${activeBanner.tone}`,
-                        role: activeBanner.tone === "err" ? "alert" : "status",
-                      },
-                      activeBanner.text,
-                    )
-                  : null,
-                emailMode === "register"
-                  ? h(
-                      "div",
-                      { className: "dtd-field" },
-                      h("label", { htmlFor: "dtd-name" }, "Full name"),
+                      React.Fragment,
+                      null,
                       h(
                         "div",
                         { className: "dtd-inp" },
                         h("input", {
-                          id: "dtd-name",
+                          id: "dtd-opening-focus",
                           type: "text",
-                          autoComplete: "name",
-                          placeholder: "e.g. Sivagurubalan",
-                          value: nameInput,
-                          onChange: (e: any) => setNameInput(e.target.value),
+                          placeholder: "Optional: reply with today's focus (or continue directly)...",
+                          value: customNote,
+                          onChange: (e: any) => setCustomNote(e.target.value),
                         }),
-                      ),
-                    )
-                  : null,
-                h(
-                  "div",
-                  { className: emailFieldClass, id: "fe" },
-                  h("label", { htmlFor: "email" }, "Email address"),
-                  h(
-                    "div",
-                    { className: "dtd-inp" },
-                    h("input", {
-                      id: "email",
-                      type: "email",
-                      autoComplete: "email",
-                      placeholder: "you@example.com",
-                      value: emailInput,
-                      onBlur: () => setEmailTouched(true),
-                      onChange: (e: any) => {
-                        setEmailInput(e.target.value);
-                        setErrorMsg(null);
-                      },
-                    }),
-                  ),
-                  emailTouched && !isEmailValid
-                    ? h(
-                        "div",
-                        { className: "dtd-msg" },
-                        emailTrimmed
-                          ? "Enter a valid email address, like name@example.com."
-                          : "Enter your email address.",
-                      )
-                    : null,
-                ),
-                emailMode === "reset" && resetSent
-                  ? h(
-                      "div",
-                      { className: "dtd-field" },
-                      h("label", { htmlFor: "dtd-reset-code" }, "Recovery code"),
-                      h(
-                        "div",
-                        { className: "dtd-inp" },
-                        h("input", {
-                          id: "dtd-reset-code",
-                          type: "text",
-                          inputMode: "numeric",
-                          placeholder: "6-digit recovery code",
-                          value: resetCodeInput,
-                          onChange: (e: any) => setResetCodeInput(e.target.value),
-                        }),
-                      ),
-                    )
-                  : null,
-                emailMode !== "reset" || resetSent
-                  ? h(
-                      "div",
-                      { className: pwFieldClass, id: "fp" },
-                      h(
-                        "label",
-                        { htmlFor: "pw" },
-                        emailMode === "reset" ? "New password" : "Password",
-                      ),
-                      h(
-                        "div",
-                        { className: "dtd-inp" },
-                        h("input", {
-                          id: "pw",
-                          className: "has-eye",
-                          type: showPassword ? "text" : "password",
-                          autoComplete:
-                            emailMode === "register" ? "new-password" : "current-password",
-                          placeholder:
-                            emailMode === "register"
-                              ? "Create a password (min 8 chars)"
-                              : emailMode === "reset"
-                              ? "New password (min 8 chars)"
-                              : "Enter your password",
-                          value: passwordInput,
-                          onBlur: () => setPwTouched(true),
-                          onChange: (e: any) => {
-                            setPasswordInput(e.target.value);
-                            setErrorMsg(null);
-                          },
-                        }),
-                        h(
-                          "button",
-                          {
-                            type: "button",
-                            className: "dtd-eye",
-                            "aria-label": showPassword ? "Hide password" : "Show password",
-                            style: { color: showPassword ? "var(--dtd-blue2)" : undefined },
-                            onClick: () => setShowPassword((v) => !v),
-                          },
-                          h(
-                            "svg",
-                            {
-                              viewBox: "0 0 24 24",
-                              fill: "none",
-                              stroke: "currentColor",
-                              strokeWidth: "1.8",
-                              strokeLinecap: "round",
-                              strokeLinejoin: "round",
-                            },
-                            h("path", {
-                              d: "M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z",
-                            }),
-                            h("circle", { cx: 12, cy: 12, r: 3 }),
-                          ),
-                        ),
-                      ),
-                      pwTouched && !isPasswordValid
-                        ? h(
-                            "div",
-                            { className: "dtd-msg" },
-                            passwordInput
-                              ? "Password must be at least 8 characters."
-                              : "Enter your password.",
-                          )
-                        : null,
-                    )
-                  : null,
-                emailMode === "login"
-                  ? h(
-                      "div",
-                      { className: "dtd-row" },
-                      h(
-                        "label",
-                        { className: "dtd-check" },
-                        h("input", {
-                          type: "checkbox",
-                          checked: rememberMe,
-                          onChange: (e: any) => setRememberMe(Boolean(e.target.checked)),
-                        }),
-                        "Remember me",
                       ),
                       h(
                         "button",
                         {
                           type: "button",
-                          className: "dtd-link",
-                          onClick: () => {
-                            setEmailMode("reset");
-                            setResetSent(false);
-                            setErrorMsg(null);
-                            setStatusMsg(null);
-                          },
-                        },
-                        "Forgot password?",
-                      ),
-                    )
-                  : null,
-                h(
-                  "button",
-                  {
-                    type: "submit",
-                    className: "dtd-btn primary",
-                    id: "go",
-                    disabled: busy,
-                  },
-                  busy ? h("span", { className: "dtd-spin" }) : null,
-                  h(
-                    "span",
-                    null,
-                    busy
-                      ? "Please wait..."
-                      : emailMode === "register"
-                      ? "Create account & verify email"
-                      : emailMode === "reset"
-                      ? resetSent
-                        ? "Confirm new password"
-                        : "Send recovery code"
-                      : "Sign in",
-                  ),
-                ),
-              )
-            : /* Mobile + SMS OTP Form */
-              h(
-                "form",
-                {
-                  className: "dtd-form",
-                  noValidate: true,
-                  onSubmit: pendingOtp ? handleVerifySmsOtp : handleSendSmsOtp,
-                },
-                activeBanner
-                  ? h(
-                      "div",
-                      {
-                        className: `dtd-alert ${activeBanner.tone}`,
-                        role: activeBanner.tone === "err" ? "alert" : "status",
-                      },
-                      activeBanner.text,
-                    )
-                  : null,
-                !pendingOtp
-                  ? h(
-                      React.Fragment,
-                      null,
-                      h(
-                        "div",
-                        { className: "dtd-field" },
-                        h("label", { htmlFor: "dtd-mob-name" }, "Display name (optional)"),
-                        h(
-                          "div",
-                          { className: "dtd-inp" },
-                          h("input", {
-                            id: "dtd-mob-name",
-                            type: "text",
-                            placeholder: "e.g. Karthik",
-                            value: nameInput,
-                            onChange: (e: any) => setNameInput(e.target.value),
-                          }),
-                        ),
-                      ),
-                      h(
-                        "div",
-                        { className: "dtd-field" },
-                        h("label", { htmlFor: "dtd-phone" }, "Mobile number (with country code)"),
-                        h(
-                          "div",
-                          { className: "dtd-inp" },
-                          h("input", {
-                            id: "dtd-phone",
-                            type: "tel",
-                            placeholder: "+91 98765 43210",
-                            value: phoneInput,
-                            onChange: (e: any) => {
-                              setPhoneInput(e.target.value);
-                              setErrorMsg(null);
-                            },
-                          }),
-                        ),
-                      ),
-                      h(
-                        "button",
-                        {
-                          type: "submit",
                           className: "dtd-btn primary",
-                          disabled: busy || phoneInput.replace(/\D/g, "").length < 7,
+                          onClick: () => handleEnterWorkspace(),
                         },
-                        busy ? h("span", { className: "dtd-spin" }) : null,
-                        h("span", null, busy ? "Sending OTP..." : "Send OTP to confirm device"),
-                      ),
-                    )
-                  : h(
-                      React.Fragment,
-                      null,
-                      h(
-                        "div",
-                        { className: "dtd-field" },
-                        h(
-                          "label",
-                          { htmlFor: "dtd-sms-otp" },
-                          `Enter 6-digit OTP sent to ${pendingOtp.phoneNumber}`,
-                        ),
-                        h(
-                          "div",
-                          { className: "dtd-inp" },
-                          h("input", {
-                            id: "dtd-sms-otp",
-                            type: "text",
-                            inputMode: "numeric",
-                            maxLength: 6,
-                            placeholder: "Enter 6-digit SMS OTP",
-                            value: otpInput,
-                            onChange: (e: any) => {
-                              setOtpInput(
-                                String(e.target.value || "").replace(/\D/g, "").slice(0, 6),
-                              );
-                              setErrorMsg(null);
-                            },
-                          }),
-                        ),
-                      ),
-                      h(
-                        "button",
-                        {
-                          type: "submit",
-                          className: "dtd-btn primary",
-                          disabled: busy || otpInput.trim().length !== 6,
-                        },
-                        busy ? h("span", { className: "dtd-spin" }) : null,
-                        h("span", null, busy ? "Verifying..." : "Confirm OTP & sign in"),
+                        `Enter Workspace as ${savedName} →`,
                       ),
                       h(
                         "div",
-                        { className: "dtd-row", style: { gap: 10 } },
-                        h(
-                          "button",
-                          {
-                            type: "button",
-                            className: "dtd-btn ghost",
-                            disabled: busy,
-                            onClick: () => handleSendSmsOtp(),
-                          },
-                          "Resend OTP",
-                        ),
+                        { className: "dtd-row" },
                         h(
                           "button",
                           {
                             type: "button",
                             className: "dtd-btn ghost",
                             onClick: () => {
-                              useAppStore.setState({ pendingOtp: null });
-                              setOtpInput("");
-                              setErrorMsg(null);
+                              setStage("ask");
+                              setPendingSession(null);
+                              setUserFollowup(null);
+                              setCustomNote("");
                             },
                           },
-                          "Change number",
+                          "Use another name",
                         ),
                       ),
-                    ),
+                    )
+                  : null,
               ),
 
-          /* Card Footer Mode Switch */
-          !authRedirectBusy && !pendingEmailVerification && authChannel === "email"
-            ? h(
-                "p",
-                { className: "dtd-foot" },
-                emailMode === "login"
-                  ? "New to Day-to-Dech? "
-                  : "Already verified? ",
-                h(
-                  "button",
-                  {
-                    type: "button",
-                    className: "dtd-link",
-                    onClick: () => {
-                      setEmailMode(emailMode === "login" ? "register" : "login");
-                      setResetSent(false);
-                      setErrorMsg(null);
-                      setStatusMsg(null);
-                    },
-                  },
-                  emailMode === "login" ? "Create an account" : "Back to sign in",
-                ),
-              )
-            : null,
+          h(
+            "div",
+            { className: "dtd-shield" },
+            "AES-256-GCM database protection · Your data never leaves Day-to-Dech.",
+          ),
 
-          /* Live Server Connection Status & URL Override (helpful on Android APK & custom deployments) */
+          /* Server Connection Status & Optional Endpoint Settings */
           h(
             "div",
             {
               style: {
-                marginTop: 18,
-                paddingTop: 14,
+                marginTop: 14,
+                paddingTop: 12,
                 borderTop: "1px solid rgba(255,255,255,.08)",
                 fontSize: 12.5,
                 color: "var(--dtd-muted)",
@@ -1145,17 +594,16 @@ export function LoginDashboardScreen() {
                   },
                 }),
                 serverState.checking
-                  ? "Checking server..."
+                  ? "Checking database server..."
                   : serverState.ok
-                  ? `Server online (${serverState.url.replace(/^https?:\/\//, "")})`
-                  : `Server offline (${serverState.url.replace(/^https?:\/\//, "")})`,
+                  ? `Database server online (${serverState.url.replace(/^https?:\/\//, "")})`
+                  : `Database offline (${serverState.url.replace(/^https?:\/\//, "")})`,
               ),
               h(
                 "button",
                 {
                   type: "button",
                   className: "dtd-link",
-                  style: { fontSize: 12.5 },
                   onClick: () => setServerOpen((v) => !v),
                 },
                 serverOpen ? "Hide" : "Server settings",
@@ -1164,7 +612,7 @@ export function LoginDashboardScreen() {
             serverOpen
               ? h(
                   "div",
-                  { style: { marginTop: 12, display: "grid", gap: 8 } },
+                  { style: { marginTop: 10, display: "grid", gap: 8 } },
                   h(
                     "div",
                     { className: "dtd-inp" },
@@ -1208,24 +656,33 @@ export function LoginDashboardScreen() {
     );
   }
 
-  // Native fallback (non-web React Native runtimes) matching the same dark navy/blue branding
-  return <NativeLoginFallback />;
+  return <NativeNameConversation />;
 }
 
-function NativeLoginFallback() {
+function NativeNameConversation() {
   const ty = useThemedType();
-  const pendingEmailVerification = useAppStore((s) => s.pendingEmailVerification);
-  const loginAccount = useAppStore((s) => s.loginAccount);
-  const registerAccount = useAppStore((s) => s.registerAccount);
-  const verifyEmailCode = useAppStore((s) => s.verifyEmailCode);
-  const resendEmailVerification = useAppStore((s) => s.resendEmailVerification);
-  const [mode, setMode] = useState<"login" | "register">("login");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const loginWithName = useAppStore((s) => s.loginWithName);
+  const commitNameSession = useAppStore((s) => s.commitNameSession);
   const [name, setName] = useState("");
-  const [otp, setOtp] = useState("");
+  const [savedName, setSavedName] = useState("");
+  const [pendingSession, setPendingSession] = useState<AuthSession | null>(null);
+  const [step, setStep] = useState(0);
+  const [focusReply, setFocusReply] = useState("");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
+  const fadeAnim = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (!pendingSession) return;
+    fadeAnim.setValue(0);
+    Animated.timing(fadeAnim, { toValue: 1, duration: 420, useNativeDriver: true }).start();
+    const t1 = setTimeout(() => setStep(1), 450);
+    const t2 = setTimeout(() => setStep(2), 1100);
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+    };
+  }, [pendingSession, fadeAnim]);
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: "#05070d" }]}>
@@ -1236,31 +693,76 @@ function NativeLoginFallback() {
             <Card variant="cyan" style={{ gap: tokens.space[12] }}>
               <BrandCrest size="lg" />
               <Text style={[ty.display, { color: "#eef2fb" }]}>One Life. One Ecosystem.</Text>
-              <Text style={[ty.caption, { color: "#8c97ad" }]}>
-                One environment, one solution application — your personal world connected and protected.
+              <Text style={[ty.caption, { color: "#9fabc6" }]}>
+                Tell Your Companion your name—your workspace stays locked securely in our encrypted database.
               </Text>
             </Card>
+
             <Card variant="silver" style={{ gap: tokens.space[12] }}>
-              {pendingEmailVerification ? (
+              {!pendingSession ? (
                 <>
-                  <Text style={ty.title}>Verify your email</Text>
-                  <FocusedInput value={otp} onChangeText={setOtp} placeholder="6-digit code" keyboardType="numeric" maxLength={6} />
-                  <Button label={busy ? "Verifying..." : "Verify email"} onPress={async () => { setBusy(true); const r = await verifyEmailCode(pendingEmailVerification.email, otp); setMsg(r.message); setBusy(false); }} />
-                  <Button label="Resend verification" tone="secondary" onPress={() => resendEmailVerification(pendingEmailVerification.email)} />
+                  <Text style={ty.title}>What is your name?</Text>
+                  <FocusedInput
+                    value={name}
+                    onChangeText={(v) => {
+                      setName(v);
+                      setMsg(null);
+                    }}
+                    placeholder="Enter your name..."
+                  />
+                  <Button
+                    label={busy ? "Saving..." : "Continue →"}
+                    onPress={async () => {
+                      setBusy(true);
+                      const r = await loginWithName(name, { deferEntry: true });
+                      setBusy(false);
+                      if (r.ok && r.session) {
+                        setSavedName(r.session.user.name || name.trim());
+                        setPendingSession(r.session);
+                      } else {
+                        setMsg(r.message);
+                      }
+                    }}
+                  />
                 </>
               ) : (
-                <>
-                  <Row style={{ gap: tokens.space[8] }}>
-                    <Chip label="Sign In" selected={mode === "login"} onPress={() => setMode("login")} />
-                    <Chip label="Create Account" selected={mode === "register"} onPress={() => setMode("register")} />
-                  </Row>
-                  {mode === "register" ? <FocusedInput value={name} onChangeText={setName} placeholder="Full name" /> : null}
-                  <FocusedInput value={email} onChangeText={setEmail} placeholder="you@example.com" keyboardType="email-address" autoCapitalize="none" />
-                  <FocusedInput value={password} onChangeText={setPassword} placeholder="Password" secureTextEntry />
-                  <Button label={busy ? "Please wait..." : mode === "register" ? "Create account" : "Sign in"} onPress={async () => { setBusy(true); const r = mode === "register" ? await registerAccount(email, password, name) : await loginAccount(email, password); setMsg(r.message); setBusy(false); }} />
-                </>
+                <Animated.View style={{ opacity: fadeAnim, gap: tokens.space[12] }}>
+                  <Text style={ty.title}>Hi {savedName}!</Text>
+                  <Text style={ty.body}>
+                    I have saved your private Day-to-Dech profile in our encrypted database.
+                  </Text>
+                  {step >= 1 ? (
+                    <Text style={ty.caption}>
+                      All your routines, protected emails, notes, and location stay safely locked inside the app.
+                    </Text>
+                  ) : null}
+                  {step >= 2 ? (
+                    <>
+                      <FocusedInput
+                        value={focusReply}
+                        onChangeText={setFocusReply}
+                        placeholder="Optional: what is today's focus?"
+                      />
+                      <Button
+                        label={`Enter Workspace as ${savedName} →`}
+                        onPress={() => commitNameSession(pendingSession, focusReply)}
+                      />
+                      <Row>
+                        <Button
+                          label="Change Name"
+                          tone="ghost"
+                          size="sm"
+                          onPress={() => {
+                            setPendingSession(null);
+                            setStep(0);
+                          }}
+                        />
+                      </Row>
+                    </>
+                  ) : null}
+                </Animated.View>
               )}
-              {msg ? <Text style={[ty.caption, { color: "#6aa4ff" }]}>{msg}</Text> : null}
+              {msg ? <Text style={[ty.caption, { color: "#ff7b89" }]}>{msg}</Text> : null}
             </Card>
           </View>
         </ScrollView>

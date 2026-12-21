@@ -36,6 +36,7 @@ import {
   authGoogleStartApi,
   authLoginApi,
   authLogoutApi,
+  authNameSessionApi,
   authOtpRequestApi,
   authOtpVerifyApi,
   authRefreshApi,
@@ -334,6 +335,16 @@ export interface AppState {
   ) => Promise<{ ok: boolean; retryAfterSec?: number; message: string }>;
   startGoogleSignIn: () => Promise<{ ok: boolean; message?: string }>;
   handleOAuthRedirectUrl: (rawUrl: string) => Promise<{ handled: boolean; ok?: boolean; message?: string }>;
+  loginWithName: (
+    name: string,
+    opts?: { deferEntry?: boolean },
+  ) => Promise<{
+    ok: boolean;
+    session?: AuthSession;
+    isReturning?: boolean;
+    message: string;
+  }>;
+  commitNameSession: (session: AuthSession, openingFocus?: string) => void;
   loginAccount: (
     email: string,
     password: string,
@@ -768,6 +779,65 @@ export const useAppStore = create<AppState>()(
             message: err?.message || "Could not resend verification email.",
           };
         }
+      },
+
+      loginWithName: async (rawName, opts) => {
+        const cleanName = rawName.replace(/[\u0000-\u001F\u007F]/g, "").replace(/\s+/g, " ").trim();
+        if (!cleanName) {
+          return { ok: false, message: "Please enter your name to continue." };
+        }
+        try {
+          const res = await authNameSessionApi({
+            name: cleanName,
+            deviceInfo: Platform.OS === "web" ? "Day-to-Dech Web" : "Day-to-Dech Android",
+          });
+          const { isReturning, ...session } = res;
+          if (!opts?.deferEntry) {
+            get().commitNameSession(session);
+          }
+          return {
+            ok: true,
+            session,
+            isReturning: Boolean(isReturning),
+            message: isReturning
+              ? `Welcome back, ${cleanName}!`
+              : `Private space saved for ${cleanName}.`,
+          };
+        } catch (err: any) {
+          return {
+            ok: false,
+            message: err?.message || "Could not save your profile to the database.",
+          };
+        }
+      },
+
+      commitNameSession: (session, openingFocus) => {
+        const displayName = session.user.name?.trim() || "Friend";
+        set((s) => ({
+          authSession: session,
+          pendingEmailVerification: null,
+          pendingOtp: null,
+          lastSyncSuccessAt: new Date().toISOString(),
+          notes:
+            openingFocus && openingFocus.trim()
+              ? [
+                  {
+                    id: id("note"),
+                    category: "focus",
+                    body: openingFocus.trim(),
+                    at: new Date().toISOString(),
+                  },
+                  ...s.notes,
+                ]
+              : s.notes,
+        }));
+        get().pushNotificationRecord({
+          title: `Welcome, ${displayName}`,
+          body: "Your profile and data are locked inside Day-to-Dech's encrypted database.",
+          category: "security",
+          priority: "important",
+          deepLink: "daytodech://today",
+        });
       },
 
       startGoogleSignIn: async () => {

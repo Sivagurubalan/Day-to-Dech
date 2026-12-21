@@ -200,7 +200,7 @@ export interface AuthUser {
   phoneNumber?: string | null;
   name?: string | null;
   avatarUrl?: string | null;
-  authProvider?: "google" | "email" | "phone";
+  authProvider?: "google" | "email" | "phone" | "name";
   googleId?: string | null;
   emailVerified?: boolean;
   emailVerifiedAt?: string | null;

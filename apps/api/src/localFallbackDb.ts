@@ -83,6 +83,17 @@ export function createLocalFileDb(filePath = path.resolve(process.cwd(), ".local
 
   return {
     user: {
+      findFirst: async ({ where }: any) =>
+        state.users.find((u) => {
+          if (where?.authProvider && u.authProvider !== where.authProvider) return false;
+          if (where?.name?.equals) {
+            return String(u.name || "").toLowerCase() === String(where.name.equals).toLowerCase();
+          }
+          if (where?.name && String(u.name || "").toLowerCase() !== String(where.name).toLowerCase()) {
+            return false;
+          }
+          return true;
+        }) ?? null,
       findUnique: async ({ where }: any) =>
         state.users.find((u) =>
           where.email

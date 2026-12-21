@@ -58,7 +58,7 @@ jobs:
       - name: Build production web assets for Capacitor
         working-directory: apps/mobile
         env:
-          EXPO_PUBLIC_API_URL: ${{ github.event.inputs.api_url || vars.EXPO_PUBLIC_API_URL || 'http://localhost:4000' }}
+          EXPO_PUBLIC_API_URL: ${{ inputs.api_url || vars.EXPO_PUBLIC_API_URL || 'http://localhost:4000' }}
         run: |
           npx expo export --platform web --output-dir dist --clear
           find dist -type f -name "*.map" -delete
@@ -74,8 +74,7 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon --stacktrace
 
-      - name: Build Signed Release APK (when keystore secrets are configured)
-        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+      - name: Build Signed Release APK (if signing secrets are set)
         working-directory: apps/mobile/android
         env:
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -83,15 +82,15 @@ jobs:
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          echo "$KEYSTORE_B64" | base64 --decode > app/release.keystore
-          cat > keystore.properties <<EOF
-          storeFile=release.keystore
-          storePassword=$KEYSTORE_PASS
-          keyAlias=$KEY_ALIAS
-          keyPassword=$KEY_PASS
-          EOF
-          ./gradlew assembleRelease --no-daemon --stacktrace
-          rm -f app/release.keystore keystore.properties
+          if [ -n "$KEYSTORE_B64" ] && [ -n "$KEYSTORE_PASS" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASS" ]; then
+            echo "$KEYSTORE_B64" | base64 --decode > app/release.keystore
+            printf "storeFile=release.keystore\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n" \
+              "$KEYSTORE_PASS" "$KEY_ALIAS" "$KEY_PASS" > keystore.properties
+            ./gradlew assembleRelease --no-daemon --stacktrace
+            rm -f app/release.keystore keystore.properties
+          else
+            echo "Skipping signed release APK (ANDROID_KEYSTORE_BASE64 secret not set); Debug APK is ready."
+          fi
 
       - name: Collect APK artifacts
         run: |

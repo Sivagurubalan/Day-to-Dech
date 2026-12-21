@@ -4,7 +4,7 @@ services:
     name: day-to-dech
     runtime: node
     plan: free
-    buildCommand: npm ci && npm run db:generate && cd apps/mobile && npx expo export --platform web --output-dir dist --clear && find dist -type f -name "*.map" -delete
+    buildCommand: npm ci --include=dev && npm run db:generate && cd apps/mobile && npx expo export --platform web --output-dir dist --clear && find dist -type f -name "*.map" -delete
     startCommand: npm run start -w @routine/api
     healthCheckPath: /health
     envVars:

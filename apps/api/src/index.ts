@@ -175,7 +175,9 @@ function isAllowedRedirectUrl(rawUrl: string): boolean {
       (u.protocol === "http:" || u.protocol === "https:") &&
       (PRIVATE_LAN_HOST_RE.test(u.hostname) ||
         (u.protocol === "https:" &&
-          (u.hostname.endsWith(".trycloudflare.com") || u.hostname.endsWith(".onrender.com"))))
+          (u.hostname.endsWith(".trycloudflare.com") ||
+            u.hostname.endsWith(".onrender.com") ||
+            u.hostname.endsWith(".lhr.life"))))
     ) {
       return true;
     }
@@ -216,7 +218,9 @@ export async function buildApp(options: BuildAppOptions = {}) {
         }
         if (
           u.protocol === "https:" &&
-          (u.hostname.endsWith(".trycloudflare.com") || u.hostname.endsWith(".onrender.com"))
+          (u.hostname.endsWith(".trycloudflare.com") ||
+            u.hostname.endsWith(".onrender.com") ||
+            u.hostname.endsWith(".lhr.life"))
         ) {
           return cb(null, true);
         }

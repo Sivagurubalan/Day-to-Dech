@@ -91,52 +91,79 @@ let tunnelRestartMs = 3000;
 let missedHeartbeats = 0;
 let shuttingDown = false;
 
-function findCloudflaredBin() {
-  const candidates = [
-    path.join(LOG_DIR, "cloudflared.exe"),
-    "C:\\Program Files (x86)\\cloudflared\\cloudflared.exe",
-    "C:\\Program Files\\cloudflared\\cloudflared.exe",
-  ];
-  for (const c of candidates) {
-    if (fs.existsSync(c)) return c;
-  }
-  return null;
-}
-
 function startPublicTunnel() {
   if (shuttingDown) return;
-  const cfBin = findCloudflaredBin() || "cloudflared";
-  logLine(`Starting public HTTPS tunnel (${cfBin}) -> http://127.0.0.1:${API_PORT}...`);
+  const knownHosts = path.join(LOG_DIR, "known_hosts");
+  const tunnelOut = path.join(LOG_DIR, "tunnel.out");
+  const tunnelErr = path.join(LOG_DIR, "tunnel.err");
+  try {
+    fs.writeFileSync(tunnelOut, "", "utf8");
+    fs.writeFileSync(tunnelErr, "", "utf8");
+  } catch {}
+  const outFd = fs.openSync(tunnelOut, "a");
+  const errFd = fs.openSync(tunnelErr, "a");
+  logLine(`Starting public HTTPS tunnel (localhost.run) -> http://127.0.0.1:${API_PORT}...`);
   tunnelChild = spawn(
-    cfBin,
-    ["tunnel", "--no-autoupdate", "--url", `http://127.0.0.1:${API_PORT}`],
+    "ssh",
+    [
+      "-o",
+      "StrictHostKeyChecking=no",
+      "-o",
+      `UserKnownHostsFile=${knownHosts}`,
+      "-o",
+      "BatchMode=yes",
+      "-o",
+      "ServerAliveInterval=30",
+      "-o",
+      "ExitOnForwardFailure=yes",
+      "-R",
+      `80:127.0.0.1:${API_PORT}`,
+      "nokey@localhost.run",
+      "--",
+      "--output",
+      "json",
+    ],
     {
       cwd: ROOT_DIR,
-      stdio: ["ignore", "pipe", "pipe"],
+      stdio: ["ignore", outFd, errFd],
       windowsHide: true,
     },
   );
-  const scanOutput = (chunk) => {
-    const txt = chunk.toString();
-    const m = txt.match(/https:\/\/[a-z0-9-]+\.trycloudflare\.com/i);
-    if (m) {
-      try {
-        fs.writeFileSync(LIVE_URL_FILE, m[0], "utf8");
-      } catch {}
-      logLine(`LIVE PUBLIC HTTPS URL: ${m[0]}`);
-    }
-  };
-  tunnelChild.stdout?.on("data", scanOutput);
-  tunnelChild.stderr?.on("data", scanOutput);
+  let lastLoggedUrl = "";
+  const urlPoll = setInterval(() => {
+    try {
+      const txt =
+        (fs.existsSync(tunnelOut) ? fs.readFileSync(tunnelOut, "utf8") : "") +
+        "\n" +
+        (fs.existsSync(tunnelErr) ? fs.readFileSync(tunnelErr, "utf8") : "");
+      const matches = txt.match(/https:\/\/[a-z0-9.-]+\.lhr\.life/gi) || [];
+      const latest = matches[matches.length - 1];
+      if (latest && latest !== lastLoggedUrl) {
+        lastLoggedUrl = latest;
+        fs.writeFileSync(LIVE_URL_FILE, latest, "utf8");
+        logLine(`LIVE PUBLIC HTTPS URL: ${latest}`);
+      }
+    } catch {}
+  }, 1000);
   tunnelChild.on("error", (err) => {
+    clearInterval(urlPoll);
+    try {
+      fs.closeSync(outFd);
+      fs.closeSync(errFd);
+    } catch {}
     logLine(`Public tunnel unavailable (${err.message}); local ports stay online.`);
   });
   tunnelChild.on("exit", (code) => {
+    clearInterval(urlPoll);
+    try {
+      fs.closeSync(outFd);
+      fs.closeSync(errFd);
+    } catch {}
     tunnelChild = null;
     if (shuttingDown) return;
     logLine(`Public tunnel exited (code=${code}); restarting in ${tunnelRestartMs}ms...`);
     setTimeout(() => {
-      tunnelRestartMs = Math.min(tunnelRestartMs * 2, 30_000);
+      tunnelRestartMs = Math.min(tunnelRestartMs * 2, 15_000);
       startPublicTunnel();
     }, tunnelRestartMs);
   });

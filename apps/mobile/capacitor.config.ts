@@ -12,13 +12,13 @@ const config: CapacitorConfig = {
     allowMixedContent: false,
     captureInput: true,
     webContentsDebuggingEnabled: false,
-    backgroundColor: "#0D0C0B",
+    backgroundColor: "#070B16",
   },
   plugins: {
     SplashScreen: {
       launchShowDuration: 1500,
       launchAutoHide: true,
-      backgroundColor: "#0D0C0B",
+      backgroundColor: "#070B16",
       androidSplashResourceName: "splash",
       androidScaleType: "CENTER_CROP",
       showSpinner: false,
@@ -28,7 +28,7 @@ const config: CapacitorConfig = {
     StatusBar: {
       overlaysWebView: false,
       style: "DARK",
-      backgroundColor: "#F7F4EE",
+      backgroundColor: "#070B16",
     },
     PushNotifications: {
       presentationOptions: ["badge", "sound", "alert"],

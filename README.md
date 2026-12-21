@@ -8,18 +8,18 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Sivagurubalan/Day-to-Dech/raw/main/releases/Day-to-Dech-debug.apk">
-    <img src="https://img.shields.io/badge/Download_APK-Day--to--Dech_v0.2.0-2A5FE8?style=for-the-badge&logo=android&logoColor=white" alt="Download Day-to-Dech APK" />
+  <a href="https://github.com/Sivagurubalan/Day-to-Dech/raw/main/releases/Day-to-Dech-release.apk">
+    <img src="https://img.shields.io/badge/Official_Release_APK-Day--to--Dech_v0.2.0-2A5FE8?style=for-the-badge&logo=android&logoColor=white" alt="Download Official Day-to-Dech Release APK" />
   </a>
   &nbsp;
-  <a href="https://github.com/Sivagurubalan/Day-to-Dech/releases/latest/download/Day-to-Dech-debug.apk">
+  <a href="https://github.com/Sivagurubalan/Day-to-Dech/releases/latest/download/Day-to-Dech-release.apk">
     <img src="https://img.shields.io/badge/Latest_Release_APK-Direct_Download-34D399?style=for-the-badge&logo=googleplay&logoColor=04140d" alt="Download Latest Release APK" />
   </a>
 </p>
 
-> **1-Click Android APK Download:**
-> - **Direct File Download (Repo):** [Download `Day-to-Dech-debug.apk`](https://github.com/Sivagurubalan/Day-to-Dech/raw/main/releases/Day-to-Dech-debug.apk)
-> - **GitHub Release Download:** [Download `Day-to-Dech-debug.apk` (Latest Release)](https://github.com/Sivagurubalan/Day-to-Dech/releases/latest/download/Day-to-Dech-debug.apk)
+> **1-Click Official Android APK Download:**
+> - **Official Signed Release APK (Recommended):** [Download `Day-to-Dech-release.apk`](https://github.com/Sivagurubalan/Day-to-Dech/raw/main/releases/Day-to-Dech-release.apk)
+> - **GitHub Release Asset:** [Download `Day-to-Dech-release.apk` (v0.2.0)](https://github.com/Sivagurubalan/Day-to-Dech/releases/latest/download/Day-to-Dech-release.apk)
 > - **Play Store & Signing Guide:** [docs/PLAY_STORE_RELEASE.md](docs/PLAY_STORE_RELEASE.md) · **Privacy Policy:** [docs/PRIVACY_POLICY.md](docs/PRIVACY_POLICY.md)
 
 ---

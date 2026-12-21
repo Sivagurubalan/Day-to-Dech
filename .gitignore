@@ -20,6 +20,7 @@ prisma/*.db
 .turbo
 *.apk
 !releases/Day-to-Dech-debug.apk
+!releases/Day-to-Dech-release.apk
 *.aab
 *.jks
 *.keystore

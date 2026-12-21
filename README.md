@@ -9,11 +9,11 @@
 
 ## Official Android APK Download
 
-> **Public Users vs. Private Repo:** Because this repository is **Private** to protect source code and credentials, the GitHub APK link below works only when signed in as the repository owner (unauthenticated visitors see `404`). For public users without GitHub login, share your live Day-to-Dech server `/download` or `/download/apk` route.
-
 | Package | Purpose | Download |
 | :--- | :--- | :--- |
-| **Android Signed APK (`v0.2.0`)** | Install directly on Android devices (R8-obfuscated) | [Download `Day-to-Dech-release.apk`](https://github.com/Sivagurubalan/Day-to-Dech/raw/main/releases/Day-to-Dech-release.apk) |
+| **Android Signed APK (`v0.2.0`)** | Public 1-click download for Android devices (R8-obfuscated, no GitHub login required) | [Download `Day-to-Dech-release.apk`](https://day-to-dech-utbn.onrender.com/download/apk) |
+
+> **Live Web App:** https://day-to-dech-utbn.onrender.com/ &nbsp;·&nbsp; **Download Page:** https://day-to-dech-utbn.onrender.com/download
 
 ---
 

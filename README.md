@@ -7,13 +7,22 @@
   <strong>One environment, one solution application</strong> — Privacy-first daily focus, encrypted email vault, local district news reader, AI companion, everyday services, and offline-first sync for Web & Android.
 </p>
 
-## Official Android APK Download
+<p align="center">
+  <a href="https://day-to-dech-utbn.onrender.com/">
+    <img src="https://img.shields.io/badge/Live_Demo-Open_Day--to--Dech-34D399?style=for-the-badge&logo=googlechrome&logoColor=04140d" alt="Open Day-to-Dech Live Demo" />
+  </a>
+  &nbsp;
+  <a href="https://day-to-dech-utbn.onrender.com/download/apk">
+    <img src="https://img.shields.io/badge/Download_APK-Day--to--Dech_v0.2.0-2A5FE8?style=for-the-badge&logo=android&logoColor=white" alt="Download Latest Day-to-Dech APK" />
+  </a>
+</p>
 
-| Package | Purpose | Download |
+## Live Demo & Latest APK
+
+| Option | Details | Link |
 | :--- | :--- | :--- |
-| **Android Signed APK (`v0.2.0`)** | Public 1-click download for Android devices (R8-obfuscated, no GitHub login required) | [Download `Day-to-Dech-release.apk`](https://day-to-dech-utbn.onrender.com/download/apk) |
-
-> **Live Web App:** https://day-to-dech-utbn.onrender.com/ &nbsp;·&nbsp; **Download Page:** https://day-to-dech-utbn.onrender.com/download
+| **Live Demo** | Open Day-to-Dech instantly in any browser (no install needed) | [Open Live Demo](https://day-to-dech-utbn.onrender.com/) |
+| **Latest Android APK (`v0.2.0`)** | Signed R8-obfuscated APK for Android devices | [Download `Day-to-Dech-release.apk`](https://day-to-dech-utbn.onrender.com/download/apk) |
 
 ---
 

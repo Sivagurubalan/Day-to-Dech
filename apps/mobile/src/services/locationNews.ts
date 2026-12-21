@@ -14,7 +14,7 @@ export interface GpsResult {
 }
 
 async function fetchWithTimeout(url: string, timeoutMs = 3000) {
-  return resilientFetch(url, { timeoutMs, retries: 2 });
+  return resilientFetch(url, { timeoutMs, retries: 1 });
 }
 
 export function requestGpsAndAddress(): Promise<GpsResult> {

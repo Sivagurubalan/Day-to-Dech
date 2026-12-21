@@ -168,9 +168,9 @@ export function QueriesScreen() {
             label="Connect Mailbox"
             icon="check"
             tone="primary"
-            disabled={!connectEmailInput.includes("@")}
+            disabled={!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(connectEmailInput.trim())}
             onPress={() => {
-              connectMailbox(connectProvider, connectEmailInput);
+              connectMailbox(connectProvider, connectEmailInput.trim());
               setConnectEmailInput("");
             }}
           />

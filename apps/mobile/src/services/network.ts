@@ -44,6 +44,10 @@ export function resolveSecureApiUrl(rawUrl?: string): string {
   const envUrl = process.env.EXPO_PUBLIC_API_URL?.trim();
   let base = (rawUrl || runtimeOverride || envUrl || "http://localhost:4000").trim();
 
+  if (!/^https?:\/\//i.test(base)) {
+    base = isPrivateOrLoopbackUrl(`http://${base}`) ? `http://${base}` : `https://${base}`;
+  }
+
   // When served live on a hosted HTTPS website or over LAN HTTP, talk to the same host cleanly
   if (
     !rawUrl &&
@@ -67,12 +71,29 @@ export function resolveSecureApiUrl(rawUrl?: string): string {
   return base.replace(/\/+$/, "");
 }
 
+export function isCapacitorAndroidWebView(): boolean {
+  if (typeof window === "undefined") return false;
+  const origin = window.location?.origin || "";
+  const cap = (window as any).Capacitor;
+  if (cap && typeof cap.isNativePlatform === "function" && cap.isNativePlatform()) {
+    return true;
+  }
+  return origin === "https://localhost" || origin === "capacitor://localhost";
+}
+
+export function isApkLoopbackUrl(url = resolveSecureApiUrl()): boolean {
+  return isCapacitorAndroidWebView() && isPrivateOrLoopbackUrl(url);
+}
+
 export async function checkApiHealth(customUrl?: string): Promise<{
   ok: boolean;
   url: string;
   error?: string;
 }> {
   const url = resolveSecureApiUrl(customUrl);
+  if (typeof navigator !== "undefined" && navigator.onLine === false) {
+    return { ok: false, url, error: "Device is offline" };
+  }
   try {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 4500);

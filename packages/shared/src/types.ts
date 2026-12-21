@@ -72,6 +72,7 @@ export interface EmailVaultConfig {
   locked: boolean;
   pin?: string;
   pinHash?: string;
+  pinLength?: number;
 }
 
 export interface UnsavedDrafts {

@@ -352,7 +352,7 @@ export function TodayScreen({ onNavigate }: { onNavigate?: (tab: string) => void
                   label="All local news"
                   tone="ghost"
                   size="sm"
-                  onPress={() => setActivePage(2)}
+                  onPress={() => setActivePage(1)}
                 />
               </Row>
             </Card>

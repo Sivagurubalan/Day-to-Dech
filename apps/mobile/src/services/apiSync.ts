@@ -544,6 +544,20 @@ export async function markNotificationReadApi(
   );
 }
 
+export async function markAllNotificationsReadApi(
+  userId: string,
+  accessToken: string,
+) {
+  await resilientFetch(
+    `${apiBase()}/v1/notifications/${encodeURIComponent(userId)}/read-all`,
+    {
+      method: "POST",
+      headers: authHeaders(accessToken),
+      timeoutMs: 4000,
+    },
+  );
+}
+
 export async function sendNotificationApi(
   userId: string,
   accessToken: string,

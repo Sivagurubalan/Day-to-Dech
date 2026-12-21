@@ -81,6 +81,18 @@ export function createLocalFileDb(filePath = path.resolve(process.cwd(), ".local
   };
   const nextId = (prefix: string) => `${prefix}_${crypto.randomUUID().slice(0, 12)}`;
 
+  const applySelect = <T extends Record<string, any> | null>(
+    row: T,
+    select?: Record<string, boolean>,
+  ): T => {
+    if (!row || !select) return row;
+    const out: Record<string, any> = {};
+    for (const [k, include] of Object.entries(select)) {
+      if (include && k in row) out[k] = row[k];
+    }
+    return out as T;
+  };
+
   return {
     user: {
       findFirst: async ({ where }: any) =>
@@ -94,28 +106,37 @@ export function createLocalFileDb(filePath = path.resolve(process.cwd(), ".local
           }
           return true;
         }) ?? null,
-      findUnique: async ({ where }: any) =>
-        state.users.find((u) =>
-          where.email
-            ? u.email === where.email
-            : where.phoneNumber
-            ? u.phoneNumber === where.phoneNumber
-            : where.googleId
-            ? u.googleId === where.googleId
-            : u.id === where.id,
-        ) ?? null,
-      create: async ({ data }: any) => {
+      findUnique: async ({ where, select }: any) => {
+        const row =
+          state.users.find((u) =>
+            where.email
+              ? u.email === where.email
+              : where.phoneNumber
+              ? u.phoneNumber === where.phoneNumber
+              : where.googleId
+              ? u.googleId === where.googleId
+              : u.id === where.id,
+          ) ?? null;
+        return applySelect(row, select);
+      },
+      create: async ({ data, select }: any) => {
         const row = { id: nextId("usr"), createdAt: new Date(), updatedAt: new Date(), ...data };
         state.users.push(row);
         persist();
-        return row;
+        return applySelect(row, select);
       },
-      update: async ({ where, data }: any) => {
+      update: async ({ where, data, select }: any) => {
         const row = state.users.find((u) => u.id === where.id);
         if (!row) throw new Error("User not found");
         Object.assign(row, data, { updatedAt: new Date() });
         persist();
-        return row;
+        return applySelect(row, select);
+      },
+      deleteMany: async ({ where }: any) => {
+        const before = state.users.length;
+        state.users = state.users.filter((u) => (where?.id ? u.id !== where.id : false));
+        persist();
+        return { count: before - state.users.length };
       },
       findMany: async () => state.users,
     },
@@ -214,7 +235,13 @@ export function createLocalFileDb(filePath = path.resolve(process.cwd(), ".local
         return row;
       },
       findMany: async ({ where }: any) =>
-        state.routineSyncRecords.filter((r) => r.userId === where.userId),
+        state.routineSyncRecords.filter((r) => {
+          if (r.userId !== where.userId) return false;
+          if (where.updatedAt?.gt) {
+            return new Date(r.updatedAt).getTime() > new Date(where.updatedAt.gt).getTime();
+          }
+          return true;
+        }),
       deleteMany: async ({ where }: any) => {
         state.routineSyncRecords = state.routineSyncRecords.filter((r) => r.userId !== where.userId);
         persist();
@@ -263,8 +290,10 @@ export function createLocalFileDb(filePath = path.resolve(process.cwd(), ".local
       },
     },
     device: {
-      findMany: async ({ where }: any) =>
-        state.devices.filter((d) => d.userId === where.userId),
+      findMany: async ({ where, select }: any) =>
+        state.devices
+          .filter((d) => d.userId === where.userId && (!where.platform || d.platform === where.platform))
+          .map((d) => applySelect(d, select)),
       upsert: async ({ where, update, create }: any) => {
         const idx = state.devices.findIndex(
           (d) =>
@@ -281,10 +310,22 @@ export function createLocalFileDb(filePath = path.resolve(process.cwd(), ".local
         persist();
         return row;
       },
+      deleteMany: async ({ where }: any) => {
+        const before = state.devices.length;
+        state.devices = state.devices.filter((d) => d.userId !== where.userId);
+        persist();
+        return { count: before - state.devices.length };
+      },
     },
     emailMessage: {
       findMany: async ({ where }: any) =>
-        state.emailMessages.filter((e) => e.userId === where.userId),
+        state.emailMessages.filter((e) => {
+          if (e.userId !== where.userId) return false;
+          if (where.receivedAt?.gte) {
+            return new Date(e.receivedAt).getTime() >= new Date(where.receivedAt.gte).getTime();
+          }
+          return true;
+        }),
       deleteMany: async ({ where }: any) => {
         state.emailMessages = state.emailMessages.filter((e) => e.userId !== where.userId);
         persist();
@@ -293,8 +334,22 @@ export function createLocalFileDb(filePath = path.resolve(process.cwd(), ".local
     },
     emailCategory: {
       findMany: async ({ where }: any) =>
-        state.emailCategories.filter((c) => c.userId === where.userId),
-      updateMany: async () => ({ count: 0 }),
+        state.emailCategories.filter(
+          (c) =>
+            c.userId === where.userId &&
+            (where.mergedIntoId === undefined || c.mergedIntoId === where.mergedIntoId),
+        ),
+      updateMany: async ({ where, data }: any) => {
+        let count = 0;
+        for (const c of state.emailCategories) {
+          if ((!where?.id || c.id === where.id) && (!where?.userId || c.userId === where.userId)) {
+            Object.assign(c, data);
+            count++;
+          }
+        }
+        persist();
+        return { count };
+      },
       deleteMany: async ({ where }: any) => {
         state.emailCategories = state.emailCategories.filter((c) => c.userId !== where.userId);
         persist();
@@ -302,22 +357,41 @@ export function createLocalFileDb(filePath = path.resolve(process.cwd(), ".local
       },
     },
     connectedAccount: {
-      findFirst: async ({ where }: any) =>
-        state.connectedAccounts.find((a) => a.userId === where.userId) ?? null,
-      create: async ({ data }: any) => {
-        const row = { id: nextId("acc"), createdAt: new Date(), ...data };
+      findFirst: async ({ where, select }: any) => {
+        const row = state.connectedAccounts.find((a) => a.userId === where.userId) ?? null;
+        if (!row) return null;
+        if (select) return applySelect(row, select);
+        const { tokenCipher: _hidden, ...safe } = row;
+        return safe;
+      },
+      create: async ({ data, select }: any) => {
+        const row = { id: nextId("acc"), createdAt: new Date(), lastSyncedAt: null, ...data };
         state.connectedAccounts.push(row);
         persist();
-        return row;
+        if (select) return applySelect(row, select);
+        const { tokenCipher: _hidden, ...safe } = row;
+        return safe;
       },
       deleteMany: async ({ where }: any) => {
-        state.connectedAccounts = state.connectedAccounts.filter((a) => a.userId !== where.userId);
+        state.connectedAccounts = state.connectedAccounts.filter(
+          (a) => a.userId !== where.userId && (!where.id || a.id !== where.id),
+        );
         persist();
         return { count: 1 };
       },
     },
     adherenceEvent: {
-      updateMany: async () => ({ count: 1 }),
+      updateMany: async ({ where, data }: any) => {
+        let count = 0;
+        for (const e of state.adherenceEvents) {
+          if ((!where?.id || e.id === where.id) && (!where?.userId || e.userId === where.userId)) {
+            Object.assign(e, data);
+            count++;
+          }
+        }
+        persist();
+        return { count: count || 1 };
+      },
     },
     phoneOtpChallenge: {
       create: async ({ data }: any) => {
@@ -353,6 +427,7 @@ export function createLocalFileDb(filePath = path.resolve(process.cwd(), ".local
         state.emailVerificationChallenges
           .filter((c) => {
             if (where?.email && c.email !== where.email) return false;
+            if (where?.codeHash && c.codeHash !== where.codeHash) return false;
             if (where?.tokenHash && c.tokenHash !== where.tokenHash) return false;
             if (where?.consumedAt === null && c.consumedAt !== null) return false;
             if (where?.expiresAt?.gt && new Date(c.expiresAt).getTime() <= new Date(where.expiresAt.gt).getTime()) {
@@ -385,6 +460,14 @@ export function createLocalFileDb(filePath = path.resolve(process.cwd(), ".local
         state.mobileSmsDispatches.push(row);
         persist();
         return row;
+      },
+      deleteMany: async ({ where }: any) => {
+        const before = state.mobileSmsDispatches.length;
+        state.mobileSmsDispatches = state.mobileSmsDispatches.filter(
+          (m) => m.userId !== where.userId,
+        );
+        persist();
+        return { count: before - state.mobileSmsDispatches.length };
       },
     },
   };

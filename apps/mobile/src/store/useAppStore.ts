@@ -50,6 +50,7 @@ import {
   fetchLatestCloudBackupApi,
   fetchNotificationsApi,
   flushSyncQueue,
+  markAllNotificationsReadApi,
   markNotificationReadApi,
   notifyUserMobileApi,
   registerPushDeviceApi,
@@ -337,11 +338,12 @@ export interface AppState {
   handleOAuthRedirectUrl: (rawUrl: string) => Promise<{ handled: boolean; ok?: boolean; message?: string }>;
   loginWithName: (
     name: string,
-    opts?: { deferEntry?: boolean },
+    opts?: { deferEntry?: boolean; allowOfflineFallback?: boolean },
   ) => Promise<{
     ok: boolean;
     session?: AuthSession;
     isReturning?: boolean;
+    offlineMode?: boolean;
     message: string;
   }>;
   commitNameSession: (session: AuthSession, openingFocus?: string) => void;
@@ -453,6 +455,7 @@ export const useAppStore = create<AppState>()(
         enabled: true,
         locked: true,
         pinHash: DEFAULT_VAULT_PIN_HASH,
+        pinLength: 4,
       },
       lastFocusCategory: "work",
       themeMode: "dark",
@@ -633,24 +636,30 @@ export const useAppStore = create<AppState>()(
         }));
 
         let deliveredVia = "device-local";
-        const session = state.authSession;
+        let session = state.authSession;
         if (session && session.accessToken && phone) {
-          try {
-            const res = await notifyUserMobileApi(session.user.id, session.accessToken, {
-              phoneNumber: phone,
-              title,
-              message,
-              context,
-              addressLabel: addressLabel || undefined,
-            });
-            deliveredVia = res.deliveredVia;
-            set((s) => ({
-              mobileAlertsLog: s.mobileAlertsLog.map((item) =>
-                item.id === logId ? { ...item, deliveredVia } : item,
-              ),
-            }));
-          } catch {
-            deliveredVia = "device-local";
+          if (new Date(session.expiresAt).getTime() - Date.now() < 45_000) {
+            const refreshed = await get().refreshAuthSession();
+            session = refreshed ? get().authSession : null;
+          }
+          if (session && session.accessToken) {
+            try {
+              const res = await notifyUserMobileApi(session.user.id, session.accessToken, {
+                phoneNumber: phone,
+                title,
+                message,
+                context,
+                addressLabel: addressLabel || undefined,
+              });
+              deliveredVia = res.deliveredVia;
+              set((s) => ({
+                mobileAlertsLog: s.mobileAlertsLog.map((item) =>
+                  item.id === logId ? { ...item, deliveredVia } : item,
+                ),
+              }));
+            } catch {
+              deliveredVia = "device-local";
+            }
           }
         }
 
@@ -804,6 +813,34 @@ export const useAppStore = create<AppState>()(
               : `Private space saved for ${cleanName}.`,
           };
         } catch (err: any) {
+          const isValidationErr = err instanceof ApiAuthError && err.status >= 400 && err.status < 500;
+          if (opts?.allowOfflineFallback && !isValidationErr) {
+            const slug = cleanName.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") || "user";
+            const nowIso = new Date().toISOString();
+            const offlineSession: AuthSession = {
+              user: {
+                id: `local_${slug}`,
+                name: cleanName,
+                authProvider: "name",
+                emailVerified: true,
+                createdAt: nowIso,
+                lastLoginAt: nowIso,
+                role: "user",
+              },
+              accessToken: "",
+              refreshToken: "",
+              expiresAt: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString(),
+            };
+            if (!opts?.deferEntry) {
+              get().commitNameSession(offlineSession);
+            }
+            return {
+              ok: true,
+              session: offlineSession,
+              offlineMode: true,
+              message: `Opened private offline vault for ${cleanName}. Connect a server anytime in Settings.`,
+            };
+          }
           return {
             ok: false,
             message: err?.message || "Could not save your profile to the database.",
@@ -1171,7 +1208,7 @@ export const useAppStore = create<AppState>()(
           ),
         }));
         const session = get().authSession;
-        if (session) {
+        if (session?.accessToken) {
           markNotificationReadApi(session.user.id, notifId, session.accessToken).catch(() => {});
         }
       },
@@ -1181,14 +1218,23 @@ export const useAppStore = create<AppState>()(
         set((s) => ({
           notifications: s.notifications.map((n) => (n.readAt ? n : { ...n, readAt: now })),
         }));
+        const session = get().authSession;
+        if (session?.accessToken) {
+          markAllNotificationsReadApi(session.user.id, session.accessToken).catch(() => {});
+        }
       },
 
       setNotificationPrefs: (partial) =>
         set((s) => ({ notificationPrefs: { ...s.notificationPrefs, ...partial } })),
 
       syncNotificationsWithApi: async () => {
-        const session = get().authSession;
-        if (!session) return;
+        let session = get().authSession;
+        if (!session?.accessToken) return;
+        if (new Date(session.expiresAt).getTime() - Date.now() < 45_000) {
+          const refreshed = await get().refreshAuthSession();
+          session = refreshed ? get().authSession : null;
+          if (!session?.accessToken) return;
+        }
         try {
           const { items } = await fetchNotificationsApi(session.user.id, session.accessToken);
           if (Array.isArray(items) && items.length > 0) {
@@ -1202,7 +1248,7 @@ export const useAppStore = create<AppState>()(
       setFcmToken: async (token) => {
         set({ fcmToken: token });
         const session = get().authSession;
-        if (token && session) {
+        if (token && session?.accessToken) {
           await registerPushDeviceApi(session.user.id, "android", token, session.accessToken).catch(
             () => {},
           );
@@ -1225,6 +1271,14 @@ export const useAppStore = create<AppState>()(
         set((s) => ({ companionMessages: [...s.companionMessages, userMsg] }));
 
         const state = get();
+        let activeSession = state.authSession;
+        if (
+          activeSession?.accessToken &&
+          new Date(activeSession.expiresAt).getTime() - Date.now() < 45_000
+        ) {
+          const refreshed = await get().refreshAuthSession();
+          activeSession = refreshed ? get().authSession : null;
+        }
         const dataset = buildInsightDataset({
           sessions: state.sessions,
           habits: state.habits,
@@ -1249,7 +1303,7 @@ export const useAppStore = create<AppState>()(
           {
             openaiKey: state.openaiApiKey,
             geminiKey: state.geminiApiKey,
-            authToken: state.authSession?.accessToken,
+            authToken: activeSession?.accessToken || null,
           },
         );
 
@@ -1479,7 +1533,7 @@ export const useAppStore = create<AppState>()(
       flushQueueWithApi: async () => {
         const queue = get().syncQueue;
         let session = get().authSession;
-        if (!session) {
+        if (!session || !session.accessToken) {
           return { flushed: 0, remaining: queue.length };
         }
         // Automatically refresh access token if expired or expiring within 30s
@@ -1700,10 +1754,17 @@ export const useAppStore = create<AppState>()(
         const state = get();
         if (!state.account) return { checked: 0, newCount: 0, importantCount: 0 };
 
-        try {
-          await triggerInboxSync(state.account.userId);
-        } catch {
-          // Offline or backend not started — proceed with local classifier sync
+        let session = state.authSession;
+        if (session?.accessToken && new Date(session.expiresAt).getTime() - Date.now() < 45_000) {
+          const refreshed = await get().refreshAuthSession();
+          session = refreshed ? get().authSession : null;
+        }
+        if (session?.accessToken && session.user.id === state.account.userId) {
+          try {
+            await triggerInboxSync(state.account.userId, session.accessToken);
+          } catch {
+            // Offline or backend not started — proceed with local classifier sync
+          }
         }
 
         const existing = get().emails;
@@ -1792,6 +1853,7 @@ export const useAppStore = create<AppState>()(
               enabled: s.emailVault.enabled,
               locked: false,
               pinHash: s.emailVault.pinHash ?? hashVaultPin(pin),
+              pinLength: s.emailVault.pinLength ?? Math.max(4, pin.trim().length),
             },
           }));
           return true;
@@ -1805,6 +1867,7 @@ export const useAppStore = create<AppState>()(
             enabled: s.emailVault.enabled,
             locked: true,
             pinHash: s.emailVault.pinHash ?? DEFAULT_VAULT_PIN_HASH,
+            pinLength: s.emailVault.pinLength ?? 4,
           },
         })),
 
@@ -1817,6 +1880,7 @@ export const useAppStore = create<AppState>()(
             enabled: true,
             locked: false,
             pinHash: hashVaultPin(cleanNew),
+            pinLength: cleanNew.length,
           },
         });
         return true;
@@ -1828,6 +1892,7 @@ export const useAppStore = create<AppState>()(
             enabled,
             locked: enabled,
             pinHash: s.emailVault.pinHash ?? DEFAULT_VAULT_PIN_HASH,
+            pinLength: s.emailVault.pinLength ?? 4,
           },
         })),
 
@@ -1997,10 +2062,10 @@ export const useAppStore = create<AppState>()(
 
       syncCloudBackup: async () => {
         let session = get().authSession;
-        if (!session) {
+        if (!session || !session.accessToken) {
           return {
             ok: false,
-            message: "Sign in to an account first to confirm and store a cloud backup.",
+            message: "Connect a live server and sign in first to store a cloud backup.",
           };
         }
         if (new Date(session.expiresAt).getTime() - Date.now() < 30_000) {
@@ -2047,9 +2112,16 @@ export const useAppStore = create<AppState>()(
       },
 
       restoreLatestCloudBackup: async () => {
-        const session = get().authSession;
-        if (!session) {
-          return { ok: false, message: "Sign in first to restore your cloud backup." };
+        let session = get().authSession;
+        if (!session || !session.accessToken) {
+          return { ok: false, message: "Connect a live server and sign in first to restore your cloud backup." };
+        }
+        if (new Date(session.expiresAt).getTime() - Date.now() < 45_000) {
+          const refreshed = await get().refreshAuthSession();
+          session = refreshed ? get().authSession : null;
+          if (!session || !session.accessToken) {
+            return { ok: false, message: "Session expired. Sign in again to restore." };
+          }
         }
         try {
           const res = await fetchLatestCloudBackupApi(session.user.id, session.accessToken);
@@ -2075,7 +2147,7 @@ export const useAppStore = create<AppState>()(
         const session = get().authSession;
         let remoteDeleted = false;
         try {
-          if (session) {
+          if (session && session.accessToken) {
             await deleteRemoteAccountApi(session.user.id, accountId, session.accessToken);
             remoteDeleted = true;
           }
@@ -2225,6 +2297,7 @@ export const useAppStore = create<AppState>()(
               (persistedState.emailVault?.pin
                 ? hashVaultPin(persistedState.emailVault.pin)
                 : DEFAULT_VAULT_PIN_HASH),
+            pinLength: persistedState.emailVault?.pinLength ?? 4,
           },
         };
       },
@@ -2264,6 +2337,7 @@ export const useAppStore = create<AppState>()(
           enabled: s.emailVault.enabled,
           locked: s.emailVault.enabled,
           pinHash: s.emailVault.pinHash ?? DEFAULT_VAULT_PIN_HASH,
+          pinLength: s.emailVault.pinLength ?? 4,
         },
       }),
     },

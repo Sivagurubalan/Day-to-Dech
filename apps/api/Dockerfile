@@ -11,6 +11,7 @@ RUN npm ci
 
 COPY packages ./packages
 COPY apps/api ./apps/api
+COPY releases ./releases
 
 RUN npm run db:generate
 

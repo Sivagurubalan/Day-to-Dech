@@ -113,7 +113,7 @@ export function ServicesScreen() {
         </Text>
         <Row style={{ gap: tokens.space[8] }}>
           <Button
-            label="Your Companion AI"
+            label="Companion AI"
             icon="message-circle"
             tone="primary"
             size="sm"
@@ -131,7 +131,7 @@ export function ServicesScreen() {
         </Row>
         <Row style={{ gap: tokens.space[8] }}>
           <Button
-            label="Insights & Stats"
+            label="Insights"
             icon="bar-chart-2"
             tone="secondary"
             size="sm"
@@ -139,12 +139,20 @@ export function ServicesScreen() {
             onPress={() => nav.navigate("Insights")}
           />
           <Button
-            label="Alerts & Schedules"
+            label="Alerts"
             icon="bell"
             tone="secondary"
             size="sm"
             style={{ flex: 1 }}
             onPress={() => nav.navigate("Alerts")}
+          />
+          <Button
+            label="Settings"
+            icon="sliders"
+            tone="secondary"
+            size="sm"
+            style={{ flex: 1 }}
+            onPress={() => nav.navigate("Settings")}
           />
         </Row>
       </Card>

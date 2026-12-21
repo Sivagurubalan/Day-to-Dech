@@ -19,6 +19,7 @@ export function EmailVaultGate({ featureName }: { featureName: string }) {
   const ty = useThemedType();
   const emails = useAppStore((s) => s.emails);
   const emailCategories = useAppStore((s) => s.emailCategories);
+  const vaultPinLength = useAppStore((s) => s.emailVault.pinLength ?? 4);
   const unlockEmailVault = useAppStore((s) => s.unlockEmailVault);
   const biometricLockEnabled = useAppStore((s) => s.biometricLockEnabled);
   const [pinInput, setPinInput] = useState("");
@@ -67,15 +68,18 @@ export function EmailVaultGate({ featureName }: { featureName: string }) {
     if (pinInput.length >= 6) return;
     const next = pinInput + key;
     setPinInput(next);
-    if (next.length === 4) {
+    if (next.length === vaultPinLength) {
       const ok = unlockEmailVault(next);
       if (ok) {
         setPinInput("");
         setError(null);
       } else {
-        setError("Incorrect PIN. Default initial PIN: 2468.");
+        setError(`Incorrect ${vaultPinLength}-digit PIN. Default initial PIN: 2468.`);
         setPinInput("");
       }
+    } else if (next.length >= 4 && unlockEmailVault(next)) {
+      setPinInput("");
+      setError(null);
     }
   };
 
@@ -100,12 +104,12 @@ export function EmailVaultGate({ featureName }: { featureName: string }) {
         Enter your Vault PIN to open your {featureName.toLowerCase()}.
       </Text>
 
-      {/* 4-dot PIN indicator */}
+      {/* PIN length indicator */}
       <View
         style={styles.dotsRow}
-        accessibilityLabel={`${Math.min(4, pinInput.length)} of 4 digits entered`}
+        accessibilityLabel={`${Math.min(vaultPinLength, pinInput.length)} of ${vaultPinLength} digits entered`}
       >
-        {[0, 1, 2, 3].map((idx) => {
+        {Array.from({ length: Math.max(4, vaultPinLength) }, (_, idx) => {
           const filled = idx < pinInput.length;
           return (
             <View
@@ -188,7 +192,7 @@ export function EmailVaultGate({ featureName }: { featureName: string }) {
         ))}
       </View>
 
-      {pinInput.length > 0 && pinInput.length !== 4 ? (
+      {pinInput.length > 0 && pinInput.length !== vaultPinLength ? (
         <Button
           label="Unlock Vault"
           icon="unlock"

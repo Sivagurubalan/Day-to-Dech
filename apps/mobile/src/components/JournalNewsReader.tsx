@@ -273,13 +273,16 @@ export function JournalNewsReader({
                   onPress={() => setShowPhotoInput(!showPhotoInput)}
                   style={({ pressed }) => [
                     styles.photoBtn,
-                    { backgroundColor: colors.surface, borderColor: colors.lineStrong },
+                    {
+                      backgroundColor: "rgba(6, 10, 22, 0.82)",
+                      borderColor: "rgba(255, 255, 255, 0.28)",
+                    },
                     pressed && { opacity: 0.8 },
                     Platform.OS === "web" && ({ cursor: "pointer" } as ViewStyle),
                   ]}
                 >
-                  <Feather name="image" size={13} color={colors.ink} />
-                  <Text style={[ty.caption, { fontWeight: "700", color: colors.ink }]}>
+                  <Feather name="image" size={13} color="#EEF2FB" />
+                  <Text style={[ty.caption, { fontWeight: "700", color: "#EEF2FB" }]}>
                     My Reference Pic
                   </Text>
                 </Pressable>

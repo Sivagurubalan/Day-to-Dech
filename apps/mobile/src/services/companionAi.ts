@@ -287,11 +287,7 @@ export async function askYourCompanion(
     authToken?: string | null;
   },
 ): Promise<CompanionReply> {
-  // 1. Prefer secure authenticated backend proxy so API keys never live in client bundle
-  const proxyReply = await queryBackendCompanionProxy(question, ctx, sessionKeys?.authToken);
-  if (proxyReply) return proxyReply;
-
-  // 2. Optional user-supplied volatile in-memory session key (never hardcoded or persisted)
+  // 1. Optional user-supplied volatile in-memory session key (never hardcoded or persisted)
   if (sessionKeys?.openaiKey && sessionKeys.openaiKey.trim()) {
     const openAiAnswer = await queryOpenAiDirect(question, sessionKeys.openaiKey, ctx);
     if (openAiAnswer) {
@@ -305,6 +301,10 @@ export async function askYourCompanion(
       return { text: geminiAnswer, engine: "gemini" };
     }
   }
+
+  // 2. Secure authenticated backend proxy (only when user has an online server token)
+  const proxyReply = await queryBackendCompanionProxy(question, ctx, sessionKeys?.authToken);
+  if (proxyReply) return proxyReply;
 
   // 3. Built-in free predictive engine (works 100% offline/without keys)
   return predictLocalCompanionReply(question, ctx);

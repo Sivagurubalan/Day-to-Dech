@@ -22,6 +22,7 @@ import {
 } from "../components/ui";
 import {
   checkApiHealth,
+  isApkLoopbackUrl,
   resolveSecureApiUrl,
   setRuntimeApiUrl,
 } from "../services/network";
@@ -188,6 +189,9 @@ export function LoginDashboardScreen() {
     checkApiHealth().then((res) => {
       if (!alive) return;
       setServerState({ checking: false, ok: res.ok, url: res.url, detail: res.error });
+      if (!res.ok && isApkLoopbackUrl(res.url)) {
+        setServerOpen(true);
+      }
     });
     return () => {
       alive = false;
@@ -306,11 +310,42 @@ export function LoginDashboardScreen() {
       const res = await loginWithName(clean, { deferEntry: true });
       if (!res.ok || !res.session) {
         setErrorMsg(res.message);
+        if (!serverState.ok) {
+          setServerOpen(true);
+        }
         return;
       }
       setSavedName(res.session.user.name || clean);
       setIsReturningUser(Boolean(res.isReturning));
       setPendingSession(res.session);
+      setStage("chat");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleContinueOffline = async () => {
+    const clean = nameInput.trim();
+    if (!clean) {
+      setErrorMsg("Enter your name above first to open your private offline vault.");
+      return;
+    }
+    setBusy(true);
+    setErrorMsg(null);
+    setStatusMsg(null);
+    try {
+      const res = await loginWithName(clean, {
+        deferEntry: true,
+        allowOfflineFallback: true,
+      });
+      if (!res.ok || !res.session) {
+        setErrorMsg(res.message);
+        return;
+      }
+      setSavedName(res.session.user.name || clean);
+      setIsReturningUser(false);
+      setPendingSession(res.session);
+      setStatusMsg(res.message);
       setStage("chat");
     } finally {
       setBusy(false);
@@ -497,6 +532,18 @@ export function LoginDashboardScreen() {
                   busy ? h("span", { className: "dtd-spin" }) : null,
                   h("span", null, busy ? "Saving to database..." : "Continue →"),
                 ),
+                !serverState.checking && !serverState.ok
+                  ? h(
+                      "button",
+                      {
+                        type: "button",
+                        className: "dtd-btn ghost",
+                        disabled: busy,
+                        onClick: handleContinueOffline,
+                      },
+                      "Continue Offline (Local Encrypted Vault)",
+                    )
+                  : null,
               )
             : h(
                 "form",
@@ -506,12 +553,13 @@ export function LoginDashboardScreen() {
                     e?.preventDefault?.();
                     if (customNote.trim() && !userFollowup) {
                       setUserFollowup(customNote.trim());
+                      setCustomNote("");
                     } else {
                       handleEnterWorkspace();
                     }
                   },
                 },
-                chatStep >= 4
+                chatStep >= 2
                   ? h(
                       React.Fragment,
                       null,
@@ -600,19 +648,52 @@ export function LoginDashboardScreen() {
                   : `Database offline (${serverState.url.replace(/^https?:\/\//, "")})`,
               ),
               h(
-                "button",
-                {
-                  type: "button",
-                  className: "dtd-link",
-                  onClick: () => setServerOpen((v) => !v),
-                },
-                serverOpen ? "Hide" : "Server settings",
+                "div",
+                { style: { display: "inline-flex", alignItems: "center", gap: 12 } },
+                typeof window !== "undefined" &&
+                  window.location?.hostname !== "localhost" &&
+                  window.location?.hostname !== "127.0.0.1"
+                  ? h(
+                      "a",
+                      {
+                        href: "/download",
+                        className: "dtd-link",
+                      },
+                      "Get Android APK",
+                    )
+                  : null,
+                h(
+                  "button",
+                  {
+                    type: "button",
+                    className: "dtd-link",
+                    onClick: () => setServerOpen((v) => !v),
+                  },
+                  serverOpen ? "Hide" : "Server settings",
+                ),
               ),
             ),
             serverOpen
               ? h(
                   "div",
                   { style: { marginTop: 10, display: "grid", gap: 8 } },
+                  isApkLoopbackUrl(serverState.url)
+                    ? h(
+                        "div",
+                        {
+                          style: {
+                            fontSize: 12,
+                            lineHeight: 1.45,
+                            color: "#fcd34d",
+                            background: "rgba(251, 191, 36, 0.09)",
+                            border: "1px solid rgba(251, 191, 36, 0.28)",
+                            borderRadius: 10,
+                            padding: "8px 10px",
+                          },
+                        },
+                        "Android APK note: localhost:4000 points to your phone itself. Enter your live HTTPS server URL below (or tap Continue Offline above).",
+                      )
+                    : null,
                   h(
                     "div",
                     { className: "dtd-inp" },
@@ -715,6 +796,24 @@ function NativeNameConversation() {
                     onPress={async () => {
                       setBusy(true);
                       const r = await loginWithName(name, { deferEntry: true });
+                      setBusy(false);
+                      if (r.ok && r.session) {
+                        setSavedName(r.session.user.name || name.trim());
+                        setPendingSession(r.session);
+                      } else {
+                        setMsg(r.message);
+                      }
+                    }}
+                  />
+                  <Button
+                    label="Continue Offline (Local Vault)"
+                    tone="secondary"
+                    onPress={async () => {
+                      setBusy(true);
+                      const r = await loginWithName(name, {
+                        deferEntry: true,
+                        allowOfflineFallback: true,
+                      });
                       setBusy(false);
                       if (r.ok && r.session) {
                         setSavedName(r.session.user.name || name.trim());

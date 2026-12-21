@@ -26,6 +26,12 @@ import {
   NotificationPermissionState,
   requestNotificationPermission,
 } from "../services/notifications";
+import {
+  checkApiHealth,
+  isApkLoopbackUrl,
+  resolveSecureApiUrl,
+  setRuntimeApiUrl,
+} from "../services/network";
 import { useAppStore } from "../store/useAppStore";
 
 export function SettingsScreen() {
@@ -104,10 +110,33 @@ export function SettingsScreen() {
     available: false,
     label: "Checking biometric hardware...",
   });
+  const [serverUrlDraft, setServerUrlDraft] = useState(() => resolveSecureApiUrl());
+  const [serverCheck, setServerCheck] = useState<{
+    checking: boolean;
+    ok: boolean;
+    url: string;
+    detail?: string;
+  }>(() => ({ checking: true, ok: false, url: resolveSecureApiUrl() }));
 
   useEffect(() => {
     checkBiometricAvailability().then(setBiometricStatus).catch(() => {});
+    checkApiHealth().then((res) => {
+      setServerCheck({ checking: false, ok: res.ok, url: res.url, detail: res.error });
+    });
   }, []);
+
+  const handleTestServerUrl = async (override?: string | null) => {
+    const nextUrl = setRuntimeApiUrl(override === null ? null : (override ?? serverUrlDraft));
+    setServerUrlDraft(nextUrl);
+    setServerCheck({ checking: true, ok: false, url: nextUrl });
+    const res = await checkApiHealth(nextUrl);
+    setServerCheck({ checking: false, ok: res.ok, url: res.url, detail: res.error });
+    if (res.ok) {
+      setAuthMsg(`Connected cleanly to ${res.url}.`);
+    } else {
+      setAuthMsg(`Server unreachable at ${res.url} (${res.error || "offline"}).`);
+    }
+  };
 
   const handleSaveContact = () => {
     if (!contactName.trim() || !contactEmail.trim()) return;
@@ -138,6 +167,10 @@ export function SettingsScreen() {
   };
 
   const handleFlushQueue = async () => {
+    if (!authSession?.accessToken) {
+      setSyncMsg("Local offline mode — connect a live server below to sync queued changes.");
+      return;
+    }
     const res = await flushQueueWithApi();
     if (res.flushed > 0) {
       setSyncMsg(`Synced ${res.flushed} mutations (${res.remaining} remaining).`);
@@ -258,8 +291,14 @@ export function SettingsScreen() {
           icon="user-check"
           right={
             <Badge
-              label={authSession ? "AUTHENTICATED" : "LOCAL MODE"}
-              tone={authSession ? "success" : "silver"}
+              label={
+                authSession
+                  ? authSession.accessToken
+                    ? "SERVER SYNCED"
+                    : "OFFLINE VAULT"
+                  : "LOCAL MODE"
+              }
+              tone={authSession?.accessToken ? "success" : authSession ? "review" : "silver"}
             />
           }
         />
@@ -277,7 +316,9 @@ export function SettingsScreen() {
                   {authSession.user.name || authSession.user.id}
                 </Text>
                 <Text style={ty.caption}>
-                  Private Profile · Encrypted inside Day-to-Dech Database
+                  {authSession.accessToken
+                    ? "Private Profile · Encrypted inside Day-to-Dech Database"
+                    : "Local Encrypted Vault · Connect a live server below to cloud sync"}
                 </Text>
               </View>
             </Row>
@@ -286,7 +327,9 @@ export function SettingsScreen() {
               {authSession.user.lastLoginAt
                 ? new Date(authSession.user.lastLoginAt).toLocaleString()
                 : "Just now"}{" "}
-              · Session expires {new Date(authSession.expiresAt).toLocaleTimeString()}
+              {authSession.accessToken
+                ? `· Session expires ${new Date(authSession.expiresAt).toLocaleTimeString()}`
+                : "· Offline Mode"}
             </Text>
             <Row style={{ gap: tokens.space[8] }}>
               <Button
@@ -300,6 +343,25 @@ export function SettingsScreen() {
                   setAuthMsg("Signed out securely and locked local workspace.");
                 }}
               />
+              {!authSession.accessToken && authSession.user.name && serverCheck.ok ? (
+                <Button
+                  label={authBusy ? "Syncing..." : "Sync to Server"}
+                  icon="upload-cloud"
+                  tone="primary"
+                  size="sm"
+                  disabled={authBusy}
+                  style={{ flex: 1 }}
+                  onPress={async () => {
+                    setAuthBusy(true);
+                    try {
+                      const res = await loginWithName(authSession.user.name!);
+                      setAuthMsg(res.message);
+                    } finally {
+                      setAuthBusy(false);
+                    }
+                  }}
+                />
+              ) : null}
               {appLockEnabled ? (
                 <Button
                   label="Lock App"
@@ -355,6 +417,50 @@ export function SettingsScreen() {
             value={biometricLockEnabled}
             onValueChange={setBiometricLockEnabled}
             trackColor={{ false: colors.lineStrong, true: colors.primary }}
+          />
+        </Row>
+      </Card>
+
+      {/* Server Connection Settings (for Android APK & Cloud Sync) */}
+      <Card>
+        <SectionTitle
+          title="Server Settings"
+          icon="server"
+          right={
+            <Badge
+              label={serverCheck.checking ? "CHECKING" : serverCheck.ok ? "ONLINE" : "OFFLINE"}
+              tone={serverCheck.checking ? "silver" : serverCheck.ok ? "success" : "review"}
+            />
+          }
+        />
+        <Text style={ty.caption}>
+          {isApkLoopbackUrl(serverCheck.url)
+            ? "Running inside Android APK with localhost default — enter your live HTTPS server URL (e.g. Render or tunnel URL) to enable cloud backups and sync."
+            : `Active endpoint: ${serverCheck.url}`}
+        </Text>
+        <FocusedInput
+          value={serverUrlDraft}
+          onChangeText={setServerUrlDraft}
+          placeholder="https://your-day-to-dech-server.onrender.com"
+          autoCapitalize="none"
+          keyboardType="url"
+        />
+        <Row style={{ gap: tokens.space[8] }}>
+          <Button
+            label={serverCheck.checking ? "Testing..." : "Save & Test"}
+            icon="check"
+            tone="primary"
+            size="sm"
+            style={{ flex: 1 }}
+            disabled={serverCheck.checking}
+            onPress={() => handleTestServerUrl()}
+          />
+          <Button
+            label="Reset Default"
+            icon="rotate-ccw"
+            tone="ghost"
+            size="sm"
+            onPress={() => handleTestServerUrl(null)}
           />
         </Row>
       </Card>

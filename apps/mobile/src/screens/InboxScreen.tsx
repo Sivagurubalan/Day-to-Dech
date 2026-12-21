@@ -124,9 +124,9 @@ export function InboxScreen() {
             label="Connect Mailbox"
             icon="check"
             tone="primary"
-            disabled={!mailEmailInput.includes("@")}
+            disabled={!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mailEmailInput.trim())}
             onPress={() => {
-              connectMailbox(mailProvider, mailEmailInput);
+              connectMailbox(mailProvider, mailEmailInput.trim());
               setMailEmailInput("");
             }}
           />

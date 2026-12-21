@@ -7,22 +7,13 @@
   <strong>One environment, one solution application</strong> — Privacy-first daily focus, encrypted email vault, local district news reader, AI companion, everyday services, and offline-first sync for Web & Android.
 </p>
 
-<p align="center">
-  <a href="https://github.com/Sivagurubalan/Day-to-Dech/raw/main/releases/Day-to-Dech-release.apk">
-    <img src="https://img.shields.io/badge/Download_APK-Day--to--Dech_Release-2A5FE8?style=for-the-badge&logo=android&logoColor=white" alt="Download Official Day-to-Dech APK" />
-  </a>
-  &nbsp;
-  <a href="https://github.com/Sivagurubalan/Day-to-Dech/raw/main/releases/Day-to-Dech-playstore.aab">
-    <img src="https://img.shields.io/badge/Download_Play_Store_AAB-Day--to--Dech_v0.2.0-34D399?style=for-the-badge&logo=googleplay&logoColor=04140d" alt="Download Google Play Store AAB" />
-  </a>
-</p>
+## Official Android APK Download
 
-## Official Downloads (1-Click)
+> **Public Users vs. Private Repo:** Because this repository is **Private** to protect source code and credentials, the GitHub APK link below works only when signed in as the repository owner (unauthenticated visitors see `404`). For public users without GitHub login, share your live Day-to-Dech server `/download` or `/download/apk` route.
 
-| Package | Purpose | Direct Repo Download | GitHub Release (`v0.2.0`) |
-| :--- | :--- | :--- | :--- |
-| **Android Signed APK** | Install directly on Android devices (R8-obfuscated) | [Download `Day-to-Dech-release.apk`](https://github.com/Sivagurubalan/Day-to-Dech/raw/main/releases/Day-to-Dech-release.apk) | [Release APK (`v0.2.0`)](https://github.com/Sivagurubalan/Day-to-Dech/releases/download/v0.2.0/Day-to-Dech-release.apk) |
-| **Google Play Bundle** | Upload to Google Play Console (`com.daytodech.app`) | [Download `Day-to-Dech-playstore.aab`](https://github.com/Sivagurubalan/Day-to-Dech/raw/main/releases/Day-to-Dech-playstore.aab) | [Release AAB (`v0.2.0`)](https://github.com/Sivagurubalan/Day-to-Dech/releases/download/v0.2.0/Day-to-Dech-playstore.aab) |
+| Package | Purpose | Download |
+| :--- | :--- | :--- |
+| **Android Signed APK (`v0.2.0`)** | Install directly on Android devices (R8-obfuscated) | [Download `Day-to-Dech-release.apk`](https://github.com/Sivagurubalan/Day-to-Dech/raw/main/releases/Day-to-Dech-release.apk) |
 
 ---
 
@@ -64,7 +55,7 @@ flowchart TD
 │   ├── api/                 # Fastify API + AES-256-GCM DB encryption + Unified Web hosting
 │   └── mobile/              # Expo React Native + Capacitor Android project (com.daytodech.app)
 ├── packages/shared/         # Shared types, tokens, taxonomy & insights engine
-├── releases/                # Latest signed Day-to-Dech-release.apk & Day-to-Dech-playstore.aab
+├── releases/                # Official signed Day-to-Dech-release.apk
 ├── scripts/                 # 24/7 always-on server supervisor & Windows logon setup
 ├── render.yaml              # Unified 1-click cloud deploy configuration
 └── docs/

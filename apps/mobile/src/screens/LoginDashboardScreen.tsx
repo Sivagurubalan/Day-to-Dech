@@ -122,6 +122,11 @@ const DASHBOARD_CSS = `
 .dtd-btn.primary[disabled]{cursor:not-allowed;opacity:.65}
 .dtd-btn.ghost{color:var(--dtd-text);background:rgba(255,255,255,.05);border:1px solid var(--dtd-line);height:42px;font-size:13.5px}
 .dtd-btn.ghost:hover{background:rgba(255,255,255,.09)}
+.dtd-btn.google{color:#1f2937;background:#fff;border:1px solid rgba(255,255,255,.9);box-shadow:0 6px 20px rgba(0,0,0,.22)}
+.dtd-btn.google:hover{background:#f8fafc;filter:brightness(.99)}
+.dtd-btn.google[disabled]{cursor:not-allowed;opacity:.68}
+.dtd-or{display:flex;align-items:center;gap:12px;color:var(--dtd-muted);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em}
+.dtd-or::before,.dtd-or::after{content:"";flex:1;height:1px;background:var(--dtd-line)}
 .dtd-row{display:flex;justify-content:space-between;align-items:center;font-size:14px;gap:10px}
 .dtd-link{color:var(--dtd-blue2);text-decoration:none;font-weight:600;background:none;border:0;padding:0;font:600 13px var(--dtd-font);cursor:pointer}
 .dtd-link:hover{text-decoration:underline}
@@ -147,6 +152,9 @@ const DASHBOARD_CSS = `
 export function LoginDashboardScreen() {
   const loginWithName = useAppStore((s) => s.loginWithName);
   const commitNameSession = useAppStore((s) => s.commitNameSession);
+  const startGoogleSignIn = useAppStore((s) => s.startGoogleSignIn);
+
+  const [googleBusy, setGoogleBusy] = useState(false);
 
   const [nameInput, setNameInput] = useState("");
   const [stage, setStage] = useState<"ask" | "chat">("ask");
@@ -352,6 +360,20 @@ export function LoginDashboardScreen() {
     }
   };
 
+  const handleGoogleLogin = async () => {
+    setGoogleBusy(true);
+    setErrorMsg(null);
+    setStatusMsg(null);
+    try {
+      const res = await startGoogleSignIn();
+      if (!res.ok) {
+        setErrorMsg(res.message || "Google Sign-In is not configured on this server yet.");
+      }
+    } finally {
+      setGoogleBusy(false);
+    }
+  };
+
   const handleEnterWorkspace = (openingFocus?: string) => {
     if (!pendingSession) return;
     const focus = (openingFocus ?? userFollowup ?? customNote).trim() || undefined;
@@ -528,9 +550,49 @@ export function LoginDashboardScreen() {
                 ),
                 h(
                   "button",
-                  { type: "submit", className: "dtd-btn primary", disabled: busy },
+                  { type: "submit", className: "dtd-btn primary", disabled: busy || googleBusy },
                   busy ? h("span", { className: "dtd-spin" }) : null,
                   h("span", null, busy ? "Saving to database..." : "Continue →"),
+                ),
+                h("div", { className: "dtd-or", "aria-hidden": "true" }, "or"),
+                h(
+                  "button",
+                  {
+                    type: "button",
+                    className: "dtd-btn google",
+                    disabled: busy || googleBusy,
+                    onClick: handleGoogleLogin,
+                    "aria-label": "Continue with Google",
+                  },
+                  googleBusy
+                    ? h("span", {
+                        className: "dtd-spin",
+                        style: {
+                          borderColor: "rgba(31,41,55,.25)",
+                          borderTopColor: "#1f2937",
+                        },
+                      })
+                    : h(
+                        "svg",
+                        { width: 18, height: 18, viewBox: "0 0 24 24", "aria-hidden": "true" },
+                        h("path", {
+                          fill: "#4285F4",
+                          d: "M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.7-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z",
+                        }),
+                        h("path", {
+                          fill: "#34A853",
+                          d: "M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.2 0-5.9-2.1-6.8-5H1.2v3.1C3.2 21.4 7.3 24 12 24z",
+                        }),
+                        h("path", {
+                          fill: "#FBBC05",
+                          d: "M5.2 14.3c-.2-.7-.4-1.5-.4-2.3s.1-1.6.4-2.3V6.6H1.2C.4 8.2 0 10.1 0 12s.4 3.8 1.2 5.4l4-3.1z",
+                        }),
+                        h("path", {
+                          fill: "#EA4335",
+                          d: "M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4C17.9 1.2 15.2 0 12 0 7.3 0 3.2 2.6 1.2 6.6l4 3.1c.9-2.9 3.6-4.9 6.8-4.9z",
+                        }),
+                      ),
+                  h("span", null, googleBusy ? "Connecting Google..." : "Continue with Google"),
                 ),
                 !serverState.checking && !serverState.ok
                   ? h(
@@ -744,6 +806,7 @@ function NativeNameConversation() {
   const ty = useThemedType();
   const loginWithName = useAppStore((s) => s.loginWithName);
   const commitNameSession = useAppStore((s) => s.commitNameSession);
+  const startGoogleSignIn = useAppStore((s) => s.startGoogleSignIn);
   const [name, setName] = useState("");
   const [savedName, setSavedName] = useState("");
   const [pendingSession, setPendingSession] = useState<AuthSession | null>(null);
@@ -802,6 +865,19 @@ function NativeNameConversation() {
                         setPendingSession(r.session);
                       } else {
                         setMsg(r.message);
+                      }
+                    }}
+                  />
+                  <Button
+                    label="Continue with Google"
+                    tone="ghost"
+                    onPress={async () => {
+                      setBusy(true);
+                      setMsg(null);
+                      const r = await startGoogleSignIn();
+                      setBusy(false);
+                      if (!r.ok) {
+                        setMsg(r.message || "Google Sign-In is not configured on this server yet.");
                       }
                     }}
                   />

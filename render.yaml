@@ -14,19 +14,80 @@ services:
         generateValue: true
       - key: TOKEN_ENCRYPTION_KEY
         generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: EXPO_PUBLIC_API_URL
+        value: https://day-to-dech-utbn.onrender.com
+      - key: ALLOWED_WEB_ORIGINS
+        value: https://day-to-dech-utbn.onrender.com
+      # Supabase & OAuth
       - key: SUPABASE_URL
         sync: false
       - key: SUPABASE_ANON_KEY
         sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      # 1. Resend (Email & OTP)
+      - key: RESEND_API_KEY
+        sync: false
+      - key: EMAIL_FROM
+        value: "Day-to-Dech <onboarding@resend.dev>"
+      # 2. Clerk (Optional Auth)
+      - key: CLERK_SECRET_KEY
+        sync: false
+      - key: CLERK_PUBLISHABLE_KEY
+        sync: false
+      - key: CLERK_ISSUER
+        sync: false
+      - key: EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY
+        sync: false
+      # 3. Cloudflare (DNS / CDN / Security)
+      - key: CLOUDFLARE_PROXY_ENABLED
+        value: "false"
+      - key: CLOUDFLARE_ZONE_ID
+        sync: false
+      - key: CLOUDFLARE_API_TOKEN
+        sync: false
+      # 4. PostHog (Analytics)
+      - key: POSTHOG_API_KEY
+        sync: false
+      - key: POSTHOG_HOST
+        value: https://us.i.posthog.com
+      - key: EXPO_PUBLIC_POSTHOG_KEY
+        sync: false
+      - key: EXPO_PUBLIC_POSTHOG_HOST
+        value: https://us.i.posthog.com
+      # 5. Sentry (Error Tracking)
+      - key: SENTRY_DSN
+        sync: false
+      - key: SENTRY_ENVIRONMENT
+        value: production
+      - key: SENTRY_RELEASE
+        value: day-to-dech@0.2.0
+      - key: EXPO_PUBLIC_SENTRY_DSN
+        sync: false
+      # 6. Upstash Redis (Caching & Rate Limiting)
+      - key: UPSTASH_REDIS_REST_URL
+        sync: false
+      - key: UPSTASH_REDIS_REST_TOKEN
+        sync: false
+      # 7. Pinecone (Vector Search)
+      - key: PINECONE_API_KEY
+        sync: false
+      - key: PINECONE_INDEX_HOST
+        sync: false
+      - key: PINECONE_INDEX
+        sync: false
+      # AI & SMS
       - key: OPENAI_API_KEY
         sync: false
-      - key: RESEND_API_KEY
+      - key: GEMINI_API_KEY
         sync: false
       - key: TWILIO_ACCOUNT_SID
         sync: false
       - key: TWILIO_AUTH_TOKEN
         sync: false
       - key: TWILIO_FROM_NUMBER
-        sync: false
-      - key: ALLOWED_WEB_ORIGINS
         sync: false

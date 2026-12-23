@@ -32,6 +32,13 @@ import {
   SendVerificationEmailParams,
   validateEmailForAuth,
 } from "./emailVerification";
+import { getIntegrationsStatus } from "./integrations";
+import { isClerkConfigured, verifyClerkUserById } from "./integrations/clerk";
+import { getCloudflareRequestMeta } from "./integrations/cloudflare";
+import { searchPineconeRecords, upsertPineconeRecords } from "./integrations/pinecone";
+import { capturePostHogEvent } from "./integrations/posthog";
+import { captureSentryException } from "./integrations/sentry";
+import { cacheGet, cacheSet } from "./integrations/upstash";
 
 function loadEnvLocalFile() {
   for (const fname of [".env.local", ".env"]) {
@@ -270,7 +277,7 @@ export async function buildApp(options: BuildAppOptions = {}) {
     timeWindow: "1 minute",
   });
 
-  app.setErrorHandler((err, _req, reply) => {
+  app.setErrorHandler((err, req, reply) => {
     if (err instanceof ZodError) {
       return reply.code(400).send({
         error: "Validation failed",
@@ -279,6 +286,13 @@ export async function buildApp(options: BuildAppOptions = {}) {
     }
     app.log.error(err);
     const status = (err as any)?.statusCode ?? 500;
+    if (status >= 500) {
+      void captureSentryException(err, {
+        route: req.url,
+        method: req.method,
+        statusCode: status,
+      });
+    }
     return reply.code(status).send({
       error: status >= 500 ? "Internal server error" : (err as Error).message,
     });
@@ -303,9 +317,60 @@ export async function buildApp(options: BuildAppOptions = {}) {
         process.env.TWILIO_AUTH_TOKEN?.trim() &&
         process.env.TWILIO_FROM_NUMBER?.trim(),
     ),
+    integrations: getIntegrationsStatus(),
     databaseMode: hasDatabaseUrl ? "postgres" : "local-file",
     at: new Date().toISOString(),
   }));
+
+  app.get("/v1/integrations/status", async (req) => ({
+    ok: true,
+    integrations: getIntegrationsStatus(),
+    cloudflareEdge: {
+      proxied: getCloudflareRequestMeta(req).proxied,
+      country: getCloudflareRequestMeta(req).country ?? null,
+    },
+    at: new Date().toISOString(),
+  }));
+
+  app.post("/v1/search/index", async (req, reply) => {
+    const authUser = await requireAuth(req, reply, db);
+    if (!authUser) return;
+    const body = z
+      .object({
+        records: z
+          .array(
+            z.object({
+              id: z.string().trim().min(1).max(100),
+              text: z.string().trim().min(1).max(2000),
+              category: z.string().trim().max(40).optional(),
+            }),
+          )
+          .min(1)
+          .max(50),
+      })
+      .parse(req.body);
+    const res = await upsertPineconeRecords(authUser.sub, body.records);
+    if (!res.ok) {
+      return reply.code(503).send({ ok: false, error: res.error || "Semantic index unavailable" });
+    }
+    return res;
+  });
+
+  app.post("/v1/search/semantic", async (req, reply) => {
+    const authUser = await requireAuth(req, reply, db);
+    if (!authUser) return;
+    const body = z
+      .object({
+        query: z.string().trim().min(1).max(500),
+        topK: z.number().int().min(1).max(20).optional(),
+      })
+      .parse(req.body);
+    const res = await searchPineconeRecords(authUser.sub, body.query, body.topK ?? 5);
+    if (!res.ok) {
+      return reply.code(503).send({ ok: false, hits: [], error: res.error || "Semantic search unavailable" });
+    }
+    return res;
+  });
 
   app.get("/privacy", async (_req, reply) => {
     reply.type("text/html; charset=utf-8");
@@ -516,6 +581,53 @@ export async function buildApp(options: BuildAppOptions = {}) {
   // ---------------------------------------------------------------------------
   // Private Name-Only Login / Registration (persisted & isolated in Database)
   // ---------------------------------------------------------------------------
+  app.post("/v1/auth/clerk-session", authRateConfig, async (req, reply) => {
+    if (!isClerkConfigured()) {
+      return reply.code(503).send({
+        error: "Clerk is not yet configured on this server (missing CLERK_SECRET_KEY).",
+      });
+    }
+    const body = z
+      .object({
+        clerkUserId: z.string().trim().min(6).max(80),
+        name: z.string().trim().max(80).optional(),
+        deviceInfo: z.string().max(120).optional(),
+      })
+      .parse(req.body);
+
+    const verified = await verifyClerkUserById(body.clerkUserId);
+    if (!verified.ok || !verified.userId) {
+      return reply.code(401).send({ error: verified.error || "Clerk verification failed" });
+    }
+
+    let user = await db.user.findFirst({
+      where: {
+        authProvider: "clerk",
+        ...(verified.email ? { email: verified.email } : { name: body.name || verified.userId }),
+      },
+    });
+    const isReturning = Boolean(user);
+    if (!user) {
+      user = await db.user.create({
+        data: {
+          name: (body.name || verified.email?.split("@")[0] || "Clerk User").trim(),
+          email: verified.email ?? null,
+          authProvider: "clerk",
+          emailVerified: Boolean(verified.email),
+          role: "user",
+        },
+      });
+    }
+
+    const session = await issueSessionTokens(db, user, body.deviceInfo);
+    void capturePostHogEvent({
+      distinctId: user.id,
+      event: "clerk_session_started",
+      properties: { isReturning },
+    });
+    return { ...session, isReturning };
+  });
+
   app.post("/v1/auth/name-session", authRateConfig, async (req, reply) => {
     const body = z
       .object({
@@ -569,6 +681,12 @@ export async function buildApp(options: BuildAppOptions = {}) {
       priority: "routine",
       deepLink: "daytodech://today",
     }).catch(() => {});
+
+    void capturePostHogEvent({
+      distinctId: user.id,
+      event: "name_session_started",
+      properties: { isReturning },
+    });
 
     return {
       ...session,
@@ -1740,33 +1858,53 @@ export async function buildApp(options: BuildAppOptions = {}) {
     let liveWeatherTemp = "";
 
     if (typeof query.lat === "number" && typeof query.lon === "number") {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 3000);
-      try {
-        const res = await fetch(
-          `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(
-            String(query.lat),
-          )}&longitude=${encodeURIComponent(
-            String(query.lon),
-          )}&current=temperature_2m,wind_speed_10m`,
-          { signal: controller.signal },
-        );
-        clearTimeout(timer);
-        if (res.ok) {
-          const weather: any = await res.json();
-          const temp = weather?.current?.temperature_2m;
-          const wind = weather?.current?.wind_speed_10m;
-          if (typeof temp === "number") {
-            liveWeatherTemp = ` (${Math.round(temp)}°C, wind ${Math.round(wind ?? 0)} km/h)`;
+      const weatherKey = `weather:${query.lat.toFixed(2)}:${query.lon.toFixed(2)}`;
+      const cachedWeather = await cacheGet(weatherKey);
+      if (cachedWeather) {
+        try {
+          const parsed: any = JSON.parse(cachedWeather);
+          if (typeof parsed?.temp === "number") {
+            liveWeatherTemp = ` (${Math.round(parsed.temp)}°C, wind ${Math.round(parsed.wind ?? 0)} km/h)`;
             liveWeatherSummary = `Live GPS sensor update for ${area}: ${Math.round(
-              temp,
+              parsed.temp,
             )}°C with ${Math.round(
-              wind ?? 0,
+              parsed.wind ?? 0,
             )} km/h breeze. Ideal conditions for outdoor walks and errands across ${district}.`;
           }
+        } catch {
+          // ignore malformed cache entry
         }
-      } catch {
-        clearTimeout(timer);
+      }
+      if (!liveWeatherTemp) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 3000);
+        try {
+          const res = await fetch(
+            `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(
+              String(query.lat),
+            )}&longitude=${encodeURIComponent(
+              String(query.lon),
+            )}&current=temperature_2m,wind_speed_10m`,
+            { signal: controller.signal },
+          );
+          clearTimeout(timer);
+          if (res.ok) {
+            const weather: any = await res.json();
+            const temp = weather?.current?.temperature_2m;
+            const wind = weather?.current?.wind_speed_10m;
+            if (typeof temp === "number") {
+              await cacheSet(weatherKey, JSON.stringify({ temp, wind: wind ?? 0 }), 300);
+              liveWeatherTemp = ` (${Math.round(temp)}°C, wind ${Math.round(wind ?? 0)} km/h)`;
+              liveWeatherSummary = `Live GPS sensor update for ${area}: ${Math.round(
+                temp,
+              )}°C with ${Math.round(
+                wind ?? 0,
+              )} km/h breeze. Ideal conditions for outdoor walks and errands across ${district}.`;
+            }
+          }
+        } catch {
+          clearTimeout(timer);
+        }
       }
     }
 

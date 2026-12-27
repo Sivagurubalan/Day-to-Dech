@@ -1,0 +1,979 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --font-display: 'Red Hat Display', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'Source Code Pro', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Complete Light Mode Design Tokens (from user palette spec) */
+  --bg-canvas: #F8FAFC;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #F1F5F9;
+  --border-hairline: #E2E8F0;
+  --border-strong: #CBD5E1;
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-tertiary: #64748B;
+  --accent: #2563EB;
+  --accent-hover: #1D4ED8;
+  --on-accent: #FFFFFF;
+  --accent-soft: #EFF6FF;
+  --secondary-accent: #0D9488;
+  --secondary-accent-soft: #F0FDFA;
+  --success: #16A34A;
+  --warning: #D97706;
+  --error: #DC2626;
+}
+
+.dark {
+  /* Complete Dark Mode Design Tokens (from user palette spec) */
+  --bg-canvas: #090D16;
+  --bg-surface: #121826;
+  --bg-subtle: #182235;
+  --border-hairline: #1E293B;
+  --border-strong: #334155;
+  --text-primary: #F1F5F9;
+  --text-secondary: #94A3B8;
+  --text-tertiary: #64748B;
+  --accent: #3B82F6;
+  --accent-hover: #60A5FA;
+  --on-accent: #FFFFFF;
+  --accent-soft: rgba(59, 130, 246, 0.16);
+  --secondary-accent: #14B8A6;
+  --secondary-accent-soft: rgba(20, 184, 166, 0.16);
+  --success: #22C55E;
+  --warning: #F59E0B;
+  --error: #EF4444;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  font-family: var(--font-sans);
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Official-style Google Sign-In Material Button */
+.gsi-material-button {
+  -webkit-user-select: none;
+  user-select: none;
+  background-color: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 10px;
+  color: #0F172A;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  height: 44px;
+  letter-spacing: 0.01em;
+  outline: none;
+  padding: 0 16px;
+  position: relative;
+  transition: background-color 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  width: 100%;
+}
+
+.gsi-material-button:hover:not(:disabled) {
+  background-color: #F8FAFC;
+  border-color: #2563EB;
+  box-shadow: 0 4px 14px -4px rgba(37, 99, 235, 0.18);
+  transform: translateY(-1px);
+}
+
+.gsi-material-button:focus-visible {
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.28);
+  border-color: #2563EB;
+}
+
+.gsi-material-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.dark .gsi-material-button {
+  background-color: #182235;
+  border-color: #1E293B;
+  color: #F1F5F9;
+}
+
+.dark .gsi-material-button:hover:not(:disabled) {
+  background-color: #1E293B;
+  border-color: #3B82F6;
+  box-shadow: 0 6px 18px -6px rgba(59, 130, 246, 0.30);
+}
+
+.dark .gsi-material-button:focus-visible {
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.40);
+  border-color: #3B82F6;
+}
+
+.gsi-material-button-content-wrapper {
+  align-items: center;
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  gap: 12px;
+  height: 100%;
+  width: 100%;
+}
+
+.gsi-material-button-icon {
+  height: 18px;
+  width: 18px;
+  flex-shrink: 0;
+}
+
+/* Subtle scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(37, 99, 235, 0.22);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(37, 99, 235, 0.42);
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: rgba(59, 130, 246, 0.28);
+}
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: rgba(59, 130, 246, 0.50);
+}
+
+/* ---- Stitch 3D Spatial Perspective & Motion ---- */
+.scene-3d {
+  perspective: 1200px;
+  transform-style: preserve-3d;
+}
+
+.tilt-card-3d {
+  transform-style: preserve-3d;
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+.card-3d {
+  transform-style: preserve-3d;
+  transition:
+    transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 180ms ease;
+  will-change: transform;
+}
+
+.card-3d:hover {
+  transform: translateY(-2px);
+}
+
+.layer-z-12 {
+  transform: translateZ(12px);
+}
+
+.layer-z-24 {
+  transform: translateZ(24px);
+}
+
+@keyframes dtd-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.dtd-enter {
+  animation: dtd-enter 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes float3dSlow {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotateX(12deg) rotateY(-10deg);
+  }
+  50% {
+    transform: translate3d(0, -14px, 18px) rotateX(18deg) rotateY(8deg);
+  }
+}
+
+@keyframes float3dReverse {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotateX(-10deg) rotateY(14deg);
+  }
+  50% {
+    transform: translate3d(0, 12px, -12px) rotateX(-16deg) rotateY(-6deg);
+  }
+}
+
+@keyframes orbitSpin3d {
+  0% {
+    transform: rotateX(64deg) rotateY(12deg) rotateZ(0deg);
+  }
+  100% {
+    transform: rotateX(64deg) rotateY(12deg) rotateZ(360deg);
+  }
+}
+
+@keyframes orbitSpin3dCounter {
+  0% {
+    transform: rotateX(70deg) rotateY(-18deg) rotateZ(360deg);
+  }
+  100% {
+    transform: rotateX(70deg) rotateY(-18deg) rotateZ(0deg);
+  }
+}
+
+@keyframes tabFlip3d {
+  0% {
+    opacity: 0;
+    transform: perspective(900px) rotateY(-6deg) translateZ(-10px);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(900px) rotateY(0deg) translateZ(0px);
+  }
+}
+
+@keyframes modal3dUnfold {
+  0% {
+    opacity: 0;
+    transform: perspective(1000px) rotateX(-8deg) scale(0.96) translateZ(-18px);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1000px) rotateX(0deg) scale(1) translateZ(0px);
+  }
+}
+
+.animate-float-3d {
+  animation: float3dSlow 8.5s ease-in-out infinite;
+}
+
+.animate-float-3d-rev {
+  animation: float3dReverse 10s ease-in-out infinite;
+}
+
+.animate-orbit-3d {
+  animation: orbitSpin3d 4.2s linear infinite;
+}
+
+.animate-orbit-3d-counter {
+  animation: orbitSpin3dCounter 6.2s linear infinite;
+}
+
+.animate-tab-flip-3d {
+  animation: tabFlip3d 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-modal-3d {
+  animation: modal3dUnfold 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Soft ambient glow canvas so liquid glass refracts crisp Blue & Teal depth */
+.dtd-ambient-canvas {
+  background-color: var(--bg-canvas);
+  background-image:
+    radial-gradient(circle at 10% 10%, rgba(37, 99, 235, 0.09) 0%, transparent 40%),
+    radial-gradient(circle at 88% 8%, rgba(13, 148, 136, 0.09) 0%, transparent 38%),
+    radial-gradient(circle at 74% 88%, rgba(37, 99, 235, 0.06) 0%, transparent 42%);
+  background-attachment: fixed;
+}
+
+.dark .dtd-ambient-canvas {
+  background-color: var(--bg-canvas);
+  background-image:
+    radial-gradient(circle at 10% 10%, rgba(59, 130, 246, 0.14) 0%, transparent 42%),
+    radial-gradient(circle at 86% 12%, rgba(20, 184, 166, 0.12) 0%, transparent 40%),
+    radial-gradient(circle at 76% 90%, rgba(59, 130, 246, 0.08) 0%, transparent 38%);
+}
+
+/* Stitch Liquid Glassmorphism Surface Refraction & Specular Rim */
+.liquid-glass {
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(22px) saturate(175%);
+  -webkit-backdrop-filter: blur(22px) saturate(175%);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.90),
+    0 18px 42px -18px rgba(15, 23, 42, 0.10);
+}
+
+.dark .liquid-glass {
+  background: rgba(18, 24, 38, 0.82);
+  box-shadow:
+    inset 0 1px 1px rgba(241, 245, 249, 0.10),
+    0 22px 48px -18px rgba(2, 6, 16, 0.72);
+}
+
+.liquid-glass-subtle {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 10px 26px -12px rgba(15, 23, 42, 0.08);
+}
+
+.dark .liquid-glass-subtle {
+  background: rgba(24, 34, 53, 0.68);
+  box-shadow:
+    inset 0 1px 0 rgba(241, 245, 249, 0.08),
+    0 12px 30px -12px rgba(2, 6, 16, 0.60);
+}
+
+/* Frosted glassmorphism sidebar & top header */
+.glass-sidebar {
+  background: rgba(255, 255, 255, 0.80);
+  backdrop-filter: blur(22px) saturate(170%);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  border-color: rgba(226, 232, 240, 0.95);
+  box-shadow:
+    inset -1px 0 0 rgba(255, 255, 255, 0.82),
+    4px 0 28px -14px rgba(15, 23, 42, 0.08);
+}
+
+.dark .glass-sidebar {
+  background: rgba(18, 24, 38, 0.80);
+  border-color: rgba(30, 41, 59, 0.95);
+  box-shadow:
+    inset -1px 0 0 rgba(241, 245, 249, 0.05),
+    4px 0 32px -12px rgba(2, 6, 16, 0.68);
+}
+
+/* Tactile glassmorphism hover-pop on menu bar options */
+.glass-nav-item {
+  position: relative;
+  transition:
+    transform 190ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 160ms ease;
+  will-change: transform;
+}
+
+.glass-nav-item:hover,
+.glass-nav-item:focus-visible {
+  transform: translateX(4px) scale(1.015);
+  background: linear-gradient(
+    120deg,
+    rgba(255, 255, 255, 0.92) 0%,
+    rgba(239, 246, 255, 0.86) 65%,
+    rgba(20, 184, 166, 0.12) 100%
+  );
+  backdrop-filter: blur(14px) saturate(180%);
+  -webkit-backdrop-filter: blur(14px) saturate(180%);
+  box-shadow:
+    0 8px 20px -10px rgba(37, 99, 235, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    inset 0 0 0 1px rgba(37, 99, 235, 0.18);
+}
+
+.dark .glass-nav-item:hover,
+.dark .glass-nav-item:focus-visible {
+  background: linear-gradient(
+    120deg,
+    rgba(59, 130, 246, 0.16) 0%,
+    rgba(24, 34, 53, 0.78) 65%,
+    rgba(20, 184, 166, 0.16) 100%
+  );
+  box-shadow:
+    0 10px 24px -10px rgba(2, 6, 16, 0.75),
+    inset 0 1px 0 rgba(241, 245, 249, 0.12),
+    inset 0 0 0 1px rgba(59, 130, 246, 0.30);
+}
+
+/* Floating frosted glassmorphism popover card beside hovered menu option */
+@keyframes glass-pop {
+  from {
+    opacity: 0;
+    transform: translateX(-8px) rotateY(-10deg) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) rotateY(0deg) scale(1);
+  }
+}
+
+.glass-popover {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.94) 0%,
+    rgba(248, 250, 252, 0.88) 100%
+  );
+  backdrop-filter: blur(26px) saturate(185%);
+  -webkit-backdrop-filter: blur(26px) saturate(185%);
+  border: 1px solid rgba(226, 232, 240, 0.92);
+  box-shadow:
+    0 22px 48px -14px rgba(15, 23, 42, 0.18),
+    0 0 0 1px rgba(37, 99, 235, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.98);
+  transform-origin: left center;
+  animation: glass-pop 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.dark .glass-popover {
+  background: linear-gradient(
+    145deg,
+    rgba(24, 34, 53, 0.92) 0%,
+    rgba(18, 24, 38, 0.90) 100%
+  );
+  border: 1px solid rgba(30, 41, 59, 0.96);
+  box-shadow:
+    0 24px 52px -12px rgba(2, 6, 16, 0.78),
+    0 0 0 1px rgba(59, 130, 246, 0.22),
+    inset 0 1px 0 rgba(241, 245, 249, 0.10);
+}
+
+/* Frosted glassmorphism modal panel (Command Palette, Quick Note, Reader) */
+.glass-modal-backdrop {
+  background: rgba(15, 23, 42, 0.32);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.dark .glass-modal-backdrop {
+  background: rgba(9, 13, 22, 0.68);
+}
+
+.glass-modal-panel {
+  background: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.96) 0%,
+    rgba(248, 250, 252, 0.92) 100%
+  );
+  backdrop-filter: blur(28px) saturate(185%);
+  -webkit-backdrop-filter: blur(28px) saturate(185%);
+  border: 1px solid rgba(226, 232, 240, 0.95);
+  box-shadow:
+    0 28px 64px -16px rgba(15, 23, 42, 0.22),
+    0 0 0 1px rgba(37, 99, 235, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.98);
+  animation: modal3dUnfold 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.dark .glass-modal-panel {
+  background: linear-gradient(
+    155deg,
+    rgba(24, 34, 53, 0.95) 0%,
+    rgba(18, 24, 38, 0.94) 100%
+  );
+  border: 1px solid rgba(30, 41, 59, 0.98);
+  box-shadow:
+    0 30px 68px -16px rgba(2, 6, 16, 0.85),
+    0 0 0 1px rgba(59, 130, 246, 0.20),
+    inset 0 1px 0 rgba(241, 245, 249, 0.10);
+}
+
+.glass-surface-subtle {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid #E2E8F0;
+}
+
+.dark .glass-surface-subtle {
+  background: rgba(24, 34, 53, 0.62);
+  border: 1px solid #1E293B;
+}
+
+/* ---- Day-to-Dech Tab-Bar Notch Loading Animation ---- */
+@keyframes dtd-logo-float {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-4px) scale(1.03);
+  }
+}
+
+@keyframes dtd-halo-pulse {
+  0%, 100% {
+    opacity: 0.42;
+    transform: scale(0.94);
+  }
+  50% {
+    opacity: 0.78;
+    transform: scale(1.1);
+  }
+}
+
+@keyframes dtd-wordmark-shimmer {
+  0% {
+    background-position: -220% center;
+  }
+  100% {
+    background-position: 220% center;
+  }
+}
+
+@keyframes dtd-dot-bounce {
+  0%, 80%, 100% {
+    transform: translateY(0);
+    opacity: 0.4;
+  }
+  40% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
+
+@keyframes dtd-loader-bar-sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(260%);
+  }
+}
+
+.dtd-logo-float {
+  animation: dtd-logo-float 2.6s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+
+.dtd-halo-pulse {
+  animation: dtd-halo-pulse 2.6s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+
+.dtd-wordmark-shimmer {
+  background: linear-gradient(
+    90deg,
+    #0F172A 0%,
+    #0F172A 34%,
+    #2563EB 47%,
+    #0D9488 53%,
+    #2563EB 59%,
+    #0F172A 72%,
+    #0F172A 100%
+  );
+  background-size: 240% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: dtd-wordmark-shimmer 3.4s linear infinite;
+}
+
+.dark .dtd-wordmark-shimmer {
+  background: linear-gradient(
+    90deg,
+    #F1F5F9 0%,
+    #F1F5F9 34%,
+    #3B82F6 47%,
+    #14B8A6 53%,
+    #3B82F6 59%,
+    #F1F5F9 72%,
+    #F1F5F9 100%
+  );
+  background-size: 240% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.dtd-dock-surface {
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  box-shadow:
+    0 22px 46px -14px rgba(15, 23, 42, 0.18),
+    0 0 0 1px rgba(226, 232, 240, 0.9),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.dark .dtd-dock-surface {
+  background: rgba(18, 24, 38, 0.95);
+  box-shadow:
+    0 24px 52px -14px rgba(2, 6, 16, 0.78),
+    0 0 0 1px rgba(30, 41, 59, 0.95),
+    inset 0 1px 0 rgba(241, 245, 249, 0.10);
+}
+
+.dtd-orb-spring {
+  transition: transform 520ms cubic-bezier(0.34, 1.48, 0.48, 1);
+  will-change: transform;
+}
+
+.dtd-orb-icon-spring {
+  transition:
+    transform 460ms cubic-bezier(0.34, 1.56, 0.5, 1),
+    color 240ms ease,
+    opacity 220ms ease;
+  will-change: transform;
+}
+
+.dtd-loader-bar-sweep {
+  animation: dtd-loader-bar-sweep 1.5s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+.dtd-dot-bounce {
+  animation: dtd-dot-bounce 1.2s ease-in-out infinite;
+}
+
+/* ---- Tactile Interaction & Gesture Primitives ---- */
+
+/* 1. Pulse to confirm: crisp press scale + subtle radial confirmation ripple */
+.dtd-tap {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 130ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 140ms ease,
+    border-color 140ms ease,
+    box-shadow 160ms ease,
+    color 140ms ease;
+}
+
+.dtd-tap::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle at center, rgba(255, 255, 255, 0.36) 0%, transparent 68%);
+  opacity: 0;
+  transform: scale(0.35);
+  pointer-events: none;
+  transition: opacity 260ms ease, transform 280ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dtd-tap:active:not(:disabled) {
+  transform: scale(0.955);
+}
+
+.dtd-tap:active:not(:disabled)::after {
+  opacity: 1;
+  transform: scale(1.45);
+  transition-duration: 0ms;
+}
+
+/* Soft press feedback for cards & list rows */
+.dtd-press-card {
+  transition:
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 160ms ease,
+    background-color 140ms ease;
+}
+
+.dtd-press-card:active {
+  transform: scale(0.985);
+}
+
+/* 2. Expand the same element (shared-element origin morph) */
+@keyframes dtd-morph-expand {
+  0% {
+    opacity: 0.4;
+    transform: scale(0.76);
+    filter: blur(2px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0px);
+  }
+}
+
+.dtd-morph-expand {
+  animation: dtd-morph-expand 240ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  will-change: transform, opacity;
+}
+
+/* 3. Crossfade icons with soft blur */
+@keyframes dtd-blur-swap {
+  0% {
+    opacity: 0;
+    filter: blur(5px);
+    transform: scale(0.78) rotate(-8deg);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0px);
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+.dtd-blur-swap {
+  animation: dtd-blur-swap 190ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Animated active nav icon spring pop */
+@keyframes dtd-icon-pop {
+  0% {
+    transform: scale(0.82);
+  }
+  60% {
+    transform: scale(1.16);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.dtd-icon-pop {
+  animation: dtd-icon-pop 240ms cubic-bezier(0.34, 1.56, 0.5, 1) both;
+}
+
+/* 4. Rubber band past the edge (tactile overscroll) */
+.dtd-rubber-scroll {
+  overscroll-behavior-y: contain;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* 5. Reveal with masks (tidy clip-path reveal) */
+@keyframes dtd-mask-reveal {
+  0% {
+    opacity: 0;
+    clip-path: inset(0 0 100% 0 round 6px);
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    clip-path: inset(0 0 0% 0 round 6px);
+    transform: translateY(0);
+  }
+}
+
+.dtd-mask-reveal {
+  animation: dtd-mask-reveal 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* 6. Stage the focus: dim & recede background workspace while overlays are open */
+.dtd-stage-canvas {
+  transition:
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 220ms ease,
+    opacity 220ms ease,
+    border-radius 240ms ease;
+  transform-origin: center center;
+}
+
+.dtd-stage-canvas[data-staged='true'] {
+  transform: scale(0.986);
+  filter: saturate(0.88) brightness(0.94);
+}
+
+.dark .dtd-stage-canvas[data-staged='true'] {
+  filter: saturate(0.85) brightness(0.76);
+}
+
+/* 7. Push-over drawer: main canvas shifts aside smoothly */
+.dtd-push-canvas {
+  transition:
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 280ms ease;
+  will-change: transform;
+}
+
+.dtd-push-canvas[data-pushed='true'] {
+  transform: translate3d(268px, 0, 0) scale(0.95);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: -12px 0 42px -12px rgba(15, 23, 42, 0.28);
+}
+
+/* 8. Grows into a menu (origin-anchored spring expansion) */
+@keyframes dtd-grow-menu {
+  0% {
+    opacity: 0;
+    transform: scale(0.72) translateY(8px);
+    clip-path: inset(100% 0 0 0 round 16px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    clip-path: inset(0% 0 0 0 round 16px);
+  }
+}
+
+@keyframes dtd-grow-menu-top {
+  0% {
+    opacity: 0;
+    transform: scale(0.78) translateY(-8px);
+    clip-path: inset(0 0 100% 0 round 14px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    clip-path: inset(0 0 0% 0 round 14px);
+  }
+}
+
+.dtd-grow-menu {
+  transform-origin: bottom right;
+  animation: dtd-grow-menu 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.dtd-grow-menu-left {
+  transform-origin: bottom left;
+  animation: dtd-grow-menu 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.dtd-grow-menu-top {
+  transform-origin: top right;
+  animation: dtd-grow-menu-top 190ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* 9. Swipe between tabs directional continuity */
+@keyframes dtd-slide-from-right {
+  0% {
+    opacity: 0;
+    transform: translateX(22px);
+    clip-path: inset(0 0 0 8% round 10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+    clip-path: inset(0 0 0 0% round 10px);
+  }
+}
+
+@keyframes dtd-slide-from-left {
+  0% {
+    opacity: 0;
+    transform: translateX(-22px);
+    clip-path: inset(0 8% 0 0 round 10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+    clip-path: inset(0 0% 0 0 round 10px);
+  }
+}
+
+.dtd-swipe-next {
+  animation: dtd-slide-from-right 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.dtd-swipe-prev {
+  animation: dtd-slide-from-left 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Mobile bottom-sheet reveal for thumb-reach Search / Command Palette */
+@keyframes dtd-sheet-up {
+  0% {
+    opacity: 0;
+    transform: translateY(28px) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.dtd-sheet-up {
+  animation: dtd-sheet-up 210ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+/* Floating detached pill dock (safe clear of screen edges) */
+.dtd-floating-pill {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(22px) saturate(185%);
+  -webkit-backdrop-filter: blur(22px) saturate(185%);
+  border: 1px solid rgba(226, 232, 240, 0.95);
+  box-shadow:
+    0 18px 40px -14px rgba(15, 23, 42, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96);
+}
+
+.dark .dtd-floating-pill {
+  background: rgba(18, 24, 38, 0.90);
+  border: 1px solid rgba(30, 41, 59, 0.96);
+  box-shadow:
+    0 20px 44px -14px rgba(2, 6, 16, 0.82),
+    inset 0 1px 0 rgba(241, 245, 249, 0.08);
+}
+
+.dtd-dock-motion {
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 200ms ease;
+}
+
+/* Header shrink-on-scroll smoothness */
+.dtd-header-shrink {
+  transition:
+    padding 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 180ms ease,
+    background-color 180ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dtd-enter,
+  .dtd-morph-expand,
+  .dtd-blur-swap,
+  .dtd-icon-pop,
+  .dtd-mask-reveal,
+  .dtd-grow-menu,
+  .dtd-grow-menu-left,
+  .dtd-grow-menu-top,
+  .dtd-swipe-next,
+  .dtd-swipe-prev,
+  .dtd-sheet-up,
+  .glass-popover,
+  .glass-modal-panel,
+  .dtd-logo-float,
+  .dtd-halo-pulse,
+  .dtd-wordmark-shimmer,
+  .dtd-loader-bar-sweep,
+  .dtd-dot-bounce,
+  .animate-float-3d,
+  .animate-float-3d-rev,
+  .animate-orbit-3d,
+  .animate-orbit-3d-counter,
+  .animate-tab-flip-3d,
+  .animate-modal-3d {
+    animation: none !important;
+  }
+  .glass-nav-item,
+  .glass-nav-item:hover,
+  .glass-nav-item:focus-visible,
+  .dtd-orb-spring,
+  .dtd-orb-icon-spring,
+  .dtd-tap,
+  .dtd-press-card,
+  .dtd-stage-canvas,
+  .dtd-push-canvas,
+  .dtd-dock-motion,
+  .dtd-header-shrink,
+  .tilt-card-3d,
+  .card-3d,
+  .card-3d:hover {
+    transition: none !important;
+    transform: none !important;
+  }
+  .dtd-wordmark-shimmer {
+    color: var(--text-primary) !important;
+    background: none !important;
+  }
+}

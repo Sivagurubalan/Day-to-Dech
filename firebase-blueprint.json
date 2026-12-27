@@ -1,0 +1,238 @@
+{
+  "entities": {
+    "NewsLocationPreference": {
+      "title": "NewsLocationPreference",
+      "description": "User-consented GPS or manual location preferences for 100 km news discovery.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["gps", "manual", "unset"]
+        },
+        "permissionStatus": {
+          "type": "string",
+          "enum": ["prompt", "granted", "denied", "unavailable"]
+        },
+        "city": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "district": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "state": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "country": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "countryCode": {
+          "type": "string",
+          "maxLength": 8
+        },
+        "latitude": {
+          "type": "number"
+        },
+        "longitude": {
+          "type": "number"
+        },
+        "radiusKm": {
+          "type": "number"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "mode", "permissionStatus", "radiusKm", "updatedAt"]
+    },
+    "NewsInterestProfile": {
+      "title": "NewsInterestProfile",
+      "description": "User-controlled categories, topics, followed locations, and notification rules.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "preferredCategories": {
+          "type": "array",
+          "description": "Up to 17 news category keys"
+        },
+        "followedTopics": {
+          "type": "array",
+          "description": "Up to 25 followed topic strings"
+        },
+        "followedLocations": {
+          "type": "array",
+          "description": "Up to 15 followed place strings"
+        },
+        "notificationFrequency": {
+          "type": "string",
+          "enum": ["realtime", "hourly", "daily", "off"]
+        },
+        "notifyCategories": {
+          "type": "array",
+          "description": "Up to 10 notification category strings"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "preferredCategories", "followedTopics", "followedLocations", "notificationFrequency", "updatedAt"]
+    },
+    "SavedNewsArticle": {
+      "title": "SavedNewsArticle",
+      "description": "Metadata and attribution for a user-bookmarked news article.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "articleId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 360
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 800
+        },
+        "url": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "source": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "categoryKey": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "publishedAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "eventLocationLabel": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "articleId", "title", "url", "source", "categoryKey", "createdAt"]
+    },
+    "NewsSearchHistoryItem": {
+      "title": "NewsSearchHistoryItem",
+      "description": "User-deletable news search query used for personalized recommendations.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "queryText": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "scope": {
+          "type": "string",
+          "enum": ["worldwide", "country", "state", "district", "city", "nearby"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "queryText", "scope", "createdAt"]
+    },
+    "NewsNotificationItem": {
+      "title": "NewsNotificationItem",
+      "description": "User-scoped breaking news, weather, government, or topic notification.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "body": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["breaking", "local", "topic", "government", "weather"]
+        },
+        "articleId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "read": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "title", "body", "kind", "read", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/newsLocation/{docId}": {
+      "schema": {
+        "$ref": "#/entities/NewsLocationPreference"
+      },
+      "description": "Stores each user's consented GPS or manual location preferences."
+    },
+    "/users/{userId}/newsInterests/{docId}": {
+      "schema": {
+        "$ref": "#/entities/NewsInterestProfile"
+      },
+      "description": "Stores preferred categories, followed topics, locations, and notification schedule."
+    },
+    "/users/{userId}/savedNewsArticles/{articleId}": {
+      "schema": {
+        "$ref": "#/entities/SavedNewsArticle"
+      },
+      "description": "Stores each user's saved news article bookmarks and original links."
+    },
+    "/users/{userId}/newsSearchHistory/{entryId}": {
+      "schema": {
+        "$ref": "#/entities/NewsSearchHistoryItem"
+      },
+      "description": "Stores each user's deletable search history for news recommendations."
+    },
+    "/users/{userId}/newsNotifications/{notificationId}": {
+      "schema": {
+        "$ref": "#/entities/NewsNotificationItem"
+      },
+      "description": "Stores user-scoped breaking, local, government, weather, and topic news alerts."
+    }
+  }
+}

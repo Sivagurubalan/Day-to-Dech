@@ -1,0 +1,184 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isSignedIn()
+        && request.auth.uid == userId
+        && request.auth.token.email_verified == true;
+    }
+
+    function isValidOptionalString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isValidOptionalNumber(data, field, minVal, maxVal) {
+      return !(field in data) || (data[field] is number && data[field] >= minVal && data[field] <= maxVal);
+    }
+
+    function isValidStringList(val, maxSize) {
+      return val is list
+        && val.size() <= maxSize
+        && (val.size() == 0 || (val[0] is string && val[0].size() <= 120));
+    }
+
+    function isValidLocationPref(data, userId) {
+      return data.keys().hasAll(['ownerId', 'mode', 'permissionStatus', 'radiusKm', 'updatedAt'])
+        && data.keys().hasOnly([
+          'ownerId', 'mode', 'permissionStatus', 'city', 'district', 'state',
+          'country', 'countryCode', 'latitude', 'longitude', 'radiusKm', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+        && data.mode in ['gps', 'manual', 'unset']
+        && data.permissionStatus in ['prompt', 'granted', 'denied', 'unavailable']
+        && isValidOptionalString(data, 'city', 120)
+        && isValidOptionalString(data, 'district', 120)
+        && isValidOptionalString(data, 'state', 120)
+        && isValidOptionalString(data, 'country', 120)
+        && isValidOptionalString(data, 'countryCode', 8)
+        && isValidOptionalNumber(data, 'latitude', -90, 90)
+        && isValidOptionalNumber(data, 'longitude', -180, 180)
+        && data.radiusKm is number && data.radiusKm >= 10 && data.radiusKm <= 500
+        && data.updatedAt == request.time;
+    }
+
+    function isValidInterestProfile(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'preferredCategories', 'followedTopics',
+          'followedLocations', 'notificationFrequency', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'preferredCategories', 'followedTopics',
+          'followedLocations', 'notificationFrequency', 'notifyCategories', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+        && isValidStringList(data.preferredCategories, 17)
+        && isValidStringList(data.followedTopics, 25)
+        && isValidStringList(data.followedLocations, 15)
+        && data.notificationFrequency in ['realtime', 'hourly', 'daily', 'off']
+        && (!('notifyCategories' in data) || isValidStringList(data.notifyCategories, 10))
+        && data.updatedAt == request.time;
+    }
+
+    function isValidSavedArticle(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'articleId', 'title', 'url', 'source', 'categoryKey', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'articleId', 'title', 'summary', 'url', 'source',
+          'categoryKey', 'publishedAt', 'eventLocationLabel', 'createdAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+        && data.articleId is string && isValidId(data.articleId)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 360
+        && isValidOptionalString(data, 'summary', 800)
+        && data.url is string && data.url.size() >= 8 && data.url.size() <= 600
+        && data.url.matches('^https?://.+')
+        && data.source is string && data.source.size() >= 1 && data.source.size() <= 120
+        && data.categoryKey is string && data.categoryKey.size() >= 2 && data.categoryKey.size() <= 40
+        && isValidOptionalString(data, 'publishedAt', 64)
+        && isValidOptionalString(data, 'eventLocationLabel', 160)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidSearchHistoryItem(data, userId) {
+      return data.keys().hasAll(['ownerId', 'queryText', 'scope', 'createdAt'])
+        && data.keys().hasOnly(['ownerId', 'queryText', 'scope', 'createdAt'])
+        && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+        && data.queryText is string && data.queryText.size() >= 1 && data.queryText.size() <= 160
+        && data.scope in ['worldwide', 'country', 'state', 'district', 'city', 'nearby']
+        && data.createdAt == request.time;
+    }
+
+    function isValidNewsNotification(data, userId) {
+      return data.keys().hasAll(['ownerId', 'title', 'body', 'kind', 'read', 'createdAt'])
+        && data.keys().hasOnly(['ownerId', 'title', 'body', 'kind', 'articleId', 'read', 'createdAt'])
+        && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 240
+        && data.body is string && data.body.size() >= 1 && data.body.size() <= 500
+        && data.kind in ['breaking', 'local', 'topic', 'government', 'weather']
+        && isValidOptionalString(data, 'articleId', 128)
+        && data.read is bool
+        && data.createdAt is timestamp;
+    }
+
+    match /users/{userId}/newsLocation/{docId} {
+      allow get: if isSignedIn() && request.auth.uid == userId && isValidId(docId);
+      allow list: if isSignedIn() && request.auth.uid == userId && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedOwner(userId) && isValidId(docId) && isValidLocationPref(incoming(), userId);
+      allow update: if isVerifiedOwner(userId) && isValidId(docId) && isValidLocationPref(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'mode', 'permissionStatus', 'city', 'district', 'state',
+          'country', 'countryCode', 'latitude', 'longitude', 'radiusKm', 'updatedAt'
+        ]);
+      allow delete: if isVerifiedOwner(userId) && isValidId(docId) && existing().ownerId == request.auth.uid;
+    }
+
+    match /users/{userId}/newsInterests/{docId} {
+      allow get: if isSignedIn() && request.auth.uid == userId && isValidId(docId);
+      allow list: if isSignedIn() && request.auth.uid == userId && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedOwner(userId) && isValidId(docId) && isValidInterestProfile(incoming(), userId);
+      allow update: if isVerifiedOwner(userId) && isValidId(docId) && isValidInterestProfile(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'preferredCategories', 'followedTopics', 'followedLocations',
+          'notificationFrequency', 'notifyCategories', 'updatedAt'
+        ]);
+      allow delete: if isVerifiedOwner(userId) && isValidId(docId) && existing().ownerId == request.auth.uid;
+    }
+
+    match /users/{userId}/savedNewsArticles/{articleId} {
+      allow get: if isSignedIn() && request.auth.uid == userId && isValidId(articleId);
+      allow list: if isSignedIn() && request.auth.uid == userId && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedOwner(userId) && isValidId(articleId)
+        && isValidSavedArticle(incoming(), userId)
+        && incoming().articleId == articleId
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isVerifiedOwner(userId) && isValidId(articleId) && existing().ownerId == request.auth.uid;
+    }
+
+    match /users/{userId}/newsSearchHistory/{entryId} {
+      allow get: if isSignedIn() && request.auth.uid == userId && isValidId(entryId);
+      allow list: if isSignedIn() && request.auth.uid == userId && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedOwner(userId) && isValidId(entryId) && isValidSearchHistoryItem(incoming(), userId);
+      allow update: if false;
+      allow delete: if isVerifiedOwner(userId) && isValidId(entryId) && existing().ownerId == request.auth.uid;
+    }
+
+    match /users/{userId}/newsNotifications/{notificationId} {
+      allow get: if isSignedIn() && request.auth.uid == userId && isValidId(notificationId);
+      allow list: if isSignedIn() && request.auth.uid == userId && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedOwner(userId) && isValidId(notificationId)
+        && isValidNewsNotification(incoming(), userId)
+        && incoming().createdAt == request.time;
+      allow update: if isVerifiedOwner(userId) && isValidId(notificationId)
+        && isValidNewsNotification(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['read']);
+      allow delete: if isVerifiedOwner(userId) && isValidId(notificationId) && existing().ownerId == request.auth.uid;
+    }
+  }
+}

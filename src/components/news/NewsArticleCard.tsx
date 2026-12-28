@@ -37,7 +37,7 @@ interface NewsArticleCardProps {
 export function LocationStatusChip({article}: {article: SmartNewsArticle}) {
   if (article.locationStatus === 'event_verified' && article.eventLocationLabel) {
     return (
-      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#0D9488] dark:text-[#14B8A6]">
+      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#27272A] dark:text-[#E4E4E7]">
         <MapPin className="h-3 w-3 shrink-0" />
         <span>
           {article.eventLocationLabel}
@@ -49,7 +49,7 @@ export function LocationStatusChip({article}: {article: SmartNewsArticle}) {
   if (article.locationStatus === 'publisher_only') {
     return (
       <span
-        className="inline-flex items-center gap-1 text-[11px] text-[#64748B] dark:text-[#94A3B8]"
+        className="inline-flex items-center gap-1 text-[11px] text-[#71717A] dark:text-[#A1A1AA]"
         title={article.publisherLocationLabel || 'Event location not established; showing publisher metadata only.'}
       >
         <MapPin className="h-3 w-3 shrink-0 opacity-60" />
@@ -58,7 +58,7 @@ export function LocationStatusChip({article}: {article: SmartNewsArticle}) {
     );
   }
   return (
-    <span className="inline-flex items-center gap-1 text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+    <span className="inline-flex items-center gap-1 text-[11px] text-[#71717A] dark:text-[#A1A1AA]">
       <MapPin className="h-3 w-3 shrink-0 opacity-50" />
       <span>Location not established</span>
     </span>
@@ -115,12 +115,12 @@ export function NewsArticleCard({
         if ((e.target as HTMLElement | null)?.closest('button, a')) return;
         onOpen(article, e.currentTarget);
       }}
-      className="dtd-press-card group relative flex h-full cursor-pointer flex-col justify-between rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] p-4 transition-all hover:border-[#2563EB]/45 hover:shadow-sm dark:border-[#1E293B] dark:bg-[#121826] dark:hover:border-[#3B82F6]/50"
+      className="dtd-press-card group relative flex h-full cursor-pointer flex-col justify-between rounded-xl border border-[#E4E4E7] bg-[#FFFFFF] p-4 transition-all hover:border-[#09090B]/45 hover:shadow-sm dark:border-[#222228] dark:bg-[#0E0E11] dark:hover:border-[#FFFFFF]/50"
     >
       {showShortcuts ? (
         <div
           onClick={(e) => e.stopPropagation()}
-          className="dtd-grow-menu-top absolute top-2 right-2 z-20 flex flex-wrap items-center gap-1 rounded-xl border border-[#E2E8F0] bg-white p-1.5 shadow-xl dark:border-[#1E293B] dark:bg-[#121826]"
+          className="dtd-grow-menu-top absolute top-2 right-2 z-20 flex flex-wrap items-center gap-1 rounded-xl border border-[#E4E4E7] bg-white p-1.5 shadow-xl dark:border-[#222228] dark:bg-[#0E0E11]"
         >
           <button
             type="button"
@@ -128,7 +128,7 @@ export function NewsArticleCard({
               onToggleSave(article);
               setShowShortcuts(false);
             }}
-            className="dtd-tap cursor-pointer rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#2563EB] hover:bg-[#EFF6FF] dark:text-[#3B82F6] dark:hover:bg-[#3B82F6]/15"
+            className="dtd-tap cursor-pointer rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#09090B] hover:bg-[#F4F4F5] dark:text-white dark:hover:bg-white/15"
           >
             {article.saved ? 'Unsave' : 'Save'}
           </button>
@@ -139,7 +139,7 @@ export function NewsArticleCard({
                 onAnalyze(article);
                 setShowShortcuts(false);
               }}
-              className="dtd-tap cursor-pointer rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#0D9488] hover:bg-[#F0FDFA] dark:text-[#14B8A6] dark:hover:bg-[#14B8A6]/15"
+              className="dtd-tap cursor-pointer rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#27272A] hover:bg-[#F4F4F5] dark:text-[#E4E4E7] dark:hover:bg-[#E4E4E7]/15"
             >
               AI analyze
             </button>
@@ -149,7 +149,7 @@ export function NewsArticleCard({
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => setShowShortcuts(false)}
-            className="dtd-tap rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#0F172A] hover:bg-[#F1F5F9] dark:text-[#F1F5F9] dark:hover:bg-[#1E293B]"
+            className="dtd-tap rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#09090B] hover:bg-[#E4E4E7] dark:text-[#E4E4E7] dark:hover:bg-[#222228]"
           >
             Open
           </a>
@@ -157,7 +157,7 @@ export function NewsArticleCard({
             type="button"
             aria-label="Close shortcuts"
             onClick={() => setShowShortcuts(false)}
-            className="dtd-tap inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-[#475569] hover:bg-[#F1F5F9] dark:text-[#94A3B8] dark:hover:bg-[#1E293B]"
+            className="dtd-tap inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-[#52525B] hover:bg-[#E4E4E7] dark:text-[#A1A1AA] dark:hover:bg-[#222228]"
           >
             <X className="h-3.5 w-3.5" />
           </button>
@@ -167,7 +167,7 @@ export function NewsArticleCard({
       <div>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2 text-[11px]">
-            <span className="inline-flex items-center gap-1.5 font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+            <span className="inline-flex items-center gap-1.5 font-semibold text-[#09090B] dark:text-[#E4E4E7]">
               <span className="h-2 w-2 rounded-full" style={{backgroundColor: cat.color}} />
               {cat.shortLabel}
             </span>
@@ -178,20 +178,20 @@ export function NewsArticleCard({
             ) : null}
             {article.isOutdated ? <Badge label="Outdated" tone="neutral" /> : null}
           </div>
-          <span className="font-mono-num text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
+          <span className="font-mono-num text-[11px] font-semibold text-[#52525B] dark:text-[#A1A1AA]">
             {article.importanceScore}/100
           </span>
         </div>
 
         <h3
-          className={`mt-2 font-display font-bold leading-snug text-[#0F172A] group-hover:text-[#2563EB] dark:text-[#F1F5F9] dark:group-hover:text-[#3B82F6] ${
+          className={`mt-2 font-display font-bold leading-snug text-[#09090B] group-hover:text-[#09090B] dark:text-[#E4E4E7] dark:group-hover:text-[#FFFFFF] ${
             compact ? 'text-sm line-clamp-2' : 'text-[15px] line-clamp-3'
           }`}
         >
           {article.title}
         </h3>
 
-        <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#475569] dark:text-[#94A3B8]">
+        <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#52525B] dark:text-[#A1A1AA]">
           {article.summary || article.rawSnippet}
         </p>
 
@@ -201,20 +201,20 @@ export function NewsArticleCard({
         </div>
 
         {article.recommendationReasons.length > 0 && !compact ? (
-          <div className="mt-2 text-[11px] font-medium text-[#2563EB] dark:text-[#3B82F6]">
+          <div className="mt-2 text-[11px] font-medium text-[#09090B] dark:text-white">
             Why recommended: {article.recommendationReasons.join(' · ')}
           </div>
         ) : null}
       </div>
 
-      <div className="mt-3.5 flex items-center justify-between gap-2 border-t border-[#E2E8F0] pt-2.5 text-[11px] text-[#475569] dark:border-[#1E293B] dark:text-[#94A3B8]">
+      <div className="mt-3.5 flex items-center justify-between gap-2 border-t border-[#E4E4E7] pt-2.5 text-[11px] text-[#52525B] dark:border-[#222228] dark:text-[#A1A1AA]">
         <div className="min-w-0 truncate">
-          <span className="font-medium text-[#0F172A] dark:text-[#F1F5F9]">
+          <span className="font-medium text-[#09090B] dark:text-[#E4E4E7]">
             {article.sourceName}
           </span>
           <span> · {formatRelativeTime(article.publishedAt)}</span>
           {article.duplicateCount > 1 ? (
-            <span className="ml-1.5 inline-flex items-center gap-0.5 text-[#0D9488] dark:text-[#14B8A6]">
+            <span className="ml-1.5 inline-flex items-center gap-0.5 text-[#27272A] dark:text-[#E4E4E7]">
               <Layers className="h-3 w-3" />+{article.duplicateCount - 1}
             </span>
           ) : null}
@@ -227,12 +227,12 @@ export function NewsArticleCard({
               onToggleSave(article);
             }}
             aria-label={article.saved ? 'Unsave article' : 'Save article'}
-            className="dtd-tap inline-flex h-9 w-9 sm:h-7 sm:w-7 cursor-pointer items-center justify-center rounded-lg text-[#475569] hover:bg-[#F1F5F9] hover:text-[#2563EB] dark:text-[#94A3B8] dark:hover:bg-[#1E293B] dark:hover:text-[#3B82F6]"
+            className="dtd-tap inline-flex h-9 w-9 sm:h-7 sm:w-7 cursor-pointer items-center justify-center rounded-lg text-[#52525B] hover:bg-[#E4E4E7] hover:text-[#09090B] dark:text-[#A1A1AA] dark:hover:bg-[#222228] dark:hover:text-[#FFFFFF]"
           >
             <BlurIconSwap stateKey={Boolean(article.saved)}>
               <Bookmark
                 className={`h-4 w-4 sm:h-3.5 sm:w-3.5 ${
-                  article.saved ? 'fill-current text-[#2563EB] dark:text-[#3B82F6]' : ''
+                  article.saved ? 'fill-current text-[#09090B] dark:text-white' : ''
                 }`}
               />
             </BlurIconSwap>
@@ -243,7 +243,7 @@ export function NewsArticleCard({
             rel="noopener noreferrer"
             onClick={(e) => e.stopPropagation()}
             aria-label={`Open original article from ${article.sourceName}`}
-            className="dtd-tap inline-flex h-9 w-9 sm:h-7 sm:w-7 items-center justify-center rounded-lg font-medium text-[#2563EB] hover:bg-[#EFF6FF] dark:text-[#3B82F6] dark:hover:bg-[#3B82F6]/15"
+            className="dtd-tap inline-flex h-9 w-9 sm:h-7 sm:w-7 items-center justify-center rounded-lg font-medium text-[#09090B] hover:bg-[#F4F4F5] dark:text-white dark:hover:bg-white/15"
           >
             <ExternalLink className="h-3.5 w-3.5 sm:h-3 sm:w-3" />
           </a>
@@ -316,11 +316,11 @@ export function NewsDetailModal({
           transform: swipe.transform || rubber.style.transform,
           transition: swipe.dragging ? 'none' : swipe.transform ? swipe.transition : rubber.style.transition,
         }}
-        className="dtd-morph-expand dtd-rubber-scroll max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#E2E8F0] bg-[#FFFFFF] p-5 shadow-2xl sm:p-6 dark:border-[#1E293B] dark:bg-[#121826]"
+        className="dtd-morph-expand dtd-rubber-scroll max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#E4E4E7] bg-[#FFFFFF] p-5 shadow-2xl sm:p-6 dark:border-[#222228] dark:bg-[#0E0E11]"
       >
         <div className="flex items-start justify-between gap-4">
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="inline-flex items-center gap-1.5 font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+            <span className="inline-flex items-center gap-1.5 font-semibold text-[#09090B] dark:text-[#E4E4E7]">
               <span className="h-2.5 w-2.5 rounded-full" style={{backgroundColor: cat.color}} />
               {cat.label}
             </span>
@@ -332,18 +332,18 @@ export function NewsDetailModal({
             type="button"
             onClick={onClose}
             aria-label="Close news detail"
-            className="dtd-tap flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-[#475569] hover:bg-[#F1F5F9] sm:h-8 sm:w-8 dark:text-[#94A3B8] dark:hover:bg-[#1E293B]"
+            className="dtd-tap flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-[#52525B] hover:bg-[#E4E4E7] sm:h-8 sm:w-8 dark:text-[#A1A1AA] dark:hover:bg-[#222228]"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <h2 className="mt-3 font-display text-xl font-bold leading-snug text-[#0F172A] dark:text-[#F1F5F9]">
+        <h2 className="mt-3 font-display text-xl font-bold leading-snug text-[#09090B] dark:text-[#E4E4E7]">
           {article.title}
         </h2>
 
-        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#475569] dark:text-[#94A3B8]">
-          <span className="font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#52525B] dark:text-[#A1A1AA]">
+          <span className="font-semibold text-[#09090B] dark:text-[#E4E4E7]">
             {article.sourceName}
           </span>
           <span>Published {pubDateFormatted}</span>
@@ -353,15 +353,15 @@ export function NewsDetailModal({
           <span className="font-mono-num">Importance {article.importanceScore}/100</span>
         </div>
 
-        <div className="dtd-mask-reveal mt-4 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 dark:border-[#1E293B] dark:bg-[#090D16]">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+        <div className="dtd-mask-reveal mt-4 rounded-xl border border-[#E4E4E7] bg-[#F4F4F5] p-4 dark:border-[#222228] dark:bg-[#09090B]">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-[#09090B] dark:text-[#E4E4E7]">
             <span className="inline-flex items-center gap-1.5">
-              <Sparkles className="h-3.5 w-3.5 text-[#2563EB] dark:text-[#3B82F6]" />
+              <Sparkles className="h-3.5 w-3.5 text-[#09090B] dark:text-white" />
               {article.aiAnalyzed ? 'AI Intelligence Summary' : 'Article Summary'}
             </span>
             <VerificationBadge status={article.verificationStatus} />
           </div>
-          <p className="mt-2 text-sm leading-relaxed text-[#0F172A] dark:text-[#F1F5F9]">
+          <p className="mt-2 text-sm leading-relaxed text-[#09090B] dark:text-[#E4E4E7]">
             {article.summary || article.rawSnippet}
           </p>
           {article.claimNotes ? (
@@ -369,30 +369,30 @@ export function NewsDetailModal({
               <strong>Verification note:</strong> {article.claimNotes}
             </div>
           ) : null}
-          <p className="mt-2 text-[11px] text-[#475569] dark:text-[#94A3B8]">
+          <p className="mt-2 text-[11px] text-[#52525B] dark:text-[#A1A1AA]">
             Summaries do not verify factual claims on their own. Open the original publisher article to inspect full reporting.
           </p>
         </div>
 
-        <dl className="mt-4 divide-y divide-[#E2E8F0] text-xs dark:divide-[#1E293B]">
+        <dl className="mt-4 divide-y divide-[#E4E4E7] text-xs dark:divide-[#222228]">
           <div className="flex justify-between gap-4 py-2">
-            <dt className="text-[#475569] dark:text-[#94A3B8]">Event location</dt>
-            <dd className="text-right font-medium text-[#0F172A] dark:text-[#F1F5F9]">
+            <dt className="text-[#52525B] dark:text-[#A1A1AA]">Event location</dt>
+            <dd className="text-right font-medium text-[#09090B] dark:text-[#E4E4E7]">
               {article.locationStatus === 'event_verified' && article.eventLocationLabel
                 ? `${article.eventLocationLabel}${typeof article.distanceKm === 'number' ? ` (${formatDistanceKm(article.distanceKm)})` : ''}`
                 : 'Not established from article text'}
             </dd>
           </div>
           <div className="flex justify-between gap-4 py-2">
-            <dt className="text-[#475569] dark:text-[#94A3B8]">Publisher location</dt>
-            <dd className="text-right font-medium text-[#475569] dark:text-[#94A3B8]">
+            <dt className="text-[#52525B] dark:text-[#A1A1AA]">Publisher location</dt>
+            <dd className="text-right font-medium text-[#52525B] dark:text-[#A1A1AA]">
               {article.publisherLocationLabel || 'Not specified'}
             </dd>
           </div>
           {article.entities.length > 0 ? (
             <div className="flex justify-between gap-4 py-2">
-              <dt className="shrink-0 text-[#475569] dark:text-[#94A3B8]">Key entities</dt>
-              <dd className="text-right font-medium text-[#0F172A] dark:text-[#F1F5F9]">
+              <dt className="shrink-0 text-[#52525B] dark:text-[#A1A1AA]">Key entities</dt>
+              <dd className="text-right font-medium text-[#09090B] dark:text-[#E4E4E7]">
                 {article.entities.join(', ')}
               </dd>
             </div>
@@ -400,8 +400,8 @@ export function NewsDetailModal({
         </dl>
 
         {article.relatedSources.length > 1 ? (
-          <div className="mt-4 border-t border-[#E2E8F0] pt-3 dark:border-[#1E293B]">
-            <p className="text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+          <div className="mt-4 border-t border-[#E4E4E7] pt-3 dark:border-[#222228]">
+            <p className="text-xs font-semibold text-[#09090B] dark:text-[#E4E4E7]">
               Additional coverage ({article.relatedSources.length} sources)
             </p>
             <div className="mt-2 space-y-1.5">
@@ -411,17 +411,17 @@ export function NewsDetailModal({
                   href={rs.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="dtd-tap flex items-center justify-between gap-2 rounded-lg border border-[#E2E8F0] px-3 py-2 text-xs hover:bg-[#F8FAFC] dark:border-[#1E293B] dark:hover:bg-[#182235]"
+                  className="dtd-tap flex items-center justify-between gap-2 rounded-lg border border-[#E4E4E7] px-3 py-2 text-xs hover:bg-[#F4F4F5] dark:border-[#222228] dark:hover:bg-[#16161A]"
                 >
-                  <span className="truncate text-[#0F172A] dark:text-[#F1F5F9]">{rs.source}</span>
-                  <ExternalLink className="h-3 w-3 shrink-0 text-[#2563EB] dark:text-[#3B82F6]" />
+                  <span className="truncate text-[#09090B] dark:text-[#E4E4E7]">{rs.source}</span>
+                  <ExternalLink className="h-3 w-3 shrink-0 text-[#09090B] dark:text-white" />
                 </a>
               ))}
             </div>
           </div>
         ) : null}
 
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[#E2E8F0] pt-4 dark:border-[#1E293B]">
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[#E4E4E7] pt-4 dark:border-[#222228]">
           <div className="flex flex-wrap gap-2">
             <Button tone="secondary" size="sm" onClick={() => onToggleSave(article)}>
               <BlurIconSwap stateKey={Boolean(article.saved)}>
@@ -443,7 +443,7 @@ export function NewsDetailModal({
             href={article.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="dtd-tap inline-flex h-10 items-center gap-1.5 rounded-lg bg-[#2563EB] px-4 text-xs font-semibold text-white hover:bg-[#1D4ED8] sm:h-9 dark:bg-[#3B82F6] dark:hover:bg-[#2563EB]"
+            className="dtd-tap inline-flex h-10 items-center gap-1.5 rounded-lg bg-[#09090B] px-4 text-xs font-semibold text-white hover:bg-[#27272A] sm:h-9 dark:bg-white dark:text-[#09090B] dark:hover:bg-[#E4E4E7]"
           >
             Read original article
             <ExternalLink className="h-3.5 w-3.5" />

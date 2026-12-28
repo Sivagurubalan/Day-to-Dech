@@ -39,11 +39,11 @@ export function EmailVaultGate({
 
   return (
     <Card className="mx-auto max-w-sm text-center dtd-enter">
-      <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-lg border border-[#E2E8F0] bg-[#F1F5F9] text-[#0F172A] dark:border-[#334155] dark:bg-[#182235] dark:text-[#F1F5F9]">
+      <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-lg border border-[#E4E4E7] bg-[#E4E4E7] text-[#09090B] dark:border-[#32323A] dark:bg-[#16161A] dark:text-[#E4E4E7]">
         <Lock className="h-5 w-5" />
       </div>
-      <h2 className="text-lg font-semibold text-[#0F172A] dark:text-[#F1F5F9]">{title}</h2>
-      <p className="mt-1 text-sm text-[#475569] dark:text-[#94A3B8]">{subtitle}</p>
+      <h2 className="text-lg font-semibold text-[#09090B] dark:text-[#E4E4E7]">{title}</h2>
+      <p className="mt-1 text-sm text-[#52525B] dark:text-[#A1A1AA]">{subtitle}</p>
 
       <div className="my-5 flex items-center justify-center gap-3">
         {Array.from({length: targetLen}).map((_, idx) => {
@@ -53,8 +53,8 @@ export function EmailVaultGate({
               key={idx}
               className={`h-3 w-3 rounded-full border transition-colors ${
                 filled
-                  ? 'border-[#2563EB] bg-[#2563EB] dark:border-[#3B82F6] dark:bg-[#3B82F6]'
-                  : 'border-[#CBD5E1] bg-transparent dark:border-[#3B82F6]/55'
+                  ? 'border-[#09090B] bg-[#09090B] dark:border-white dark:bg-white'
+                  : 'border-[#D4D4D8] bg-transparent dark:border-white/55'
               }`}
             />
           );
@@ -64,8 +64,8 @@ export function EmailVaultGate({
       {error ? (
         <p className="mb-3 text-xs font-medium text-red-700 dark:text-red-400">{error}</p>
       ) : (
-        <p className="mb-3 text-xs text-[#475569] dark:text-[#94A3B8]">
-          Default PIN: <span className="font-mono-num font-semibold text-[#0F172A] dark:text-[#F1F5F9]">2468</span>
+        <p className="mb-3 text-xs text-[#52525B] dark:text-[#A1A1AA]">
+          Default PIN: <span className="font-mono-num font-semibold text-[#09090B] dark:text-[#E4E4E7]">2468</span>
         </p>
       )}
 
@@ -75,7 +75,7 @@ export function EmailVaultGate({
             key={digit}
             type="button"
             onClick={() => pushDigit(digit)}
-            className="font-mono-num flex h-11 cursor-pointer items-center justify-center rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] text-base font-semibold text-[#0F172A] transition-colors hover:bg-[#F1F5F9] dark:border-[#1E293B] dark:bg-[#182235] dark:text-[#F1F5F9] dark:hover:bg-[#1E293B]"
+            className="font-mono-num flex h-11 cursor-pointer items-center justify-center rounded-lg border border-[#E4E4E7] bg-[#F4F4F5] text-base font-semibold text-[#09090B] transition-colors hover:bg-[#E4E4E7] dark:border-[#222228] dark:bg-[#16161A] dark:text-[#E4E4E7] dark:hover:bg-[#222228]"
           >
             {digit}
           </button>
@@ -83,14 +83,14 @@ export function EmailVaultGate({
         <button
           type="button"
           onClick={() => setPin('')}
-          className="flex h-11 cursor-pointer items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-xs font-medium text-[#475569] hover:bg-[#F8FAFC] dark:border-[#1E293B] dark:bg-[#121826] dark:text-[#94A3B8]"
+          className="flex h-11 cursor-pointer items-center justify-center rounded-lg border border-[#E4E4E7] bg-white text-xs font-medium text-[#52525B] hover:bg-[#F4F4F5] dark:border-[#222228] dark:bg-[#0E0E11] dark:text-[#A1A1AA]"
         >
           Clear
         </button>
         <button
           type="button"
           onClick={() => pushDigit('0')}
-          className="font-mono-num flex h-11 cursor-pointer items-center justify-center rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] text-base font-semibold text-[#0F172A] transition-colors hover:bg-[#F1F5F9] dark:border-[#1E293B] dark:bg-[#182235] dark:text-[#F1F5F9] dark:hover:bg-[#1E293B]"
+          className="font-mono-num flex h-11 cursor-pointer items-center justify-center rounded-lg border border-[#E4E4E7] bg-[#F4F4F5] text-base font-semibold text-[#09090B] transition-colors hover:bg-[#E4E4E7] dark:border-[#222228] dark:bg-[#16161A] dark:text-[#E4E4E7] dark:hover:bg-[#222228]"
         >
           0
         </button>
@@ -98,7 +98,7 @@ export function EmailVaultGate({
           type="button"
           onClick={() => setPin((p) => p.slice(0, -1))}
           aria-label="Backspace"
-          className="flex h-11 cursor-pointer items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[#475569] hover:bg-[#F8FAFC] dark:border-[#1E293B] dark:bg-[#121826] dark:text-[#94A3B8]"
+          className="flex h-11 cursor-pointer items-center justify-center rounded-lg border border-[#E4E4E7] bg-white text-[#52525B] hover:bg-[#F4F4F5] dark:border-[#222228] dark:bg-[#0E0E11] dark:text-[#A1A1AA]"
         >
           <Delete className="h-4 w-4" />
         </button>

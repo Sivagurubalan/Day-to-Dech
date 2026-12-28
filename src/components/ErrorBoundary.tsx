@@ -19,13 +19,13 @@ export class ErrorBoundary extends React.Component<{children: React.ReactNode}, 
   render() {
     if (this.state.hasError) {
       return (
-        <div className="flex min-h-screen items-center justify-center bg-[#F8FAFC] p-6 text-[#0F172A] dark:bg-[#090D16] dark:text-[#F1F5F9]">
-          <div className="w-full max-w-md rounded-2xl border border-[#E2E8F0] bg-[#FFFFFF] p-6 text-center shadow-sm dark:border-[#1E293B] dark:bg-[#121826]">
+        <div className="flex min-h-screen items-center justify-center bg-[#F4F4F5] p-6 text-[#09090B] dark:bg-[#09090B] dark:text-[#E4E4E7]">
+          <div className="w-full max-w-md rounded-2xl border border-[#E4E4E7] bg-[#FFFFFF] p-6 text-center shadow-sm dark:border-[#222228] dark:bg-[#0E0E11]">
             <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-[#FEF2F2] text-[#DC2626] dark:bg-[#EF4444]/15 dark:text-[#EF4444]">
               <AlertTriangle className="h-5 w-5" />
             </div>
             <h1 className="mt-4 font-display text-lg font-bold">Something went wrong</h1>
-            <p className="mt-1.5 text-xs leading-relaxed text-[#475569] dark:text-[#94A3B8]">
+            <p className="mt-1.5 text-xs leading-relaxed text-[#52525B] dark:text-[#A1A1AA]">
               An unexpected display issue occurred. Your saved workspace, emails, and preferences are
               safe.
             </p>
@@ -33,7 +33,7 @@ export class ErrorBoundary extends React.Component<{children: React.ReactNode}, 
               <button
                 type="button"
                 onClick={() => window.location.reload()}
-                className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg bg-[#2563EB] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#1D4ED8] dark:bg-[#3B82F6] dark:hover:bg-[#2563EB]"
+                className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg bg-[#09090B] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#27272A] dark:bg-white dark:text-[#09090B] dark:hover:bg-[#E4E4E7]"
               >
                 <RefreshCw className="h-3.5 w-3.5" />
                 Reload app
@@ -41,7 +41,7 @@ export class ErrorBoundary extends React.Component<{children: React.ReactNode}, 
               <button
                 type="button"
                 onClick={() => this.setState({hasError: false})}
-                className="inline-flex h-9 cursor-pointer items-center rounded-lg border border-[#E2E8F0] px-4 text-xs font-semibold text-[#0F172A] transition-colors hover:bg-[#F1F5F9] dark:border-[#1E293B] dark:text-[#F1F5F9] dark:hover:bg-[#1E293B]"
+                className="inline-flex h-9 cursor-pointer items-center rounded-lg border border-[#E4E4E7] px-4 text-xs font-semibold text-[#09090B] transition-colors hover:bg-[#E4E4E7] dark:border-[#222228] dark:text-[#E4E4E7] dark:hover:bg-[#222228]"
               >
                 Try again
               </button>

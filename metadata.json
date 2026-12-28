@@ -1,5 +1,5 @@
 {
-  "name": "Day-to-Dech",
+  "name": "Day-2-Dech",
   "description": "One Life, One Ecosystem — Privacy-first daily focus, encrypted email vault, local district news reader, AI companion, escalating reminder alerts, and everyday services.",
   "requestFramePermissions": ["geolocation"],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]

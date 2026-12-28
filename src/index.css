@@ -2,46 +2,46 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --font-display: 'Red Hat Display', system-ui, -apple-system, sans-serif;
-  --font-sans: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-mono: 'Source Code Pro', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display: 'Cabinet Grotesk', 'Inter', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Satoshi', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Complete Light Mode Design Tokens (from user palette spec) */
-  --bg-canvas: #F8FAFC;
-  --bg-surface: #FFFFFF;
-  --bg-subtle: #F1F5F9;
-  --border-hairline: #E2E8F0;
-  --border-strong: #CBD5E1;
-  --text-primary: #0F172A;
-  --text-secondary: #475569;
-  --text-tertiary: #64748B;
-  --accent: #2563EB;
-  --accent-hover: #1D4ED8;
+  /* Light Theme — DECH. Monochrome */
+  --bg-canvas: #F4F4F5;
+  --bg-surface: rgba(255, 255, 255, 0.76);
+  --bg-subtle: rgba(0, 0, 0, 0.04);
+  --border-hairline: rgba(0, 0, 0, 0.07);
+  --border-strong: rgba(0, 0, 0, 0.14);
+  --text-primary: #09090B;
+  --text-secondary: rgba(9, 9, 11, 0.62);
+  --text-tertiary: rgba(9, 9, 11, 0.42);
+  --accent: #09090B;
+  --accent-hover: #27272A;
   --on-accent: #FFFFFF;
-  --accent-soft: #EFF6FF;
-  --secondary-accent: #0D9488;
-  --secondary-accent-soft: #F0FDFA;
+  --accent-soft: rgba(9, 9, 11, 0.06);
+  --secondary-accent: #3F3F46;
+  --secondary-accent-soft: rgba(63, 63, 70, 0.08);
   --success: #16A34A;
   --warning: #D97706;
   --error: #DC2626;
 }
 
 .dark {
-  /* Complete Dark Mode Design Tokens (from user palette spec) */
-  --bg-canvas: #090D16;
-  --bg-surface: #121826;
-  --bg-subtle: #182235;
-  --border-hairline: #1E293B;
-  --border-strong: #334155;
-  --text-primary: #F1F5F9;
-  --text-secondary: #94A3B8;
-  --text-tertiary: #64748B;
-  --accent: #3B82F6;
-  --accent-hover: #60A5FA;
-  --on-accent: #FFFFFF;
-  --accent-soft: rgba(59, 130, 246, 0.16);
-  --secondary-accent: #14B8A6;
-  --secondary-accent-soft: rgba(20, 184, 166, 0.16);
+  /* Dark Theme (Primary) — DECH. Obsidian Glass */
+  --bg-canvas: #09090B;
+  --bg-surface: rgba(255, 255, 255, 0.03);
+  --bg-subtle: rgba(255, 255, 255, 0.05);
+  --border-hairline: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --text-primary: #FFFFFF;
+  --text-secondary: rgba(255, 255, 255, 0.60);
+  --text-tertiary: rgba(255, 255, 255, 0.34);
+  --accent: #FFFFFF;
+  --accent-hover: #E4E4E7;
+  --on-accent: #09090B;
+  --accent-soft: rgba(255, 255, 255, 0.08);
+  --secondary-accent: #D4D4D8;
+  --secondary-accent-soft: rgba(255, 255, 255, 0.06);
   --success: #22C55E;
   --warning: #F59E0B;
   --error: #EF4444;
@@ -74,40 +74,38 @@ h3,
   font-variant-numeric: tabular-nums;
 }
 
-/* Official-style Google Sign-In Material Button */
+/* Google Sign-In Button styled for DECH. High-Contrast Auth Studio */
 .gsi-material-button {
   -webkit-user-select: none;
   user-select: none;
-  background-color: #FFFFFF;
-  border: 1px solid #E2E8F0;
-  border-radius: 10px;
-  color: #0F172A;
+  background-color: #09090B;
+  border: 1px solid #09090B;
+  border-radius: 16px;
+  color: #FFFFFF;
   cursor: pointer;
   font-family: var(--font-sans);
   font-size: 14px;
   font-weight: 600;
-  height: 44px;
+  height: 48px;
   letter-spacing: 0.01em;
   outline: none;
-  padding: 0 16px;
+  padding: 0 20px;
   position: relative;
-  transition: background-color 160ms cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 160ms cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 160ms cubic-bezier(0.16, 1, 0.3, 1),
-    transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: background-color 180ms cubic-bezier(0.4, 0, 0.2, 1),
+    border-color 180ms cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 180ms cubic-bezier(0.4, 0, 0.2, 1),
+    transform 160ms cubic-bezier(0.4, 0, 0.2, 1);
   width: 100%;
 }
 
 .gsi-material-button:hover:not(:disabled) {
-  background-color: #F8FAFC;
-  border-color: #2563EB;
-  box-shadow: 0 4px 14px -4px rgba(37, 99, 235, 0.18);
+  background-color: #18181B;
+  box-shadow: 0 12px 28px -10px rgba(9, 9, 11, 0.35);
   transform: translateY(-1px);
 }
 
 .gsi-material-button:focus-visible {
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.28);
-  border-color: #2563EB;
+  box-shadow: 0 0 0 3px rgba(9, 9, 11, 0.25);
 }
 
 .gsi-material-button:disabled {
@@ -116,20 +114,19 @@ h3,
 }
 
 .dark .gsi-material-button {
-  background-color: #182235;
-  border-color: #1E293B;
-  color: #F1F5F9;
+  background-color: #FFFFFF;
+  border-color: #FFFFFF;
+  color: #09090B;
 }
 
 .dark .gsi-material-button:hover:not(:disabled) {
-  background-color: #1E293B;
-  border-color: #3B82F6;
-  box-shadow: 0 6px 18px -6px rgba(59, 130, 246, 0.30);
+  background-color: #F4F4F5;
+  border-color: #FFFFFF;
+  box-shadow: 0 12px 32px -10px rgba(255, 255, 255, 0.28);
 }
 
 .dark .gsi-material-button:focus-visible {
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.40);
-  border-color: #3B82F6;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.35);
 }
 
 .gsi-material-button-content-wrapper {
@@ -148,26 +145,26 @@ h3,
   flex-shrink: 0;
 }
 
-/* Subtle scrollbar */
+/* Subtle monochrome scrollbar */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(37, 99, 235, 0.22);
+  background: rgba(9, 9, 11, 0.16);
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(37, 99, 235, 0.42);
+  background: rgba(9, 9, 11, 0.30);
 }
 .dark ::-webkit-scrollbar-thumb {
-  background: rgba(59, 130, 246, 0.28);
+  background: rgba(255, 255, 255, 0.14);
 }
 .dark ::-webkit-scrollbar-thumb:hover {
-  background: rgba(59, 130, 246, 0.50);
+  background: rgba(255, 255, 255, 0.28);
 }
 
 /* ---- Stitch 3D Spatial Perspective & Motion ---- */
@@ -300,211 +297,220 @@ h3,
   animation: modal3dUnfold 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-/* Soft ambient glow canvas so liquid glass refracts crisp Blue & Teal depth */
+/* Subtle obsidian dot-grid canvas matching DECH. Superdesign */
 .dtd-ambient-canvas {
   background-color: var(--bg-canvas);
-  background-image:
-    radial-gradient(circle at 10% 10%, rgba(37, 99, 235, 0.09) 0%, transparent 40%),
-    radial-gradient(circle at 88% 8%, rgba(13, 148, 136, 0.09) 0%, transparent 38%),
-    radial-gradient(circle at 74% 88%, rgba(37, 99, 235, 0.06) 0%, transparent 42%);
+  background-image: radial-gradient(rgba(9, 9, 11, 0.06) 1px, transparent 1px);
+  background-size: 28px 28px;
   background-attachment: fixed;
 }
 
 .dark .dtd-ambient-canvas {
-  background-color: var(--bg-canvas);
-  background-image:
-    radial-gradient(circle at 10% 10%, rgba(59, 130, 246, 0.14) 0%, transparent 42%),
-    radial-gradient(circle at 86% 12%, rgba(20, 184, 166, 0.12) 0%, transparent 40%),
-    radial-gradient(circle at 76% 90%, rgba(59, 130, 246, 0.08) 0%, transparent 38%);
+  background-color: #09090B;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 28px 28px;
 }
 
-/* Stitch Liquid Glassmorphism Surface Refraction & Specular Rim */
-.liquid-glass {
-  background: rgba(255, 255, 255, 0.86);
-  backdrop-filter: blur(22px) saturate(175%);
-  -webkit-backdrop-filter: blur(22px) saturate(175%);
-  box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.90),
-    0 18px 42px -18px rgba(15, 23, 42, 0.10);
+/* DECH. Glass Morphism Cards & Surfaces */
+.liquid-glass,
+.dech-glass-card {
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-color: rgba(0, 0, 0, 0.07);
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.08);
+  transition:
+    background-color 320ms cubic-bezier(0.4, 0, 0.2, 1),
+    border-color 320ms cubic-bezier(0.4, 0, 0.2, 1),
+    transform 320ms cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 320ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.dark .liquid-glass {
-  background: rgba(18, 24, 38, 0.82);
-  box-shadow:
-    inset 0 1px 1px rgba(241, 245, 249, 0.10),
-    0 22px 48px -18px rgba(2, 6, 16, 0.72);
+.dark .liquid-glass,
+.dark .dech-glass-card {
+  background: rgba(255, 255, 255, 0.03);
+  border-color: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.52);
+}
+
+.dech-glass-card:hover {
+  border-color: rgba(0, 0, 0, 0.14);
+}
+
+.dark .dech-glass-card:hover {
+  background: rgba(255, 255, 255, 0.055);
+  border-color: rgba(255, 255, 255, 0.15);
 }
 
 .liquid-glass-subtle {
-  background: rgba(255, 255, 255, 0.72);
-  backdrop-filter: blur(16px) saturate(160%);
-  -webkit-backdrop-filter: blur(16px) saturate(160%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.85),
-    0 10px 26px -12px rgba(15, 23, 42, 0.08);
+  background: rgba(255, 255, 255, 0.65);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 12px 28px -12px rgba(0, 0, 0, 0.08);
 }
 
 .dark .liquid-glass-subtle {
-  background: rgba(24, 34, 53, 0.68);
-  box-shadow:
-    inset 0 1px 0 rgba(241, 245, 249, 0.08),
-    0 12px 30px -12px rgba(2, 6, 16, 0.60);
+  background: rgba(255, 255, 255, 0.025);
+  box-shadow: 0 16px 36px -14px rgba(0, 0, 0, 0.55);
 }
 
-/* Frosted glassmorphism sidebar & top header */
+/* Primary Shimmer Button (Pure white in dark, ink black in light) */
+@keyframes dech-shimmer {
+  0% {
+    left: -120%;
+  }
+  100% {
+    left: 160%;
+  }
+}
+
+.dech-shimmer-btn {
+  position: relative;
+  overflow: hidden;
+  transition: transform 200ms cubic-bezier(0.4, 0, 0.2, 1), background-color 200ms ease, box-shadow 200ms ease;
+}
+
+.dech-shimmer-btn::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  transform: skewX(-20deg);
+  pointer-events: none;
+}
+
+.dech-shimmer-btn:hover::after {
+  animation: dech-shimmer 0.85s ease;
+}
+
+.dech-shimmer-btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.dech-input {
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  transition: border-color 220ms ease, background-color 220ms ease, box-shadow 220ms ease;
+}
+
+.dech-input:focus {
+  border-color: rgba(9, 9, 11, 0.35);
+  background: #FFFFFF;
+  outline: none;
+}
+
+.dark .dech-input {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #FFFFFF;
+}
+
+.dark .dech-input:focus {
+  border-color: rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.06);
+  outline: none;
+}
+
+/* Sticky top header & drawer shell */
 .glass-sidebar {
-  background: rgba(255, 255, 255, 0.80);
-  backdrop-filter: blur(22px) saturate(170%);
-  -webkit-backdrop-filter: blur(22px) saturate(170%);
-  border-color: rgba(226, 232, 240, 0.95);
-  box-shadow:
-    inset -1px 0 0 rgba(255, 255, 255, 0.82),
-    4px 0 28px -14px rgba(15, 23, 42, 0.08);
+  background: rgba(244, 244, 245, 0.86);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border-color: rgba(0, 0, 0, 0.07);
 }
 
 .dark .glass-sidebar {
-  background: rgba(18, 24, 38, 0.80);
-  border-color: rgba(30, 41, 59, 0.95);
-  box-shadow:
-    inset -1px 0 0 rgba(241, 245, 249, 0.05),
-    4px 0 32px -12px rgba(2, 6, 16, 0.68);
+  background: rgba(9, 9, 11, 0.84);
+  border-color: rgba(255, 255, 255, 0.06);
 }
 
-/* Tactile glassmorphism hover-pop on menu bar options */
+/* Subtle hover-pop on nav items */
 .glass-nav-item {
   position: relative;
   transition:
-    transform 190ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
     background-color 180ms ease,
     border-color 180ms ease,
-    box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1),
     color 160ms ease;
-  will-change: transform;
 }
 
 .glass-nav-item:hover,
 .glass-nav-item:focus-visible {
-  transform: translateX(4px) scale(1.015);
-  background: linear-gradient(
-    120deg,
-    rgba(255, 255, 255, 0.92) 0%,
-    rgba(239, 246, 255, 0.86) 65%,
-    rgba(20, 184, 166, 0.12) 100%
-  );
-  backdrop-filter: blur(14px) saturate(180%);
-  -webkit-backdrop-filter: blur(14px) saturate(180%);
-  box-shadow:
-    0 8px 20px -10px rgba(37, 99, 235, 0.28),
-    inset 0 1px 0 rgba(255, 255, 255, 0.96),
-    inset 0 0 0 1px rgba(37, 99, 235, 0.18);
+  background: rgba(0, 0, 0, 0.05);
 }
 
 .dark .glass-nav-item:hover,
 .dark .glass-nav-item:focus-visible {
-  background: linear-gradient(
-    120deg,
-    rgba(59, 130, 246, 0.16) 0%,
-    rgba(24, 34, 53, 0.78) 65%,
-    rgba(20, 184, 166, 0.16) 100%
-  );
-  box-shadow:
-    0 10px 24px -10px rgba(2, 6, 16, 0.75),
-    inset 0 1px 0 rgba(241, 245, 249, 0.12),
-    inset 0 0 0 1px rgba(59, 130, 246, 0.30);
+  background: rgba(255, 255, 255, 0.07);
 }
 
-/* Floating frosted glassmorphism popover card beside hovered menu option */
+/* Floating monochrome glass popover */
 @keyframes glass-pop {
   from {
     opacity: 0;
-    transform: translateX(-8px) rotateY(-10deg) scale(0.95);
+    transform: translateY(-6px) scale(0.96);
   }
   to {
     opacity: 1;
-    transform: translateX(0) rotateY(0deg) scale(1);
+    transform: translateY(0) scale(1);
   }
 }
 
 .glass-popover {
-  background: linear-gradient(
-    145deg,
-    rgba(255, 255, 255, 0.94) 0%,
-    rgba(248, 250, 252, 0.88) 100%
-  );
-  backdrop-filter: blur(26px) saturate(185%);
-  -webkit-backdrop-filter: blur(26px) saturate(185%);
-  border: 1px solid rgba(226, 232, 240, 0.92);
-  box-shadow:
-    0 22px 48px -14px rgba(15, 23, 42, 0.18),
-    0 0 0 1px rgba(37, 99, 235, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.98);
-  transform-origin: left center;
-  animation: glass-pop 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(28px);
+  -webkit-backdrop-filter: blur(28px);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  box-shadow: 0 24px 52px -14px rgba(0, 0, 0, 0.14);
+  transform-origin: top center;
+  animation: glass-pop 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .dark .glass-popover {
-  background: linear-gradient(
-    145deg,
-    rgba(24, 34, 53, 0.92) 0%,
-    rgba(18, 24, 38, 0.90) 100%
-  );
-  border: 1px solid rgba(30, 41, 59, 0.96);
-  box-shadow:
-    0 24px 52px -12px rgba(2, 6, 16, 0.78),
-    0 0 0 1px rgba(59, 130, 246, 0.22),
-    inset 0 1px 0 rgba(241, 245, 249, 0.10);
+  background: rgba(15, 15, 18, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  box-shadow: 0 28px 64px -16px rgba(0, 0, 0, 0.80);
 }
 
-/* Frosted glassmorphism modal panel (Command Palette, Quick Note, Reader) */
+/* Frosted glass modal panel (Command Palette, Quick Note, Reader) */
 .glass-modal-backdrop {
-  background: rgba(15, 23, 42, 0.32);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: rgba(9, 9, 11, 0.42);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
 .dark .glass-modal-backdrop {
-  background: rgba(9, 13, 22, 0.68);
+  background: rgba(0, 0, 0, 0.72);
 }
 
 .glass-modal-panel {
-  background: linear-gradient(
-    155deg,
-    rgba(255, 255, 255, 0.96) 0%,
-    rgba(248, 250, 252, 0.92) 100%
-  );
-  backdrop-filter: blur(28px) saturate(185%);
-  -webkit-backdrop-filter: blur(28px) saturate(185%);
-  border: 1px solid rgba(226, 232, 240, 0.95);
-  box-shadow:
-    0 28px 64px -16px rgba(15, 23, 42, 0.22),
-    0 0 0 1px rgba(37, 99, 235, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.98);
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(32px);
+  -webkit-backdrop-filter: blur(32px);
+  border: 1px solid rgba(0, 0, 0, 0.09);
+  box-shadow: 0 32px 72px -16px rgba(0, 0, 0, 0.22);
   animation: modal3dUnfold 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .dark .glass-modal-panel {
-  background: linear-gradient(
-    155deg,
-    rgba(24, 34, 53, 0.95) 0%,
-    rgba(18, 24, 38, 0.94) 100%
-  );
-  border: 1px solid rgba(30, 41, 59, 0.98);
-  box-shadow:
-    0 30px 68px -16px rgba(2, 6, 16, 0.85),
-    0 0 0 1px rgba(59, 130, 246, 0.20),
-    inset 0 1px 0 rgba(241, 245, 249, 0.10);
+  background: rgba(13, 13, 16, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  box-shadow: 0 40px 100px -20px rgba(0, 0, 0, 0.85);
 }
 
 .glass-surface-subtle {
   background: rgba(255, 255, 255, 0.72);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid #E2E8F0;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(0, 0, 0, 0.08);
 }
 
 .dark .glass-surface-subtle {
-  background: rgba(24, 34, 53, 0.62);
-  border: 1px solid #1E293B;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.09);
 }
 
 /* ---- Day-to-Dech Tab-Bar Notch Loading Animation ---- */
@@ -895,23 +901,21 @@ h3,
   animation: dtd-sheet-up 210ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 
-/* Floating detached pill dock (safe clear of screen edges) */
+/* Floating detached pill dock (DECH. signature bottom navigation) */
 .dtd-floating-pill {
   background: rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(22px) saturate(185%);
-  -webkit-backdrop-filter: blur(22px) saturate(185%);
-  border: 1px solid rgba(226, 232, 240, 0.95);
-  box-shadow:
-    0 18px 40px -14px rgba(15, 23, 42, 0.22),
-    inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(32px);
+  -webkit-backdrop-filter: blur(32px);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  box-shadow: 0 20px 44px -10px rgba(0, 0, 0, 0.14);
 }
 
 .dark .dtd-floating-pill {
-  background: rgba(18, 24, 38, 0.90);
-  border: 1px solid rgba(30, 41, 59, 0.96);
-  box-shadow:
-    0 20px 44px -14px rgba(2, 6, 16, 0.82),
-    inset 0 1px 0 rgba(241, 245, 249, 0.08);
+  background: rgba(15, 15, 18, 0.84);
+  backdrop-filter: blur(32px);
+  -webkit-backdrop-filter: blur(32px);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  box-shadow: 0 24px 52px -12px rgba(0, 0, 0, 0.65);
 }
 
 .dtd-dock-motion {

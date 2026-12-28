@@ -145,10 +145,10 @@ export function QueriesScreen() {
           subtitle="Search analyzed emails across Work, Personal, Education, Finance, Promotions, and Spam by sender or priority."
         />
         <Card className="mx-auto max-w-md text-center">
-          <h2 className="text-base font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+          <h2 className="text-base font-semibold text-[#09090B] dark:text-[#E4E4E7]">
             Connect Gmail or analyze an email first
           </h2>
-          <p className="mt-1 text-sm text-[#475569] dark:text-[#94A3B8]">
+          <p className="mt-1 text-sm text-[#52525B] dark:text-[#A1A1AA]">
             Open Inbox to connect your Gmail account or submit emails to the AI classification engine.
           </p>
           <Button tone="primary" className="mt-4" onClick={() => navigate('AI Inbox')}>
@@ -249,8 +249,8 @@ export function QueriesScreen() {
                   onClick={() => setImportMode('bulk')}
                   className={`cursor-pointer rounded-md px-2.5 py-1 font-medium ${
                     importMode === 'bulk'
-                      ? 'bg-[#2563EB]/10 text-[#2563EB] dark:bg-[#3B82F6]/15 dark:text-[#3B82F6]'
-                      : 'text-[#475569] dark:text-[#94A3B8]'
+                      ? 'bg-[#09090B]/10 text-[#09090B] dark:bg-white/15 dark:text-white'
+                      : 'text-[#52525B] dark:text-[#A1A1AA]'
                   }`}
                 >
                   Batch (multiple)
@@ -260,8 +260,8 @@ export function QueriesScreen() {
                   onClick={() => setImportMode('single')}
                   className={`cursor-pointer rounded-md px-2.5 py-1 font-medium ${
                     importMode === 'single'
-                      ? 'bg-[#2563EB]/10 text-[#2563EB] dark:bg-[#3B82F6]/15 dark:text-[#3B82F6]'
-                      : 'text-[#475569] dark:text-[#94A3B8]'
+                      ? 'bg-[#09090B]/10 text-[#09090B] dark:bg-white/15 dark:text-white'
+                      : 'text-[#52525B] dark:text-[#A1A1AA]'
                   }`}
                 >
                   Single email
@@ -276,7 +276,7 @@ export function QueriesScreen() {
                 value={bulkText}
                 onChange={(e) => setBulkText(e.target.value)}
                 placeholder={`Paste one or more emails separated by ---\n\nFrom: boss@company.com\nSubject: Approval Needed Tomorrow\nPlease review the attached forecast by 4 PM tomorrow...\n---\nFrom: admissions@university.edu\nSubject: Exam Schedule Released\nYour semester exam dates are posted...`}
-                className="w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 font-mono text-xs text-[#0F172A] focus:border-[#2563EB] focus:outline-none dark:border-[#1E293B] dark:bg-[#090D16] dark:text-[#F1F5F9]"
+                className="w-full rounded-lg border border-[#E4E4E7] bg-[#F4F4F5] px-3.5 py-2.5 font-mono text-xs text-[#09090B] focus:border-[#09090B] focus:outline-none dark:border-[#222228] dark:bg-[#09090B] dark:text-[#E4E4E7]"
               />
             ) : (
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -285,7 +285,7 @@ export function QueriesScreen() {
                   value={sender}
                   onChange={(e) => setSender(e.target.value)}
                   placeholder="Sender email"
-                  className="h-10 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 text-sm text-[#0F172A] dark:border-[#1E293B] dark:bg-[#090D16] dark:text-[#F1F5F9]"
+                  className="h-10 rounded-lg border border-[#E4E4E7] bg-[#F4F4F5] px-3.5 text-sm text-[#09090B] dark:border-[#222228] dark:bg-[#09090B] dark:text-[#E4E4E7]"
                 />
                 <input
                   type="text"
@@ -293,14 +293,14 @@ export function QueriesScreen() {
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
                   placeholder="Subject"
-                  className="h-10 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 text-sm text-[#0F172A] dark:border-[#1E293B] dark:bg-[#090D16] dark:text-[#F1F5F9]"
+                  className="h-10 rounded-lg border border-[#E4E4E7] bg-[#F4F4F5] px-3.5 text-sm text-[#09090B] dark:border-[#222228] dark:bg-[#09090B] dark:text-[#E4E4E7]"
                 />
                 <textarea
                   rows={5}
                   value={fullBody}
                   onChange={(e) => setFullBody(e.target.value)}
                   placeholder="Complete email body text..."
-                  className="sm:col-span-2 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-[#0F172A] dark:border-[#1E293B] dark:bg-[#090D16] dark:text-[#F1F5F9]"
+                  className="sm:col-span-2 rounded-lg border border-[#E4E4E7] bg-[#F4F4F5] px-3.5 py-2.5 text-sm text-[#09090B] dark:border-[#222228] dark:bg-[#09090B] dark:text-[#E4E4E7]"
                 />
               </div>
             )}
@@ -320,20 +320,20 @@ export function QueriesScreen() {
       <Card>
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
           <div className="relative lg:col-span-5">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#475569] dark:text-[#94A3B8]" />
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#52525B] dark:text-[#A1A1AA]" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search subject, sender, reason, deadline, content..."
-              className="h-11 w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] pl-10 pr-4 text-sm text-[#0F172A] placeholder:text-[#475569]/70 focus:border-[#2563EB] focus:outline-none dark:border-[#1E293B] dark:bg-[#090D16] dark:text-[#F1F5F9]"
+              className="h-11 w-full rounded-lg border border-[#E4E4E7] bg-[#F4F4F5] pl-10 pr-4 text-sm text-[#09090B] placeholder:text-[#52525B]/70 focus:border-[#09090B] focus:outline-none dark:border-[#222228] dark:bg-[#09090B] dark:text-[#E4E4E7]"
             />
           </div>
           <select
             aria-label="Filter by priority"
             value={priorityFilter}
             onChange={(e) => setPriorityFilter(e.target.value as 'all' | EmailPriorityLevel)}
-            className="h-11 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 text-sm text-[#0F172A] focus:border-[#2563EB] focus:outline-none lg:col-span-2 dark:border-[#1E293B] dark:bg-[#090D16] dark:text-[#F1F5F9]"
+            className="h-11 rounded-lg border border-[#E4E4E7] bg-[#F4F4F5] px-3 text-sm text-[#09090B] focus:border-[#09090B] focus:outline-none lg:col-span-2 dark:border-[#222228] dark:bg-[#09090B] dark:text-[#E4E4E7]"
           >
             <option value="all">All priorities</option>
             <option value="High">High</option>
@@ -344,7 +344,7 @@ export function QueriesScreen() {
             aria-label="Filter by sender"
             value={senderFilter}
             onChange={(e) => setSenderFilter(e.target.value)}
-            className="h-11 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 text-sm text-[#0F172A] focus:border-[#2563EB] focus:outline-none lg:col-span-3 dark:border-[#1E293B] dark:bg-[#090D16] dark:text-[#F1F5F9]"
+            className="h-11 rounded-lg border border-[#E4E4E7] bg-[#F4F4F5] px-3 text-sm text-[#09090B] focus:border-[#09090B] focus:outline-none lg:col-span-3 dark:border-[#222228] dark:bg-[#09090B] dark:text-[#E4E4E7]"
           >
             <option value="all">All senders</option>
             {uniqueSenders.map((s) => (
@@ -357,7 +357,7 @@ export function QueriesScreen() {
             aria-label="Sort emails"
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as SortMode)}
-            className="h-11 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 text-sm font-medium text-[#0F172A] focus:border-[#2563EB] focus:outline-none lg:col-span-2 dark:border-[#1E293B] dark:bg-[#090D16] dark:text-[#F1F5F9]"
+            className="h-11 rounded-lg border border-[#E4E4E7] bg-[#F4F4F5] px-3 text-sm font-medium text-[#09090B] focus:border-[#09090B] focus:outline-none lg:col-span-2 dark:border-[#222228] dark:bg-[#09090B] dark:text-[#E4E4E7]"
           >
             <option value="importance">Sort: Priority</option>
             <option value="newest">Sort: Newest</option>
@@ -406,17 +406,17 @@ export function QueriesScreen() {
         <SectionTitle
           title={`Results (${matches.length})`}
           right={
-            <span className="text-xs text-[#475569] dark:text-[#94A3B8]">
+            <span className="text-xs text-[#52525B] dark:text-[#A1A1AA]">
               Click any row for full email & AI explanation
             </span>
           }
         />
         {matches.length === 0 ? (
-          <p className="py-6 text-center text-sm text-[#475569] dark:text-[#94A3B8]">
+          <p className="py-6 text-center text-sm text-[#52525B] dark:text-[#A1A1AA]">
             No matching emails.
           </p>
         ) : (
-          <div className="divide-y divide-[#E2E8F0] dark:divide-[#1E293B]">
+          <div className="divide-y divide-[#E4E4E7] dark:divide-[#222228]">
             {matches.map((m) => {
               const catKey = normalizeCategoryKey(m.categoryKey ?? m.categoryId);
               const isSpam = m.verdict === 'fake_spam' || catKey === 'spam';
@@ -433,8 +433,8 @@ export function QueriesScreen() {
                         <span
                           className={`text-sm ${
                             m.read
-                              ? 'text-[#475569] dark:text-[#94A3B8]'
-                              : 'font-semibold text-[#0F172A] dark:text-[#F1F5F9]'
+                              ? 'text-[#52525B] dark:text-[#A1A1AA]'
+                              : 'font-semibold text-[#09090B] dark:text-[#E4E4E7]'
                           }`}
                         >
                           {m.subject}
@@ -443,12 +443,12 @@ export function QueriesScreen() {
                           label={isSpam ? 'Spam' : `${priority} priority`}
                           tone={isSpam ? 'critical' : priorityTone(priority)}
                         />
-                        <span className="text-xs font-medium text-[#2563EB] dark:text-[#3B82F6]">
+                        <span className="text-xs font-medium text-[#09090B] dark:text-white">
                           · {categoryLabelFromKey(catKey)}
                         </span>
                       </div>
 
-                      <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#475569] dark:text-[#94A3B8]">
+                      <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#52525B] dark:text-[#A1A1AA]">
                         <span>{m.sender}</span>
                         <span className="font-mono-num">· Score {m.importanceScore ?? 40}/100</span>
                         <span className="inline-flex items-center gap-1 font-mono-num">
@@ -462,12 +462,12 @@ export function QueriesScreen() {
                       </div>
 
                       {m.importanceReason ? (
-                        <p className="mt-1.5 flex items-start gap-1.5 text-xs text-[#0F172A] dark:text-[#F1F5F9]">
-                          <Lightbulb className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0D9488] dark:text-[#14B8A6]" />
+                        <p className="mt-1.5 flex items-start gap-1.5 text-xs text-[#09090B] dark:text-[#E4E4E7]">
+                          <Lightbulb className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#27272A] dark:text-[#E4E4E7]" />
                           <span>{m.importanceReason}</span>
                         </p>
                       ) : (
-                        <p className="mt-1 text-xs text-[#475569] dark:text-[#94A3B8]">
+                        <p className="mt-1 text-xs text-[#52525B] dark:text-[#A1A1AA]">
                           {m.summary || m.snippet}
                         </p>
                       )}
@@ -484,13 +484,13 @@ export function QueriesScreen() {
                             toggleEmailImportant(m.id);
                           }}
                           aria-label="Toggle important"
-                          className="cursor-pointer rounded p-1 hover:bg-[#F8FAFC] dark:hover:bg-[#1E293B]"
+                          className="cursor-pointer rounded p-1 hover:bg-[#F4F4F5] dark:hover:bg-[#222228]"
                         >
                           <Star
                             className={`h-4 w-4 ${
                               m.isImportant
                                 ? 'fill-[#D97706] text-[#D97706] dark:fill-[#F59E0B] dark:text-[#F59E0B]'
-                                : 'text-[#475569] dark:text-[#94A3B8]'
+                                : 'text-[#52525B] dark:text-[#A1A1AA]'
                             }`}
                           />
                         </button>

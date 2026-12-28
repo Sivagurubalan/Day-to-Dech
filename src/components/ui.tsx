@@ -22,27 +22,75 @@ export const CATEGORY_ICONS: Record<TaskCategory, React.ComponentType<{className
   social: Users,
 };
 
-export const BRAND_LOGO_DARK = '/src/assets/brand/logo-dark.jpg';
-export const BRAND_LOGO_LIGHT = '/src/assets/brand/logo-light.jpg';
+export const BRAND_LOGO_URL = '/assets/aistudio/day-to-dech-high-resolution-logo_f392066e.png';
+export const BRAND_LOGO_DARK = BRAND_LOGO_URL;
+export const BRAND_LOGO_LIGHT = BRAND_LOGO_URL;
 
-export function BrandCrest({size = 'md'}: {size?: 'sm' | 'md' | 'lg'}) {
-  const {resolvedTheme} = useApp();
-  const dims =
-    size === 'sm' ? 'h-7 w-7 rounded-md' : size === 'lg' ? 'h-10 w-10 rounded-lg' : 'h-8 w-8 rounded-md';
-  const titleSize = size === 'sm' ? 'text-[15px]' : size === 'lg' ? 'text-xl' : 'text-base';
-  return (
-    <div className="flex items-center gap-2.5 whitespace-nowrap shrink-0">
-      <div className={`${dims} shrink-0 overflow-hidden border border-[#E2E8F0] dark:border-[#1E293B]`}>
+/**
+ * Renders the user-supplied Day-To-Dech high-res logo cropped tightly via CSS
+ * with seamless background blending on both light (#F4F4F5) and dark (#09090B) surfaces.
+ */
+export function BrandLogo({
+  variant = 'full',
+  height = 24,
+  className = '',
+  alt = 'Day-2-Dech',
+}: {
+  variant?: 'full' | 'mark';
+  height?: number;
+  className?: string;
+  alt?: string;
+}) {
+  if (variant === 'mark') {
+    return (
+      <span
+        className={`relative inline-block shrink-0 overflow-hidden select-none mix-blend-multiply dark:mix-blend-screen ${className}`}
+        style={{width: height, height}}
+      >
         <img
-          src={resolvedTheme === 'dark' ? BRAND_LOGO_DARK : BRAND_LOGO_LIGHT}
-          alt="Day-to-Dech"
-          className="h-full w-full object-cover"
-          referrerPolicy="no-referrer"
+          src={BRAND_LOGO_URL}
+          alt={alt}
+          draggable={false}
+          className="pointer-events-none absolute max-w-none dark:invert dark:grayscale dark:brightness-125"
+          style={{
+            width: '952.38%',
+            height: 'auto',
+            left: '-117.86%',
+            top: '-430.95%',
+          }}
         />
-      </div>
-      <span className={`font-display ${titleSize} font-bold tracking-tight text-[#0F172A] dark:text-[#F1F5F9]`}>
-        Day-to-Dech
       </span>
+    );
+  }
+
+  const width = Math.round(height * (1440 / 235));
+  return (
+    <span
+      className={`relative inline-block shrink-0 overflow-hidden select-none mix-blend-multiply dark:mix-blend-screen ${className}`}
+      style={{width, height}}
+    >
+      <img
+        src={BRAND_LOGO_URL}
+        alt={alt}
+        draggable={false}
+        className="pointer-events-none absolute max-w-none dark:invert dark:grayscale dark:brightness-125"
+        style={{
+          width: '138.89%',
+          height: 'auto',
+          left: '-16.944%',
+          top: '-380%',
+        }}
+      />
+    </span>
+  );
+}
+
+/** Official Day-2-Dech brand logo lockup */
+export function BrandCrest({size = 'md'}: {size?: 'sm' | 'md' | 'lg'}) {
+  const height = size === 'sm' ? 22 : size === 'lg' ? 32 : 26;
+  return (
+    <div className="flex items-center whitespace-nowrap shrink-0">
+      <BrandLogo variant="full" height={height} />
     </div>
   );
 }
@@ -58,15 +106,15 @@ export function Card({
 }) {
   const subtleTone =
     variant === 'critical'
-      ? 'border-[#DC2626]/35 dark:border-[#EF4444]/40 bg-white dark:bg-[#121826]'
+      ? 'border-red-500/35 bg-white/80 dark:bg-white/[0.03]'
       : variant === 'amber'
-        ? 'border-[#D97706]/40 dark:border-[#F59E0B]/40 bg-white dark:bg-[#121826]'
+        ? 'border-amber-500/35 bg-white/80 dark:bg-white/[0.03]'
         : variant === 'cyan'
-          ? 'border-[#0D9488]/35 dark:border-[#14B8A6]/40 bg-white dark:bg-[#121826]'
+          ? 'border-black/12 dark:border-white/16 bg-white/80 dark:bg-white/[0.04]'
           : variant === 'glass'
-            ? 'liquid-glass border-[#E2E8F0] dark:border-[#1E293B]'
-            : 'border-[#E2E8F0] dark:border-[#1E293B] bg-white dark:bg-[#121826]';
-  return <section className={`rounded-xl border p-5 sm:p-6 ${subtleTone} ${className}`}>{children}</section>;
+            ? 'dech-glass-card'
+            : 'dech-glass-card';
+  return <section className={`rounded-[28px] border p-5 sm:p-7 ${subtleTone} ${className}`}>{children}</section>;
 }
 
 export function ScreenHeader({
@@ -89,7 +137,6 @@ export function ScreenHeader({
       const el = titleRef.current;
       if (!el) return;
       const rect = el.getBoundingClientRect();
-      // Smoothly progress from 0 (visible) to 1 (tucked under sticky top bar)
       const p = Math.max(0, Math.min(1, (72 - rect.bottom) / 48));
       setTitleProgress(p);
     };
@@ -102,20 +149,22 @@ export function ScreenHeader({
   }, [title, setCollapsedTitle, setTitleProgress]);
 
   return (
-    <header className="dtd-mask-reveal mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-[#E2E8F0] pb-5 dark:border-[#1E293B]">
+    <header className="dtd-mask-reveal mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-black/[0.07] pb-6 dark:border-white/[0.06]">
       <div className="min-w-0">
-        <p className="text-xs font-semibold text-[#2563EB] dark:text-[#3B82F6]">{eyebrow}</p>
+        <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#09090B]/45 dark:text-white/40">
+          {eyebrow}
+        </p>
         <h1
           ref={titleRef}
-          className="font-display mt-1 text-2xl font-bold tracking-tight text-[#0F172A] [text-wrap:balance] sm:text-[28px] dark:text-[#F1F5F9]"
+          className="font-display mt-1.5 text-3xl font-extrabold tracking-[-0.03em] text-[#09090B] [text-wrap:balance] sm:text-4xl dark:text-white"
         >
           {title}
         </h1>
         {subtitle ? (
-          <p className="mt-1 max-w-2xl text-sm text-[#475569] dark:text-[#94A3B8]">{subtitle}</p>
+          <p className="mt-1.5 max-w-2xl text-sm text-[#09090B]/58 dark:text-white/50">{subtitle}</p>
         ) : null}
       </div>
-      {right ? <div className="flex flex-wrap items-center gap-2 shrink-0">{right}</div> : null}
+      {right ? <div className="flex flex-wrap items-center gap-2.5 shrink-0">{right}</div> : null}
     </header>
   );
 }
@@ -131,9 +180,9 @@ export function SectionTitle({
 }) {
   return (
     <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-      <div className="flex items-center gap-2">
-        {icon ? <span className="text-[#2563EB] dark:text-[#3B82F6]">{icon}</span> : null}
-        <h2 className="font-display text-[15px] font-semibold tracking-tight text-[#0F172A] dark:text-[#F1F5F9]">
+      <div className="flex items-center gap-2.5">
+        {icon ? <span className="text-[#09090B]/70 dark:text-white/75">{icon}</span> : null}
+        <h2 className="font-display text-base font-bold tracking-tight text-[#09090B] dark:text-white">
           {title}
         </h2>
       </div>
@@ -142,7 +191,6 @@ export function SectionTitle({
   );
 }
 
-// Quiet unboxed typographic status label — adheres to Zero-Pill discipline
 export function Badge({
   label,
   tone = 'neutral',
@@ -151,14 +199,14 @@ export function Badge({
   tone?: 'blue' | 'emerald' | 'amber' | 'critical' | 'neutral';
 }) {
   const colors: Record<string, string> = {
-    blue: 'text-[#2563EB] dark:text-[#3B82F6]',
-    emerald: 'text-[#16A34A] dark:text-[#22C55E]',
-    amber: 'text-[#D97706] dark:text-[#F59E0B]',
-    critical: 'text-[#DC2626] dark:text-[#EF4444]',
-    neutral: 'text-[#475569] dark:text-[#94A3B8]',
+    blue: 'text-[#09090B] dark:text-white',
+    emerald: 'text-emerald-600 dark:text-emerald-400',
+    amber: 'text-amber-600 dark:text-amber-400',
+    critical: 'text-red-600 dark:text-red-400',
+    neutral: 'text-[#09090B]/50 dark:text-white/45',
   };
   return (
-    <span className={`inline-flex items-center whitespace-nowrap text-xs font-semibold ${colors[tone]}`}>
+    <span className={`inline-flex items-center whitespace-nowrap text-[11px] font-semibold uppercase tracking-[0.12em] ${colors[tone]}`}>
       {label}
     </span>
   );
@@ -182,21 +230,21 @@ export function Button({
   className?: string;
 }) {
   const sizes = {
-    sm: 'min-h-[36px] sm:min-h-0 px-3 py-1.5 text-xs rounded-lg gap-1.5',
-    md: 'min-h-[42px] sm:min-h-0 px-4 py-2 text-sm rounded-lg gap-2',
-    lg: 'min-h-[46px] px-5 py-2.5 text-sm rounded-lg gap-2',
+    sm: 'min-h-[36px] sm:min-h-0 px-4 py-1.5 text-[11px] rounded-full gap-1.5 tracking-[0.06em] uppercase',
+    md: 'min-h-[42px] sm:min-h-0 px-5 py-2.5 text-xs rounded-full gap-2 tracking-[0.06em] uppercase',
+    lg: 'min-h-[48px] px-7 py-3 text-xs rounded-full gap-2 tracking-[0.1em] uppercase',
   }[size];
   const tones = {
     primary:
-      'bg-[#2563EB] hover:bg-[#1D4ED8] dark:bg-[#3B82F6] dark:hover:bg-[#2563EB] text-white border border-transparent shadow-xs',
+      'dech-shimmer-btn bg-[#09090B] hover:bg-[#18181B] text-white dark:bg-white dark:hover:bg-[#F4F4F5] dark:text-[#09090B] border border-transparent shadow-sm',
     secondary:
-      'bg-white hover:bg-[#F8FAFC] dark:bg-[#182235] dark:hover:bg-[#1E293B] text-[#0F172A] dark:text-[#F1F5F9] border border-[#E2E8F0] dark:border-[#1E293B]',
+      'bg-black/[0.04] hover:bg-black/[0.08] dark:bg-white/[0.05] dark:hover:bg-white/[0.10] text-[#09090B] dark:text-white border border-black/[0.09] dark:border-white/[0.10]',
     ghost:
-      'bg-transparent hover:bg-[#F1F5F9] dark:hover:bg-[#1E293B] text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] border border-transparent',
+      'bg-transparent hover:bg-black/[0.05] dark:hover:bg-white/[0.07] text-[#09090B]/60 dark:text-white/55 hover:text-[#09090B] dark:hover:text-white border border-transparent',
     danger:
-      'bg-[#DC2626] hover:bg-[#B91C1C] dark:bg-[#EF4444] dark:hover:bg-[#DC2626] text-white border border-transparent',
+      'bg-red-600 hover:bg-red-700 dark:bg-red-500 dark:hover:bg-red-600 text-white border border-transparent',
     success:
-      'bg-[#16A34A] hover:bg-[#15803D] dark:bg-[#22C55E] dark:hover:bg-[#16A34A] text-white border border-transparent',
+      'bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-600 text-white border border-transparent',
   }[tone];
 
   return (
@@ -204,14 +252,13 @@ export function Button({
       type={type}
       onClick={onClick}
       disabled={disabled}
-      className={`dtd-tap inline-flex cursor-pointer items-center justify-center whitespace-nowrap shrink-0 font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/45 dark:focus-visible:ring-[#3B82F6]/50 disabled:cursor-not-allowed disabled:opacity-50 ${sizes} ${tones} ${className}`}
+      className={`dtd-tap inline-flex cursor-pointer items-center justify-center whitespace-nowrap shrink-0 font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#09090B]/30 dark:focus-visible:ring-white/40 disabled:cursor-not-allowed disabled:opacity-45 ${sizes} ${tones} ${className}`}
     >
       {children}
     </button>
   );
 }
 
-// Interactive segmented filter button
 export function Chip({
   label,
   selected,
@@ -227,10 +274,10 @@ export function Chip({
     <button
       type="button"
       onClick={onClick}
-      className={`dtd-tap inline-flex min-h-[36px] sm:min-h-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 py-1.5 text-xs font-medium ${
+      className={`dtd-tap inline-flex min-h-[36px] sm:min-h-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] ${
         selected
-          ? 'border-[#2563EB] bg-[#EFF6FF] text-[#2563EB] dark:border-[#3B82F6] dark:bg-[#3B82F6]/15 dark:text-[#3B82F6]'
-          : 'border-[#E2E8F0] bg-white text-[#475569] hover:bg-[#F8FAFC] hover:text-[#0F172A] dark:border-[#1E293B] dark:bg-[#121826] dark:text-[#94A3B8] dark:hover:bg-[#1E293B] dark:hover:text-[#F1F5F9]'
+          ? 'border-[#09090B] bg-[#09090B] text-white dark:border-white dark:bg-white dark:text-[#09090B]'
+          : 'border-black/[0.09] bg-black/[0.02] text-[#09090B]/60 hover:bg-black/[0.06] hover:text-[#09090B] dark:border-white/[0.09] dark:bg-white/[0.03] dark:text-white/55 dark:hover:bg-white/[0.08] dark:hover:text-white'
       }`}
     >
       {dotColor ? (
@@ -253,15 +300,17 @@ export function StatTile({
   accent?: string;
 }) {
   return (
-    <div className="border-t border-[#E2E8F0] pt-3 dark:border-[#1E293B]">
-      <div className="text-xs font-medium text-[#475569] dark:text-[#94A3B8]">{label}</div>
+    <div className="border-t border-black/[0.07] pt-3.5 dark:border-white/[0.07]">
+      <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#09090B]/45 dark:text-white/40">
+        {label}
+      </div>
       <div
-        className="font-mono-num mt-1 text-2xl font-semibold tracking-tight text-[#0F172A] dark:text-[#F1F5F9]"
+        className="font-mono-num mt-1.5 text-2xl font-medium tracking-tight text-[#09090B] dark:text-white"
         style={accent ? {color: accent} : undefined}
       >
         {value}
       </div>
-      {sub ? <div className="mt-0.5 text-xs text-[#475569] dark:text-[#94A3B8]">{sub}</div> : null}
+      {sub ? <div className="mt-0.5 text-xs text-[#09090B]/50 dark:text-white/40">{sub}</div> : null}
     </div>
   );
 }
@@ -282,33 +331,19 @@ export function WeekCalendarStrip({
         return (
           <div
             key={d.date}
-            className={`flex flex-col items-center justify-center rounded-lg border py-2.5 text-center transition-colors ${
+            className={`flex flex-col items-center justify-center rounded-2xl border py-2.5 text-center transition-colors ${
               isToday
-                ? 'border-[#2563EB] bg-[#2563EB] text-white shadow-xs dark:border-[#3B82F6] dark:bg-[#3B82F6]'
+                ? 'border-[#09090B] bg-[#09090B] text-white dark:border-white dark:bg-white dark:text-[#09090B]'
                 : active
-                  ? 'border-[#0D9488]/35 bg-[#F0FDFA] text-[#0F172A] dark:border-[#14B8A6]/40 dark:bg-[#14B8A6]/15 dark:text-[#F1F5F9]'
-                  : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] dark:border-[#1E293B] dark:bg-[#090D16]/60 dark:text-[#94A3B8]'
+                  ? 'border-black/15 bg-black/[0.06] text-[#09090B] dark:border-white/20 dark:bg-white/[0.09] dark:text-white'
+                  : 'border-black/[0.06] bg-black/[0.02] text-[#09090B]/45 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-white/40'
             }`}
           >
-            <span
-              className={`text-[11px] font-medium ${
-                isToday ? 'text-white/85' : 'text-[#475569] dark:text-[#94A3B8]'
-              }`}
-            >
+            <span className="text-[10px] font-semibold uppercase tracking-wider opacity-75">
               {labels[idx] ?? ''}
             </span>
-            <span
-              className={`font-mono-num mt-0.5 text-sm font-semibold ${
-                isToday ? 'text-white' : 'text-[#0F172A] dark:text-[#F1F5F9]'
-              }`}
-            >
-              {dayNum}
-            </span>
-            <span
-              className={`mt-1 text-[10px] font-medium ${
-                isToday ? 'text-white/90' : 'text-[#0D9488] dark:text-[#14B8A6]'
-              }`}
-            >
+            <span className="font-mono-num mt-0.5 text-sm font-semibold">{dayNum}</span>
+            <span className="mt-1 text-[10px] font-medium opacity-70">
               {active ? `${d.completions + (d.minutes > 0 ? 1 : 0)}` : '—'}
             </span>
           </div>
@@ -322,8 +357,8 @@ export function ToastBar() {
   const {toast, dismissToast} = useApp();
   if (!toast) return null;
   return (
-    <div className="fixed bottom-24 left-1/2 z-50 w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 lg:bottom-6 lg:left-auto lg:right-6 lg:translate-x-0 dtd-enter">
-      <div className="dtd-mask-reveal flex items-center justify-between gap-3 rounded-xl border border-[#1E293B] bg-[#0F172A] px-4 py-3 text-[#F1F5F9] shadow-lg dark:border-[#3B82F6]/40 dark:bg-[#121826]">
+    <div className="fixed bottom-28 left-1/2 z-[60] w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 dtd-enter">
+      <div className="dtd-mask-reveal flex items-center justify-between gap-3 rounded-2xl border border-white/15 bg-[#09090B]/95 px-5 py-3.5 text-white shadow-2xl backdrop-blur-2xl">
         <span className="text-sm font-medium">{toast.message}</span>
         <div className="flex items-center gap-2 shrink-0">
           {toast.undo ? (
@@ -333,9 +368,9 @@ export function ToastBar() {
                 toast.undo?.();
                 dismissToast();
               }}
-              className="inline-flex cursor-pointer items-center gap-1 rounded px-2 py-1 text-xs font-semibold text-[#14B8A6] hover:bg-white/10"
+              className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-white/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white hover:bg-white/20"
             >
-              <RotateCcw className="h-3.5 w-3.5" />
+              <RotateCcw className="h-3 w-3" />
               Undo
             </button>
           ) : null}
@@ -343,7 +378,7 @@ export function ToastBar() {
             type="button"
             onClick={dismissToast}
             aria-label="Dismiss notification"
-            className="cursor-pointer rounded p-1 text-[#94A3B8] hover:bg-white/10 hover:text-white"
+            className="cursor-pointer rounded-full p-1 text-white/50 hover:bg-white/10 hover:text-white"
           >
             <X className="h-4 w-4" />
           </button>

@@ -84,13 +84,13 @@ export function AlertsScreen() {
                 value={remTitle}
                 onChange={(e) => setRemTitle(e.target.value)}
                 placeholder="Reminder title"
-                className="sm:col-span-2 h-10 rounded-lg border border-[#CBD5E1] bg-white px-3.5 text-sm text-[#0F172A] dark:border-[#334155] dark:bg-[#090D16] dark:text-[#F1F5F9]"
+                className="sm:col-span-2 h-10 rounded-lg border border-[#D4D4D8] bg-white px-3.5 text-sm text-[#09090B] dark:border-[#32323A] dark:bg-[#09090B] dark:text-[#E4E4E7]"
               />
               <input
                 type="time"
                 value={remTime}
                 onChange={(e) => setRemTime(e.target.value)}
-                className="font-mono-num h-10 rounded-lg border border-[#CBD5E1] bg-white px-3.5 text-sm text-[#0F172A] dark:border-[#334155] dark:bg-[#090D16] dark:text-[#F1F5F9]"
+                className="font-mono-num h-10 rounded-lg border border-[#D4D4D8] bg-white px-3.5 text-sm text-[#09090B] dark:border-[#32323A] dark:bg-[#09090B] dark:text-[#E4E4E7]"
               />
             </div>
             <div className="flex flex-wrap gap-1.5">
@@ -146,19 +146,19 @@ export function AlertsScreen() {
         />
 
         {filteredPending.length === 0 ? (
-          <p className="py-6 text-center text-sm text-[#475569] dark:text-[#94A3B8]">
+          <p className="py-6 text-center text-sm text-[#52525B] dark:text-[#A1A1AA]">
             No pending alerts. Use Trigger on a scheduled reminder below to test escalation.
           </p>
         ) : (
-          <div className="divide-y divide-[#E2E8F0] dark:divide-[#1E293B]">
+          <div className="divide-y divide-[#E4E4E7] dark:divide-[#222228]">
             {filteredPending.map((evt) => (
               <div key={evt.id} className="py-4 first:pt-0 last:pb-0">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
-                    <div className="text-sm font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+                    <div className="text-sm font-semibold text-[#09090B] dark:text-[#E4E4E7]">
                       {evt.title}
                     </div>
-                    <div className="mt-0.5 text-xs text-[#475569] dark:text-[#94A3B8]">
+                    <div className="mt-0.5 text-xs text-[#52525B] dark:text-[#A1A1AA]">
                       {CATEGORY_META[evt.category].label} · {PRIORITY_META[evt.tier].escalationPolicy}
                     </div>
                   </div>
@@ -231,14 +231,14 @@ export function AlertsScreen() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card>
           <SectionTitle title={`Scheduled reminders (${state.reminders.length})`} />
-          <div className="divide-y divide-[#E2E8F0] dark:divide-[#1E293B]">
+          <div className="divide-y divide-[#E4E4E7] dark:divide-[#222228]">
             {state.reminders.map((r) => (
               <div key={r.id} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
                 <div className="min-w-0">
-                  <div className="truncate text-sm font-medium text-[#0F172A] dark:text-[#F1F5F9]">
+                  <div className="truncate text-sm font-medium text-[#09090B] dark:text-[#E4E4E7]">
                     {r.title}
                   </div>
-                  <div className="font-mono-num mt-0.5 text-xs text-[#475569] dark:text-[#94A3B8]">
+                  <div className="font-mono-num mt-0.5 text-xs text-[#52525B] dark:text-[#A1A1AA]">
                     {r.time || '09:00'} · {PRIORITY_META[r.tier].label} · {CATEGORY_META[r.category].label}
                   </div>
                 </div>
@@ -258,7 +258,7 @@ export function AlertsScreen() {
                     type="button"
                     onClick={() => toggleReminder(r.id)}
                     className={`cursor-pointer text-xs font-semibold ${
-                      r.enabled ? 'text-emerald-700 dark:text-emerald-400' : 'text-[#64748B]'
+                      r.enabled ? 'text-emerald-700 dark:text-emerald-400' : 'text-[#71717A]'
                     }`}
                   >
                     {r.enabled ? 'On' : 'Off'}
@@ -281,7 +281,7 @@ export function AlertsScreen() {
               ) : null
             }
           />
-          <div className="max-h-[340px] divide-y divide-[#E2E8F0] overflow-y-auto dark:divide-[#1E293B]">
+          <div className="max-h-[340px] divide-y divide-[#E4E4E7] overflow-y-auto dark:divide-[#222228]">
             {state.notifications.map((n) => (
               <div
                 key={n.id}
@@ -289,12 +289,12 @@ export function AlertsScreen() {
                 className={`cursor-pointer py-3 first:pt-0 last:pb-0 ${n.readAt ? 'opacity-65' : ''}`}
               >
                 <div className="flex items-start justify-between gap-2">
-                  <span className="text-sm font-medium text-[#0F172A] dark:text-[#F1F5F9]">
+                  <span className="text-sm font-medium text-[#09090B] dark:text-[#E4E4E7]">
                     {n.title}
                   </span>
-                  <span className="text-xs text-[#475569] capitalize shrink-0">{n.category}</span>
+                  <span className="text-xs text-[#52525B] capitalize shrink-0">{n.category}</span>
                 </div>
-                <p className="mt-0.5 text-xs text-[#475569] dark:text-[#94A3B8]">{n.body}</p>
+                <p className="mt-0.5 text-xs text-[#52525B] dark:text-[#A1A1AA]">{n.body}</p>
               </div>
             ))}
           </div>
@@ -315,7 +315,7 @@ export function AlertsScreen() {
                 value={skipReason}
                 onChange={(e) => setSkipReason(e.target.value)}
                 placeholder="Optional reason"
-                className="h-10 w-full rounded-lg border border-[#CBD5E1] bg-white px-3.5 text-sm text-[#0F172A] dark:border-[#334155] dark:bg-[#090D16] dark:text-[#F1F5F9]"
+                className="h-10 w-full rounded-lg border border-[#D4D4D8] bg-white px-3.5 text-sm text-[#09090B] dark:border-[#32323A] dark:bg-[#09090B] dark:text-[#E4E4E7]"
               />
               <div className="flex justify-end gap-2">
                 <Button tone="ghost" size="sm" onClick={() => setSkipId(null)}>

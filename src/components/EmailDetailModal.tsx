@@ -43,8 +43,8 @@ interface EmailDetailModalProps {
 }
 
 const AVATAR_COLORS = [
-  '#2563EB',
-  '#0D9488',
+  '#09090B',
+  '#27272A',
   '#D97706',
   '#7C3AED',
   '#DC2626',
@@ -225,7 +225,7 @@ export function EmailDetailModal({
       ? 'text-[#DC2626] dark:text-[#EF4444]'
       : priority === 'Medium'
         ? 'text-[#D97706] dark:text-[#F59E0B]'
-        : 'text-[#475569] dark:text-[#94A3B8]';
+        : 'text-[#52525B] dark:text-[#A1A1AA]';
 
   const handleLoadHtml = async () => {
     if (!onLoadOriginalHtml) return;
@@ -255,17 +255,17 @@ export function EmailDetailModal({
           transform: swipe.transform,
           transition: swipe.transition,
         }}
-        className="dtd-morph-expand flex h-full w-full flex-col overflow-hidden bg-white shadow-2xl sm:h-[92vh] sm:max-w-5xl sm:rounded-xl sm:border sm:border-[#E2E8F0] dark:bg-[#121826] dark:sm:border-[#1E293B]"
+        className="dtd-morph-expand flex h-full w-full flex-col overflow-hidden bg-white shadow-2xl sm:h-[92vh] sm:max-w-5xl sm:rounded-xl sm:border sm:border-[#E4E4E7] dark:bg-[#0E0E11] dark:sm:border-[#222228]"
       >
         {/* Gmail-style Top Action Toolbar */}
-        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 sm:px-4 dark:border-[#1E293B] dark:bg-[#090D16]">
+        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[#E4E4E7] bg-[#F4F4F5] px-3 py-2 sm:px-4 dark:border-[#222228] dark:bg-[#09090B]">
           <div className="flex items-center gap-1">
             <button
               type="button"
               onClick={onClose}
               aria-label="Back to inbox"
               title="Back to inbox"
-              className="dtd-tap inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-[#0F172A] transition-colors hover:bg-[#E2E8F0]/70 sm:h-9 sm:w-9 dark:text-[#F1F5F9] dark:hover:bg-[#1E293B]"
+              className="dtd-tap inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-[#09090B] transition-colors hover:bg-[#E4E4E7]/70 sm:h-9 sm:w-9 dark:text-[#E4E4E7] dark:hover:bg-[#222228]"
             >
               <ArrowLeft className="h-4.5 w-4.5" />
             </button>
@@ -274,7 +274,7 @@ export function EmailDetailModal({
               type="button"
               onClick={() => onToggleRead(email.id)}
               title={email.read ? 'Mark unread' : 'Mark read'}
-              className="dtd-tap inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full px-3 text-xs font-medium text-[#475569] transition-colors hover:bg-[#E2E8F0]/70 hover:text-[#0F172A] sm:h-9 sm:px-2.5 dark:text-[#94A3B8] dark:hover:bg-[#1E293B] dark:hover:text-[#F1F5F9]"
+              className="dtd-tap inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full px-3 text-xs font-medium text-[#52525B] transition-colors hover:bg-[#E4E4E7]/70 hover:text-[#09090B] sm:h-9 sm:px-2.5 dark:text-[#A1A1AA] dark:hover:bg-[#222228] dark:hover:text-[#E4E4E7]"
             >
               <BlurIconSwap stateKey={Boolean(email.read)}>
                 <CheckCircle2
@@ -299,7 +299,7 @@ export function EmailDetailModal({
                 type="button"
                 onClick={() => onMarkSpam(email.id)}
                 title="Report spam"
-                className="dtd-tap inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full px-3 text-xs font-medium text-[#475569] transition-colors hover:bg-[#DC2626]/10 hover:text-[#DC2626] sm:h-9 sm:px-2.5 dark:text-[#94A3B8] dark:hover:text-[#EF4444]"
+                className="dtd-tap inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full px-3 text-xs font-medium text-[#52525B] transition-colors hover:bg-[#DC2626]/10 hover:text-[#DC2626] sm:h-9 sm:px-2.5 dark:text-[#A1A1AA] dark:hover:text-[#EF4444]"
               >
                 <ShieldAlert className="h-4 w-4" />
                 <span className="hidden sm:inline">Spam</span>
@@ -312,7 +312,7 @@ export function EmailDetailModal({
                 onClick={() => setConfirmDelete(true)}
                 title="Delete"
                 aria-label="Delete email"
-                className="dtd-tap inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-[#475569] transition-colors hover:bg-[#DC2626]/10 hover:text-[#DC2626] sm:h-9 sm:w-9 dark:text-[#94A3B8] dark:hover:text-[#EF4444]"
+                className="dtd-tap inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-[#52525B] transition-colors hover:bg-[#DC2626]/10 hover:text-[#DC2626] sm:h-9 sm:w-9 dark:text-[#A1A1AA] dark:hover:text-[#EF4444]"
               >
                 <Trash2 className="h-4 w-4" />
               </button>
@@ -324,7 +324,7 @@ export function EmailDetailModal({
                 onClick={() => onToggleImportant(email.id)}
                 title={email.isImportant ? 'Remove star' : 'Star as important'}
                 aria-label={email.isImportant ? 'Remove star' : 'Star as important'}
-                className="dtd-tap inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-[#475569] transition-colors hover:bg-[#E2E8F0]/70 sm:h-9 sm:w-9 dark:text-[#94A3B8] dark:hover:bg-[#1E293B]"
+                className="dtd-tap inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-[#52525B] transition-colors hover:bg-[#E4E4E7]/70 sm:h-9 sm:w-9 dark:text-[#A1A1AA] dark:hover:bg-[#222228]"
               >
                 <BlurIconSwap stateKey={Boolean(email.isImportant)}>
                   <Star
@@ -341,14 +341,14 @@ export function EmailDetailModal({
 
           <div className="flex items-center gap-1.5">
             {hasRichHtml ? (
-              <div className="hidden items-center rounded-lg border border-[#E2E8F0] bg-white p-0.5 text-[11px] font-medium sm:flex dark:border-[#1E293B] dark:bg-[#121826]">
+              <div className="hidden items-center rounded-lg border border-[#E4E4E7] bg-white p-0.5 text-[11px] font-medium sm:flex dark:border-[#222228] dark:bg-[#0E0E11]">
                 <button
                   type="button"
                   onClick={() => setViewMode('original')}
                   className={`cursor-pointer rounded-md px-2 py-1 ${
                     viewMode === 'original'
-                      ? 'bg-[#2563EB] text-white dark:bg-[#3B82F6]'
-                      : 'text-[#475569] hover:text-[#0F172A] dark:text-[#94A3B8]'
+                      ? 'bg-[#09090B] text-white dark:bg-white dark:text-[#09090B]'
+                      : 'text-[#52525B] hover:text-[#09090B] dark:text-[#A1A1AA]'
                   }`}
                 >
                   Original
@@ -358,8 +358,8 @@ export function EmailDetailModal({
                   onClick={() => setViewMode('text')}
                   className={`cursor-pointer rounded-md px-2 py-1 ${
                     viewMode === 'text'
-                      ? 'bg-[#2563EB] text-white dark:bg-[#3B82F6]'
-                      : 'text-[#475569] hover:text-[#0F172A] dark:text-[#94A3B8]'
+                      ? 'bg-[#09090B] text-white dark:bg-white dark:text-[#09090B]'
+                      : 'text-[#52525B] hover:text-[#09090B] dark:text-[#A1A1AA]'
                   }`}
                 >
                   Text
@@ -372,7 +372,7 @@ export function EmailDetailModal({
               disabled={isBusy}
               onClick={() => onReanalyze(email.id)}
               title="Re-analyze with AI"
-              className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-white px-2.5 text-xs font-medium text-[#0F172A] hover:bg-[#F8FAFC] disabled:opacity-60 dark:border-[#1E293B] dark:bg-[#121826] dark:text-[#F1F5F9] dark:hover:bg-[#1E293B]"
+              className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-[#E4E4E7] bg-white px-2.5 text-xs font-medium text-[#09090B] hover:bg-[#F4F4F5] disabled:opacity-60 dark:border-[#222228] dark:bg-[#0E0E11] dark:text-[#E4E4E7] dark:hover:bg-[#222228]"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${isBusy ? 'animate-spin' : ''}`} />
               <span className="hidden sm:inline">Re-analyze</span>
@@ -383,8 +383,8 @@ export function EmailDetailModal({
         {/* Confirm delete bar */}
         {confirmDelete && onDelete ? (
           <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-[#DC2626]/30 bg-[#DC2626]/8 px-5 py-2.5 dark:border-[#EF4444]/35 dark:bg-[#EF4444]/12">
-            <span className="text-xs font-medium text-[#0F172A] dark:text-[#F1F5F9]">
-              Remove this email from your Day-to-Dech dashboard? Your Gmail mailbox will stay untouched.
+            <span className="text-xs font-medium text-[#09090B] dark:text-[#E4E4E7]">
+              Remove this email from your Day-2-Dech dashboard? Your Gmail mailbox will stay untouched.
             </span>
             <div className="flex gap-2">
               <Button tone="ghost" size="sm" onClick={() => setConfirmDelete(false)}>
@@ -409,15 +409,15 @@ export function EmailDetailModal({
           ref={rubber.ref}
           {...rubber.handlers}
           style={rubber.style}
-          className="dtd-rubber-scroll flex flex-1 flex-col overflow-y-auto bg-white dark:bg-[#121826]"
+          className="dtd-rubber-scroll flex flex-1 flex-col overflow-y-auto bg-white dark:bg-[#0E0E11]"
         >
           {/* Subject + Category Label Row */}
           <div className="px-5 pt-5 pb-3 sm:px-8">
             <div className="flex flex-wrap items-center gap-2.5">
-              <h2 className="font-display text-xl font-normal tracking-tight text-[#202124] sm:text-[22px] dark:text-[#F1F5F9]">
+              <h2 className="font-display text-xl font-normal tracking-tight text-[#202124] sm:text-[22px] dark:text-[#E4E4E7]">
                 {email.subject}
               </h2>
-              <span className="rounded bg-[#E2E8F0]/80 px-2 py-0.5 text-[11px] font-medium text-[#0F172A] dark:bg-[#1E293B] dark:text-[#F1F5F9]">
+              <span className="rounded bg-[#E4E4E7]/80 px-2 py-0.5 text-[11px] font-medium text-[#09090B] dark:bg-[#222228] dark:text-[#E4E4E7]">
                 {categoryName}
               </span>
               <span
@@ -426,7 +426,7 @@ export function EmailDetailModal({
                     ? 'border-[#DC2626]/35 bg-[#DC2626]/8 text-[#DC2626] dark:border-[#EF4444]/40 dark:text-[#EF4444]'
                     : priority === 'Medium'
                       ? 'border-[#D97706]/35 bg-[#D97706]/8 text-[#D97706] dark:border-[#F59E0B]/40 dark:text-[#F59E0B]'
-                      : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] dark:border-[#1E293B] dark:bg-[#090D16] dark:text-[#94A3B8]'
+                      : 'border-[#E4E4E7] bg-[#F4F4F5] text-[#52525B] dark:border-[#222228] dark:bg-[#09090B] dark:text-[#A1A1AA]'
                 }`}
               >
                 {priority}
@@ -446,39 +446,39 @@ export function EmailDetailModal({
               </div>
               <div className="min-w-0">
                 <div className="flex flex-wrap items-baseline gap-x-2">
-                  <span className="truncate text-sm font-semibold text-[#202124] dark:text-[#F1F5F9]">
+                  <span className="truncate text-sm font-semibold text-[#202124] dark:text-[#E4E4E7]">
                     {sender.name}
                   </span>
-                  <span className="truncate text-xs text-[#5F6368] dark:text-[#94A3B8]">
+                  <span className="truncate text-xs text-[#5F6368] dark:text-[#A1A1AA]">
                     &lt;{sender.email}&gt;
                   </span>
                 </div>
-                <div className="truncate text-xs text-[#5F6368] dark:text-[#94A3B8]">
+                <div className="truncate text-xs text-[#5F6368] dark:text-[#A1A1AA]">
                   to {email.toHeader || email.accountEmail || 'me'}
                 </div>
               </div>
             </div>
-            <div className="shrink-0 text-right text-xs text-[#5F6368] dark:text-[#94A3B8]">
+            <div className="shrink-0 text-right text-xs text-[#5F6368] dark:text-[#A1A1AA]">
               {formatGmailDate(email.receivedAt)}
             </div>
           </div>
 
           {/* Compact Collapsible AI Insights Bar (keeps the real email as hero) */}
-          <div className="mx-5 mb-3 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] sm:mx-8 dark:border-[#1E293B] dark:bg-[#090D16]">
+          <div className="mx-5 mb-3 rounded-lg border border-[#E4E4E7] bg-[#F4F4F5] sm:mx-8 dark:border-[#222228] dark:bg-[#09090B]">
             <button
               type="button"
               onClick={() => setShowAiPanel((v) => !v)}
               className="flex w-full cursor-pointer items-center justify-between gap-3 px-3.5 py-2 text-left text-xs"
             >
               <div className="flex min-w-0 items-center gap-2">
-                <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#2563EB] dark:text-[#3B82F6]" />
+                <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#09090B] dark:text-white" />
                 <span className={`shrink-0 font-semibold ${verdictColor}`}>{verdictLabel}</span>
-                <span className="text-[#94A3B8]">·</span>
-                <span className="truncate text-[#475569] dark:text-[#94A3B8]">
+                <span className="text-[#A1A1AA]">·</span>
+                <span className="truncate text-[#52525B] dark:text-[#A1A1AA]">
                   {email.importanceReason || email.summary || `Importance ${importanceScore}/100`}
                 </span>
               </div>
-              <span className="inline-flex shrink-0 items-center gap-1 font-medium text-[#2563EB] dark:text-[#3B82F6]">
+              <span className="inline-flex shrink-0 items-center gap-1 font-medium text-[#09090B] dark:text-white">
                 AI insights
                 <BlurIconSwap stateKey={showAiPanel}>
                   {showAiPanel ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
@@ -487,43 +487,43 @@ export function EmailDetailModal({
             </button>
 
             {showAiPanel ? (
-              <div className="dtd-mask-reveal space-y-3 border-t border-[#E2E8F0] px-4 py-3 text-xs dark:border-[#1E293B]">
+              <div className="dtd-mask-reveal space-y-3 border-t border-[#E4E4E7] px-4 py-3 text-xs dark:border-[#222228]">
                 <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
                   <div>
-                    <div className="text-[#475569] dark:text-[#94A3B8]">Priority</div>
+                    <div className="text-[#52525B] dark:text-[#A1A1AA]">Priority</div>
                     <div className={`font-semibold ${priorityColor}`}>
                       {priority} ({importanceScore}/100)
                     </div>
                   </div>
                   <div>
-                    <div className="text-[#475569] dark:text-[#94A3B8]">Trust score</div>
+                    <div className="text-[#52525B] dark:text-[#A1A1AA]">Trust score</div>
                     <div className={`font-mono-num font-semibold ${verdictColor}`}>
                       {trustScore}/100
                     </div>
                   </div>
                   <div>
-                    <div className="text-[#475569] dark:text-[#94A3B8]">Est. time</div>
-                    <div className="font-mono-num font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+                    <div className="text-[#52525B] dark:text-[#A1A1AA]">Est. time</div>
+                    <div className="font-mono-num font-semibold text-[#09090B] dark:text-[#E4E4E7]">
                       {email.estimatedDuration ?? '5 min'}
                     </div>
                   </div>
                   <div>
-                    <div className="text-[#475569] dark:text-[#94A3B8]">Deadline</div>
-                    <div className="truncate font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+                    <div className="text-[#52525B] dark:text-[#A1A1AA]">Deadline</div>
+                    <div className="truncate font-semibold text-[#09090B] dark:text-[#E4E4E7]">
                       {email.deadline || 'None noted'}
                     </div>
                   </div>
                 </div>
 
                 {email.importanceReason ? (
-                  <p className="flex items-start gap-1.5 leading-relaxed text-[#0F172A] dark:text-[#F1F5F9]">
-                    <Lightbulb className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#2563EB] dark:text-[#3B82F6]" />
+                  <p className="flex items-start gap-1.5 leading-relaxed text-[#09090B] dark:text-[#E4E4E7]">
+                    <Lightbulb className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#09090B] dark:text-white" />
                     <span>{email.importanceReason}</span>
                   </p>
                 ) : null}
 
                 {email.recommendedAction ? (
-                  <p className="flex items-start gap-1.5 text-[#0D9488] dark:text-[#14B8A6]">
+                  <p className="flex items-start gap-1.5 text-[#27272A] dark:text-[#E4E4E7]">
                     <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                     <span>
                       <strong>Next step:</strong> {email.recommendedAction}
@@ -560,7 +560,7 @@ export function EmailDetailModal({
 
           {/* On-demand full Gmail layout loader for older synced messages */}
           {!hasRichHtml && email.source === 'gmail' && onLoadOriginalHtml ? (
-            <div className="mx-5 mb-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2 text-xs text-[#475569] sm:mx-8 dark:border-[#1E293B] dark:bg-[#090D16] dark:text-[#94A3B8]">
+            <div className="mx-5 mb-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#E4E4E7] bg-[#F4F4F5] px-3.5 py-2 text-xs text-[#52525B] sm:mx-8 dark:border-[#222228] dark:bg-[#09090B] dark:text-[#A1A1AA]">
               <span>
                 {htmlError || 'Showing text preview. Load full Gmail formatting, images, and layout.'}
               </span>
@@ -589,9 +589,9 @@ export function EmailDetailModal({
               {email.attachments.map((file, idx) => (
                 <span
                   key={idx}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1.5 text-xs font-medium text-[#0F172A] dark:border-[#1E293B] dark:bg-[#090D16] dark:text-[#F1F5F9]"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#E4E4E7] bg-[#F4F4F5] px-2.5 py-1.5 text-xs font-medium text-[#09090B] dark:border-[#222228] dark:bg-[#09090B] dark:text-[#E4E4E7]"
                 >
-                  <Paperclip className="h-3.5 w-3.5 text-[#475569] dark:text-[#94A3B8]" />
+                  <Paperclip className="h-3.5 w-3.5 text-[#52525B] dark:text-[#A1A1AA]" />
                   {file}
                 </span>
               ))}
@@ -599,7 +599,7 @@ export function EmailDetailModal({
           ) : null}
 
           {/* Email Message Body — White Gmail paper with full images, styles, tables & Unicode characters */}
-          <div className="flex flex-1 flex-col border-t border-[#E2E8F0] bg-white dark:border-[#1E293B]">
+          <div className="flex flex-1 flex-col border-t border-[#E4E4E7] bg-white dark:border-[#222228]">
             {hasRichHtml && viewMode === 'original' ? (
               <iframe
                 title={`Email content: ${email.subject}`}

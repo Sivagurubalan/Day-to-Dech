@@ -67,18 +67,18 @@ export function LocationConsentModal({
           transform: swipe.transform,
           transition: swipe.transition,
         }}
-        className="dtd-morph-expand w-full max-w-lg rounded-2xl border border-[#E2E8F0] bg-[#FFFFFF] p-6 shadow-2xl dark:border-[#1E293B] dark:bg-[#121826]"
+        className="dtd-morph-expand w-full max-w-lg rounded-2xl border border-[#E4E4E7] bg-[#FFFFFF] p-6 shadow-2xl dark:border-[#222228] dark:bg-[#0E0E11]"
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#2563EB] dark:bg-[#3B82F6]/20 dark:text-[#3B82F6]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F4F4F5] text-[#09090B] dark:bg-white/20 dark:text-white">
               <MapPin className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="font-display text-lg font-bold text-[#0F172A] dark:text-[#F1F5F9]">
+              <h2 className="font-display text-lg font-bold text-[#09090B] dark:text-[#E4E4E7]">
                 Choose your news location
               </h2>
-              <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
+              <p className="text-xs text-[#52525B] dark:text-[#A1A1AA]">
                 Optional — switch or revoke anytime in Location Settings.
               </p>
             </div>
@@ -87,14 +87,14 @@ export function LocationConsentModal({
             type="button"
             onClick={onClose}
             aria-label="Close location request"
-            className="dtd-tap flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-[#475569] hover:bg-[#F1F5F9] sm:h-8 sm:w-8 dark:text-[#94A3B8] dark:hover:bg-[#1E293B]"
+            className="dtd-tap flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-[#52525B] hover:bg-[#E4E4E7] sm:h-8 sm:w-8 dark:text-[#A1A1AA] dark:hover:bg-[#222228]"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <div className="mt-4 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 text-xs leading-relaxed text-[#475569] dark:border-[#1E293B] dark:bg-[#090D16] dark:text-[#94A3B8]">
-          <div className="mb-1 flex items-center gap-1.5 font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+        <div className="mt-4 rounded-xl border border-[#E4E4E7] bg-[#F4F4F5] p-3.5 text-xs leading-relaxed text-[#52525B] dark:border-[#222228] dark:bg-[#09090B] dark:text-[#A1A1AA]">
+          <div className="mb-1 flex items-center gap-1.5 font-semibold text-[#09090B] dark:text-[#E4E4E7]">
             <ShieldCheck className="h-3.5 w-3.5 text-[#16A34A] dark:text-[#22C55E]" />
             Why location access helps
           </div>
@@ -119,25 +119,25 @@ export function LocationConsentModal({
           </Button>
         </div>
 
-        <div className="mt-5 border-t border-[#E2E8F0] pt-4 dark:border-[#1E293B]">
-          <label className="text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+        <div className="mt-5 border-t border-[#E4E4E7] pt-4 dark:border-[#222228]">
+          <label className="text-xs font-semibold text-[#09090B] dark:text-[#E4E4E7]">
             Or select a location manually
           </label>
           <div className="relative mt-2">
-            <Search className="pointer-events-none absolute top-3 left-3 h-4 w-4 text-[#64748B]" />
+            <Search className="pointer-events-none absolute top-3 left-3 h-4 w-4 text-[#71717A]" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search city, district, state, or country (e.g., Chennai)"
-              className="h-10 w-full rounded-lg border border-[#CBD5E1] bg-[#FFFFFF] pr-3 pl-9 text-sm text-[#0F172A] focus:border-[#2563EB] focus:outline-none dark:border-[#334155] dark:bg-[#090D16] dark:text-[#F1F5F9] dark:focus:border-[#3B82F6]"
+              className="h-10 w-full rounded-lg border border-[#D4D4D8] bg-[#FFFFFF] pr-3 pl-9 text-sm text-[#09090B] focus:border-[#09090B] focus:outline-none dark:border-[#32323A] dark:bg-[#09090B] dark:text-[#E4E4E7] dark:focus:border-[#FFFFFF]"
             />
           </div>
           {searching ? (
-            <p className="mt-2 text-xs text-[#475569] dark:text-[#94A3B8]">Searching places…</p>
+            <p className="mt-2 text-xs text-[#52525B] dark:text-[#A1A1AA]">Searching places…</p>
           ) : null}
           {suggestions.length > 0 ? (
-            <div className="mt-2 divide-y divide-[#E2E8F0] rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] dark:divide-[#1E293B] dark:border-[#1E293B] dark:bg-[#090D16]">
+            <div className="mt-2 divide-y divide-[#E4E4E7] rounded-xl border border-[#E4E4E7] bg-[#FFFFFF] dark:divide-[#222228] dark:border-[#222228] dark:bg-[#09090B]">
               {suggestions.map((s) => (
                 <button
                   key={`${s.label}-${s.latitude}`}
@@ -147,10 +147,10 @@ export function LocationConsentModal({
                     setQuery('');
                     setSuggestions([]);
                   }}
-                  className="flex w-full cursor-pointer items-center justify-between gap-2 px-3 py-2.5 text-left text-xs transition-colors hover:bg-[#EFF6FF] dark:hover:bg-[#3B82F6]/15"
+                  className="flex w-full cursor-pointer items-center justify-between gap-2 px-3 py-2.5 text-left text-xs transition-colors hover:bg-[#F4F4F5] dark:hover:bg-white/15"
                 >
-                  <span className="font-medium text-[#0F172A] dark:text-[#F1F5F9]">{s.label}</span>
-                  <span className="font-mono-num shrink-0 text-[10px] text-[#64748B] dark:text-[#94A3B8]">
+                  <span className="font-medium text-[#09090B] dark:text-[#E4E4E7]">{s.label}</span>
+                  <span className="font-mono-num shrink-0 text-[10px] text-[#71717A] dark:text-[#A1A1AA]">
                     {s.latitude.toFixed(2)}, {s.longitude.toFixed(2)}
                   </span>
                 </button>

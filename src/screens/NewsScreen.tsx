@@ -125,13 +125,13 @@ function NewsSkeletonGrid({count = 6}: {count?: number}) {
       {Array.from({length: count}).map((_, i) => (
         <div
           key={i}
-          className="h-44 animate-pulse rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] p-4 dark:border-[#1E293B] dark:bg-[#121826]"
+          className="h-44 animate-pulse rounded-xl border border-[#E4E4E7] bg-[#FFFFFF] p-4 dark:border-[#222228] dark:bg-[#0E0E11]"
         >
-          <div className="h-3 w-24 rounded bg-[#E2E8F0] dark:bg-[#1E293B]" />
-          <div className="mt-3 h-4 w-full rounded bg-[#E2E8F0] dark:bg-[#1E293B]" />
-          <div className="mt-2 h-4 w-4/5 rounded bg-[#E2E8F0] dark:bg-[#1E293B]" />
-          <div className="mt-4 h-3 w-full rounded bg-[#F1F5F9] dark:bg-[#182235]" />
-          <div className="mt-2 h-3 w-2/3 rounded bg-[#F1F5F9] dark:bg-[#182235]" />
+          <div className="h-3 w-24 rounded bg-[#E4E4E7] dark:bg-[#222228]" />
+          <div className="mt-3 h-4 w-full rounded bg-[#E4E4E7] dark:bg-[#222228]" />
+          <div className="mt-2 h-4 w-4/5 rounded bg-[#E4E4E7] dark:bg-[#222228]" />
+          <div className="mt-4 h-3 w-full rounded bg-[#E4E4E7] dark:bg-[#16161A]" />
+          <div className="mt-2 h-3 w-2/3 rounded bg-[#E4E4E7] dark:bg-[#16161A]" />
         </div>
       ))}
     </div>
@@ -666,7 +666,7 @@ export function NewsScreen() {
         right={
           <div className="flex flex-wrap items-center gap-2">
             <Button tone="secondary" size="sm" onClick={() => setConsentOpen(true)}>
-              <MapPin className="h-3.5 w-3.5 text-[#0D9488] dark:text-[#14B8A6]" />
+              <MapPin className="h-3.5 w-3.5 text-[#27272A] dark:text-[#E4E4E7]" />
               {locLabel || 'Set location'}
             </Button>
             <Button
@@ -696,20 +696,20 @@ export function NewsScreen() {
           className="flex flex-col gap-2 sm:flex-row"
         >
           <div className="relative flex-1">
-            <Search className="pointer-events-none absolute top-3 left-3 h-4 w-4 text-[#64748B]" />
+            <Search className="pointer-events-none absolute top-3 left-3 h-4 w-4 text-[#71717A]" />
             <input
               type="text"
               value={searchQ}
               onChange={(e) => setSearchQ(e.target.value)}
               placeholder="Search worldwide: Chennai traffic, Tamil Nadu government, India tech, World economy…"
-              className="h-10 w-full rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] pr-3 pl-9 text-sm text-[#0F172A] focus:border-[#2563EB] focus:bg-[#FFFFFF] focus:outline-none dark:border-[#334155] dark:bg-[#090D16] dark:text-[#F1F5F9] dark:focus:border-[#3B82F6]"
+              className="h-10 w-full rounded-lg border border-[#D4D4D8] bg-[#F4F4F5] pr-3 pl-9 text-sm text-[#09090B] focus:border-[#09090B] focus:bg-[#FFFFFF] focus:outline-none dark:border-[#32323A] dark:bg-[#09090B] dark:text-[#E4E4E7] dark:focus:border-[#FFFFFF]"
             />
           </div>
           <select
             value={searchScope}
             onChange={(e) => setSearchScope(e.target.value as NewsSearchScope)}
             aria-label="Search region scope"
-            className="h-10 rounded-lg border border-[#CBD5E1] bg-[#FFFFFF] px-3 text-xs font-medium text-[#0F172A] dark:border-[#334155] dark:bg-[#090D16] dark:text-[#F1F5F9]"
+            className="h-10 rounded-lg border border-[#D4D4D8] bg-[#FFFFFF] px-3 text-xs font-medium text-[#09090B] dark:border-[#32323A] dark:bg-[#09090B] dark:text-[#E4E4E7]"
           >
             <option value="worldwide">Worldwide</option>
             <option value="country">Country</option>
@@ -722,7 +722,7 @@ export function NewsScreen() {
           </Button>
         </form>
 
-        <div className="mt-4 flex items-center justify-between gap-2 border-t border-[#E2E8F0] pt-3 dark:border-[#1E293B]">
+        <div className="mt-4 flex items-center justify-between gap-2 border-t border-[#E4E4E7] pt-3 dark:border-[#222228]">
           <div
             data-scroll-x="true"
             className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto pb-0.5"
@@ -743,8 +743,8 @@ export function NewsScreen() {
                   }}
                   className={`dtd-tap inline-flex min-h-[38px] shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors sm:min-h-0 sm:px-2.5 ${
                     active
-                      ? 'border-[#2563EB] bg-[#2563EB] text-white dark:border-[#3B82F6] dark:bg-[#3B82F6] dark:text-white'
-                      : 'border-[#E2E8F0] bg-[#FFFFFF] text-[#475569] hover:border-[#2563EB]/40 hover:text-[#0F172A] dark:border-[#1E293B] dark:bg-[#121826] dark:text-[#94A3B8] dark:hover:text-[#F1F5F9]'
+                      ? 'border-[#09090B] bg-[#09090B] text-white dark:border-white dark:bg-white dark:text-[#09090B]'
+                      : 'border-[#E4E4E7] bg-[#FFFFFF] text-[#52525B] hover:border-[#09090B]/40 hover:text-[#09090B] dark:border-[#222228] dark:bg-[#0E0E11] dark:text-[#A1A1AA] dark:hover:text-[#E4E4E7]'
                   }`}
                 >
                   <Icon className={`h-3.5 w-3.5 ${active ? 'dtd-icon-pop' : ''}`} />
@@ -766,8 +766,8 @@ export function NewsScreen() {
                   aria-haspopup="menu"
                   className={`dtd-tap inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors sm:min-h-0 sm:px-2.5 ${
                     activeMore || moreMenuOpen
-                      ? 'border-[#2563EB] bg-[#EFF6FF] text-[#2563EB] dark:border-[#3B82F6] dark:bg-[#3B82F6]/15 dark:text-[#3B82F6]'
-                      : 'border-[#E2E8F0] bg-[#FFFFFF] text-[#475569] hover:border-[#2563EB]/40 hover:text-[#0F172A] dark:border-[#1E293B] dark:bg-[#121826] dark:text-[#94A3B8] dark:hover:text-[#F1F5F9]'
+                      ? 'border-[#09090B] bg-[#F4F4F5] text-[#09090B] dark:border-white dark:bg-white/15 dark:text-white'
+                      : 'border-[#E4E4E7] bg-[#FFFFFF] text-[#52525B] hover:border-[#09090B]/40 hover:text-[#09090B] dark:border-[#222228] dark:bg-[#0E0E11] dark:text-[#A1A1AA] dark:hover:text-[#E4E4E7]'
                   }`}
                 >
                   <span>{activeMore ? activeMore.label : 'More'}</span>
@@ -794,7 +794,7 @@ export function NewsScreen() {
                 />
                 <div
                   role="menu"
-                  className="dtd-grow-menu-top absolute top-full right-0 z-30 mt-2 w-56 rounded-2xl border border-[#E2E8F0] bg-white p-1.5 shadow-xl dark:border-[#1E293B] dark:bg-[#121826]"
+                  className="dtd-grow-menu-top absolute top-full right-0 z-30 mt-2 w-56 rounded-2xl border border-[#E4E4E7] bg-white p-1.5 shadow-xl dark:border-[#222228] dark:bg-[#0E0E11]"
                 >
                   {NEWS_MORE_NAV.map((item) => {
                     const Icon = item.icon;
@@ -810,8 +810,8 @@ export function NewsScreen() {
                         }}
                         className={`dtd-tap flex min-h-[40px] w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-1.5 text-left text-xs font-semibold transition-colors ${
                           active
-                            ? 'bg-[#2563EB] text-white dark:bg-[#3B82F6]'
-                            : 'text-[#0F172A] hover:bg-[#F8FAFC] dark:text-[#F1F5F9] dark:hover:bg-[#1E293B]'
+                            ? 'bg-[#09090B] text-white dark:bg-white dark:text-[#09090B]'
+                            : 'text-[#09090B] hover:bg-[#F4F4F5] dark:text-[#E4E4E7] dark:hover:bg-[#222228]'
                         }`}
                       >
                         <span className="flex items-center gap-2">
@@ -821,7 +821,7 @@ export function NewsScreen() {
                         {item.key === 'notifications' && unreadNotifs > 0 ? (
                           <span
                             className={`font-mono-num rounded-full px-1.5 text-[10px] font-bold ${
-                              active ? 'bg-white text-[#2563EB]' : 'bg-[#DC2626] text-white dark:bg-[#EF4444]'
+                              active ? 'bg-white text-[#09090B]' : 'bg-[#DC2626] text-white dark:bg-[#EF4444]'
                             }`}
                           >
                             {unreadNotifs}
@@ -861,11 +861,11 @@ export function NewsScreen() {
             <Card>
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div className="space-y-1">
-                  <div className="flex items-center gap-2 text-sm font-bold text-[#0F172A] dark:text-[#F1F5F9]">
-                    <MapPin className="h-4 w-4 text-[#2563EB] dark:text-[#3B82F6]" />
+                  <div className="flex items-center gap-2 text-sm font-bold text-[#09090B] dark:text-[#E4E4E7]">
+                    <MapPin className="h-4 w-4 text-[#09090B] dark:text-white" />
                     Enable location to discover news within 100 km
                   </div>
-                  <p className="max-w-xl text-xs text-[#475569] dark:text-[#94A3B8]">
+                  <p className="max-w-xl text-xs text-[#52525B] dark:text-[#A1A1AA]">
                     GPS permission is completely optional. Choose automatic GPS detection or pick a
                     city manually to unlock nearby updates, distance calculations, and the News Map.
                   </p>
@@ -891,7 +891,7 @@ export function NewsScreen() {
                   <button
                     type="button"
                     onClick={() => setView('nearby')}
-                    className="cursor-pointer text-xs font-semibold text-[#2563EB] hover:underline dark:text-[#3B82F6]"
+                    className="cursor-pointer text-xs font-semibold text-[#09090B] hover:underline dark:text-white"
                   >
                     View all nearby
                   </button>
@@ -901,7 +901,7 @@ export function NewsScreen() {
                 <NewsSkeletonGrid count={3} />
               ) : nearbyItems.length === 0 ? (
                 <Card>
-                  <p className="text-sm text-[#475569] dark:text-[#94A3B8]">
+                  <p className="text-sm text-[#52525B] dark:text-[#A1A1AA]">
                     No geographically verified event articles found within {locPrefs.radiusKm} km yet.
                     Switch to Nearby to include unverified regional reports or widen your radius.
                   </p>
@@ -932,7 +932,7 @@ export function NewsScreen() {
                   <button
                     type="button"
                     onClick={() => setView('breaking')}
-                    className="cursor-pointer text-xs font-semibold text-[#2563EB] hover:underline dark:text-[#3B82F6]"
+                    className="cursor-pointer text-xs font-semibold text-[#09090B] hover:underline dark:text-white"
                   >
                     See all breaking
                   </button>
@@ -957,12 +957,12 @@ export function NewsScreen() {
             <section className="space-y-3 lg:col-span-8">
               <SectionTitle
                 title="Recommended for you"
-                icon={<Sparkles className="h-4 w-4 text-[#2563EB] dark:text-[#3B82F6]" />}
+                icon={<Sparkles className="h-4 w-4 text-[#09090B] dark:text-white" />}
                 right={
                   <button
                     type="button"
                     onClick={() => setView('personalization')}
-                    className="inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-[#2563EB] hover:underline dark:text-[#3B82F6]"
+                    className="inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-[#09090B] hover:underline dark:text-white"
                   >
                     <Settings2 className="h-3.5 w-3.5" />
                     Manage interests
@@ -991,7 +991,7 @@ export function NewsScreen() {
             <Card className="lg:col-span-4">
               <SectionTitle title="Trending topics" />
               {trendingTopics.length === 0 ? (
-                <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
+                <p className="text-xs text-[#52525B] dark:text-[#A1A1AA]">
                   Trending topics appear as live feeds are analyzed.
                 </p>
               ) : (
@@ -1004,12 +1004,12 @@ export function NewsScreen() {
                         setSearchQ(t.topic);
                         void runSearch(t.topic);
                       }}
-                      className="flex w-full cursor-pointer items-center justify-between rounded-lg border border-[#E2E8F0] px-3 py-2 text-left text-xs transition-colors hover:border-[#2563EB]/40 hover:bg-[#EFF6FF]/60 dark:border-[#1E293B] dark:hover:bg-[#3B82F6]/15"
+                      className="flex w-full cursor-pointer items-center justify-between rounded-lg border border-[#E4E4E7] px-3 py-2 text-left text-xs transition-colors hover:border-[#09090B]/40 hover:bg-[#F4F4F5]/60 dark:border-[#222228] dark:hover:bg-white/15"
                     >
-                      <span className="font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+                      <span className="font-semibold text-[#09090B] dark:text-[#E4E4E7]">
                         {t.topic}
                       </span>
-                      <span className="font-mono-num text-[11px] text-[#475569] dark:text-[#94A3B8]">
+                      <span className="font-mono-num text-[11px] text-[#52525B] dark:text-[#A1A1AA]">
                         {t.count} stories
                       </span>
                     </button>
@@ -1027,7 +1027,7 @@ export function NewsScreen() {
                 <button
                   type="button"
                   onClick={() => setView('global')}
-                  className="cursor-pointer text-xs font-semibold text-[#2563EB] hover:underline dark:text-[#3B82F6]"
+                  className="cursor-pointer text-xs font-semibold text-[#09090B] hover:underline dark:text-white"
                 >
                   Open Global News
                 </button>
@@ -1077,19 +1077,19 @@ export function NewsScreen() {
           <Card>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2 text-xs">
-                <span className="font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+                <span className="font-semibold text-[#09090B] dark:text-[#E4E4E7]">
                   {locLabel || 'No location selected'}
                 </span>
-                <span className="font-mono-num text-[#0D9488] dark:text-[#14B8A6]">
+                <span className="font-mono-num text-[#27272A] dark:text-[#E4E4E7]">
                   Radius {locPrefs.radiusKm} km
                 </span>
                 {nearbyUnlocatedCount > 0 ? (
-                  <label className="ml-2 flex cursor-pointer items-center gap-1.5 text-[#475569] dark:text-[#94A3B8]">
+                  <label className="ml-2 flex cursor-pointer items-center gap-1.5 text-[#52525B] dark:text-[#A1A1AA]">
                     <input
                       type="checkbox"
                       checked={includeUnlocated}
                       onChange={(e) => setIncludeUnlocated(e.target.checked)}
-                      className="accent-[#2563EB]"
+                      className="accent-[#09090B]"
                     />
                     Include unverified regional ({nearbyUnlocatedCount})
                   </label>
@@ -1099,7 +1099,7 @@ export function NewsScreen() {
                 <select
                   value={nearbySort}
                   onChange={(e) => setNearbySort(e.target.value as NewsSortMode)}
-                  className="h-8 rounded-lg border border-[#CBD5E1] bg-[#FFFFFF] px-2.5 text-xs dark:border-[#334155] dark:bg-[#090D16] dark:text-[#F1F5F9]"
+                  className="h-8 rounded-lg border border-[#D4D4D8] bg-[#FFFFFF] px-2.5 text-xs dark:border-[#32323A] dark:bg-[#09090B] dark:text-[#E4E4E7]"
                 >
                   <option value="distance">Sort: Nearest</option>
                   <option value="recency">Sort: Latest</option>
@@ -1109,7 +1109,7 @@ export function NewsScreen() {
                 <select
                   value={nearbyCat}
                   onChange={(e) => setNearbyCat(e.target.value as 'all' | SmartNewsCategoryKey)}
-                  className="h-8 rounded-lg border border-[#CBD5E1] bg-[#FFFFFF] px-2.5 text-xs dark:border-[#334155] dark:bg-[#090D16] dark:text-[#F1F5F9]"
+                  className="h-8 rounded-lg border border-[#D4D4D8] bg-[#FFFFFF] px-2.5 text-xs dark:border-[#32323A] dark:bg-[#09090B] dark:text-[#E4E4E7]"
                 >
                   <option value="all">All categories</option>
                   {SMART_NEWS_CATEGORIES.map((c) => (
@@ -1125,7 +1125,7 @@ export function NewsScreen() {
           {locPrefs.mode === 'unset' ? (
             <Card>
               <div className="py-6 text-center">
-                <p className="text-sm font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+                <p className="text-sm font-semibold text-[#09090B] dark:text-[#E4E4E7]">
                   Select a location to discover news within 100 km
                 </p>
                 <div className="mt-3">
@@ -1139,7 +1139,7 @@ export function NewsScreen() {
             <NewsSkeletonGrid />
           ) : nearbyItems.length === 0 ? (
             <Card>
-              <p className="py-8 text-center text-sm text-[#475569] dark:text-[#94A3B8]">
+              <p className="py-8 text-center text-sm text-[#52525B] dark:text-[#A1A1AA]">
                 No matching news articles found within {locPrefs.radiusKm} km. Try widening your
                 radius or checking Global News.
               </p>
@@ -1181,7 +1181,7 @@ export function NewsScreen() {
         <div className="space-y-4">
           {breakingItems.length === 0 ? (
             <Card>
-              <p className="py-8 text-center text-sm text-[#475569] dark:text-[#94A3B8]">
+              <p className="py-8 text-center text-sm text-[#52525B] dark:text-[#A1A1AA]">
                 No breaking or rapidly developing stories detected right now.
               </p>
             </Card>
@@ -1224,12 +1224,12 @@ export function NewsScreen() {
                   if (e.key === 'Enter') void fetchGlobal({force: true});
                 }}
                 placeholder="Region (e.g., India, Tamil Nadu, Europe)"
-                className="h-8 rounded-lg border border-[#CBD5E1] bg-[#FFFFFF] px-2.5 text-xs dark:border-[#334155] dark:bg-[#090D16] dark:text-[#F1F5F9]"
+                className="h-8 rounded-lg border border-[#D4D4D8] bg-[#FFFFFF] px-2.5 text-xs dark:border-[#32323A] dark:bg-[#09090B] dark:text-[#E4E4E7]"
               />
               <select
                 value={globalCat}
                 onChange={(e) => setGlobalCat(e.target.value as 'all' | SmartNewsCategoryKey)}
-                className="h-8 rounded-lg border border-[#CBD5E1] bg-[#FFFFFF] px-2.5 text-xs dark:border-[#334155] dark:bg-[#090D16] dark:text-[#F1F5F9]"
+                className="h-8 rounded-lg border border-[#D4D4D8] bg-[#FFFFFF] px-2.5 text-xs dark:border-[#32323A] dark:bg-[#09090B] dark:text-[#E4E4E7]"
               >
                 <option value="all">All categories</option>
                 {SMART_NEWS_CATEGORIES.map((c) => (
@@ -1241,7 +1241,7 @@ export function NewsScreen() {
               <select
                 value={globalDate}
                 onChange={(e) => setGlobalDate(e.target.value as NewsDateRange)}
-                className="h-8 rounded-lg border border-[#CBD5E1] bg-[#FFFFFF] px-2.5 text-xs dark:border-[#334155] dark:bg-[#090D16] dark:text-[#F1F5F9]"
+                className="h-8 rounded-lg border border-[#D4D4D8] bg-[#FFFFFF] px-2.5 text-xs dark:border-[#32323A] dark:bg-[#09090B] dark:text-[#E4E4E7]"
               >
                 <option value="any">Any date</option>
                 <option value="24h">Last 24 hours</option>
@@ -1251,7 +1251,7 @@ export function NewsScreen() {
               <select
                 value={globalSource}
                 onChange={(e) => setGlobalSource(e.target.value)}
-                className="h-8 rounded-lg border border-[#CBD5E1] bg-[#FFFFFF] px-2.5 text-xs dark:border-[#334155] dark:bg-[#090D16] dark:text-[#F1F5F9]"
+                className="h-8 rounded-lg border border-[#D4D4D8] bg-[#FFFFFF] px-2.5 text-xs dark:border-[#32323A] dark:bg-[#09090B] dark:text-[#E4E4E7]"
               >
                 <option value="all">All sources</option>
                 {(globalMeta?.sources ?? []).map((s) => (
@@ -1270,7 +1270,7 @@ export function NewsScreen() {
             <NewsSkeletonGrid />
           ) : globalItems.length === 0 ? (
             <Card>
-              <p className="py-8 text-center text-sm text-[#475569] dark:text-[#94A3B8]">
+              <p className="py-8 text-center text-sm text-[#52525B] dark:text-[#A1A1AA]">
                 No global stories matched your filters.
               </p>
             </Card>
@@ -1316,12 +1316,12 @@ export function NewsScreen() {
                 value={searchRegion}
                 onChange={(e) => setSearchRegion(e.target.value)}
                 placeholder="Place filter (optional)"
-                className="h-8 rounded-lg border border-[#CBD5E1] bg-[#FFFFFF] px-2.5 text-xs dark:border-[#334155] dark:bg-[#090D16] dark:text-[#F1F5F9]"
+                className="h-8 rounded-lg border border-[#D4D4D8] bg-[#FFFFFF] px-2.5 text-xs dark:border-[#32323A] dark:bg-[#09090B] dark:text-[#E4E4E7]"
               />
               <select
                 value={searchCat}
                 onChange={(e) => setSearchCat(e.target.value as 'all' | SmartNewsCategoryKey)}
-                className="h-8 rounded-lg border border-[#CBD5E1] bg-[#FFFFFF] px-2.5 text-xs dark:border-[#334155] dark:bg-[#090D16] dark:text-[#F1F5F9]"
+                className="h-8 rounded-lg border border-[#D4D4D8] bg-[#FFFFFF] px-2.5 text-xs dark:border-[#32323A] dark:bg-[#09090B] dark:text-[#E4E4E7]"
               >
                 <option value="all">All categories</option>
                 {SMART_NEWS_CATEGORIES.map((c) => (
@@ -1333,7 +1333,7 @@ export function NewsScreen() {
               <select
                 value={searchDate}
                 onChange={(e) => setSearchDate(e.target.value as NewsDateRange)}
-                className="h-8 rounded-lg border border-[#CBD5E1] bg-[#FFFFFF] px-2.5 text-xs dark:border-[#334155] dark:bg-[#090D16] dark:text-[#F1F5F9]"
+                className="h-8 rounded-lg border border-[#D4D4D8] bg-[#FFFFFF] px-2.5 text-xs dark:border-[#32323A] dark:bg-[#09090B] dark:text-[#E4E4E7]"
               >
                 <option value="any">Any date</option>
                 <option value="24h">Last 24 hours</option>
@@ -1343,7 +1343,7 @@ export function NewsScreen() {
               <select
                 value={searchSource}
                 onChange={(e) => setSearchSource(e.target.value)}
-                className="h-8 rounded-lg border border-[#CBD5E1] bg-[#FFFFFF] px-2.5 text-xs dark:border-[#334155] dark:bg-[#090D16] dark:text-[#F1F5F9]"
+                className="h-8 rounded-lg border border-[#D4D4D8] bg-[#FFFFFF] px-2.5 text-xs dark:border-[#32323A] dark:bg-[#09090B] dark:text-[#E4E4E7]"
               >
                 <option value="all">All sources</option>
                 {(searchMeta?.sources ?? []).map((s) => (
@@ -1357,7 +1357,7 @@ export function NewsScreen() {
               </Button>
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-1.5 text-[11px]">
-              <span className="text-[#64748B] dark:text-[#94A3B8]">Try:</span>
+              <span className="text-[#71717A] dark:text-[#A1A1AA]">Try:</span>
               {[
                 'Chennai traffic updates',
                 'Tamil Nadu government',
@@ -1372,7 +1372,7 @@ export function NewsScreen() {
                     setSearchQ(ex);
                     void runSearch(ex);
                   }}
-                  className="cursor-pointer rounded-md border border-[#E2E8F0] px-2 py-0.5 text-[#2563EB] hover:bg-[#EFF6FF] dark:border-[#1E293B] dark:text-[#3B82F6] dark:hover:bg-[#3B82F6]/15"
+                  className="cursor-pointer rounded-md border border-[#E4E4E7] px-2 py-0.5 text-[#09090B] hover:bg-[#F4F4F5] dark:border-[#222228] dark:text-white dark:hover:bg-white/15"
                 >
                   {ex}
                 </button>
@@ -1384,13 +1384,13 @@ export function NewsScreen() {
             <NewsSkeletonGrid />
           ) : !searchPerformed ? (
             <Card>
-              <p className="py-10 text-center text-sm text-[#475569] dark:text-[#94A3B8]">
+              <p className="py-10 text-center text-sm text-[#52525B] dark:text-[#A1A1AA]">
                 Search any topic, person, event, organization, or place across all regions worldwide.
               </p>
             </Card>
           ) : searchItems.length === 0 ? (
             <Card>
-              <p className="py-10 text-center text-sm text-[#475569] dark:text-[#94A3B8]">
+              <p className="py-10 text-center text-sm text-[#52525B] dark:text-[#A1A1AA]">
                 No articles matched your search. Try broadening your terms or date filter.
               </p>
             </Card>
@@ -1440,17 +1440,17 @@ export function NewsScreen() {
                   onClick={() => setSelectedCatView(active ? 'all' : c.key)}
                   className={`cursor-pointer rounded-xl border p-3.5 text-left transition-all ${
                     active
-                      ? 'border-[#2563EB] bg-[#EFF6FF] dark:border-[#3B82F6] dark:bg-[#3B82F6]/20'
-                      : 'border-[#E2E8F0] bg-[#FFFFFF] hover:border-[#2563EB]/40 dark:border-[#1E293B] dark:bg-[#121826]'
+                      ? 'border-[#09090B] bg-[#F4F4F5] dark:border-white dark:bg-white/20'
+                      : 'border-[#E4E4E7] bg-[#FFFFFF] hover:border-[#09090B]/40 dark:border-[#222228] dark:bg-[#0E0E11]'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="h-3 w-3 rounded-full" style={{backgroundColor: c.color}} />
-                    <span className="font-mono-num text-[11px] font-semibold text-[#475569] dark:text-[#94A3B8]">
+                    <span className="font-mono-num text-[11px] font-semibold text-[#52525B] dark:text-[#A1A1AA]">
                       {catCounts[c.key] ?? 0}
                     </span>
                   </div>
-                  <p className="mt-2 text-xs font-bold text-[#0F172A] dark:text-[#F1F5F9]">
+                  <p className="mt-2 text-xs font-bold text-[#09090B] dark:text-[#E4E4E7]">
                     {c.label}
                   </p>
                 </button>
@@ -1475,7 +1475,7 @@ export function NewsScreen() {
       {view === 'saved' ? (
         savedItems.length === 0 ? (
           <Card>
-            <p className="py-10 text-center text-sm text-[#475569] dark:text-[#94A3B8]">
+            <p className="py-10 text-center text-sm text-[#52525B] dark:text-[#A1A1AA]">
               You haven&apos;t saved any news articles yet. Tap the bookmark icon on any story to keep
               it here.
             </p>

@@ -147,7 +147,7 @@ function createInitialWorkspace(): PersistedWorkspace {
   const reminders = createStarterReminders();
   const now = new Date().toISOString();
   return {
-    themeMode: 'light',
+    themeMode: 'dark',
     backdropScene: 'minimal',
     account: null,
     emailCategories,
@@ -552,11 +552,14 @@ export function AppProvider({children}: {children: React.ReactNode}) {
   }, [resolvedTheme]);
 
   useEffect(() => {
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(workspace));
-    } catch {
-      // Storage unavailable
-    }
+    const timer = window.setTimeout(() => {
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(workspace));
+      } catch {
+        // Storage unavailable
+      }
+    }, 350);
+    return () => window.clearTimeout(timer);
   }, [workspace]);
 
   const showToast = useCallback((message: string, undo?: () => void) => {
@@ -2070,17 +2073,23 @@ export function AppProvider({children}: {children: React.ReactNode}) {
       };
       const assistantId = makeId('cmp');
       const priorHistory = workspace.companionMessages
-        .slice(-10)
-        .map((m) => ({role: m.role, text: m.text}));
+        .slice(-6)
+        .map((m) => ({role: m.role, text: m.text.slice(0, 800)}));
 
       setWorkspace((prev) => ({
         ...prev,
         companionMessages: [...prev.companionMessages, userMsg],
       }));
 
-      const pendingEvents = workspace.events.filter((e) => !e.choice);
+      // Only compute & send workspace context when the question references the user's workspace
+      const isWorkspaceTopic =
+        /(email|mail|inbox|bill|spam|vault|alert|reminder|focus|streak|habit|note|news|weather|local|location|today|priorit|service|setting|my |i have|schedule|deadline)/i.test(
+          clean,
+        );
+
+      const pendingEvents = isWorkspaceTopic ? workspace.events.filter((e) => !e.choice) : [];
       const localCtx = {
-        pendingEvents,
+        pendingEvents: workspace.events.filter((e) => !e.choice),
         emails: workspace.emails,
         vaultLocked: workspace.emailVault.locked,
         localNews: workspace.localNews,
@@ -2090,44 +2099,38 @@ export function AppProvider({children}: {children: React.ReactNode}) {
         totalMinutes: insights.totalMinutes,
       };
 
-      const importantEmails = workspace.emails.filter(
-        (m) => m.isImportant && m.verdict !== 'fake_spam',
-      );
-      const spamCount = workspace.emails.filter((m) => m.verdict === 'fake_spam').length;
-      const emailSummaryLine = workspace.emailVault.locked
-        ? `Email vault: Locked (${workspace.emails.length} emails stored — do not reveal contents)`
-        : `Email vault: Open (${workspace.emails.length} total, ${importantEmails.length} important, ${spamCount} spam/fake). Top priority: ${
-            importantEmails
-              .slice(0, 4)
-              .map(
-                (m) =>
-                  `"${m.subject}" (${m.estimatedDuration ?? '5 min'}${m.deadline ? `, due ${m.deadline}` : ''})`,
-              )
-              .join('; ') || 'None'
-          }`;
-
-      const contextSummary = [
-        `User: ${session?.user.name || 'Member'}`,
-        `Date/Time: ${new Date().toLocaleString()}`,
-        `Pending reminders/alerts: ${pendingEvents.map((e) => `${e.title} (${e.tier})`).join('; ') || 'None'}`,
-        `Focus minutes: ${insights.totalMinutes}, Streak: ${insights.streak} days, Adherence: ${Math.round(insights.completionRate * 100)}%`,
-        emailSummaryLine,
-        `Recent notes: ${workspace.notes.slice(0, 3).map((n) => n.body.slice(0, 80)).join(' | ') || 'None'}`,
-        `Location: ${[workspace.userLocation.neighborhood, workspace.userLocation.city, workspace.userLocation.district, workspace.userLocation.state].filter(Boolean).join(', ') || 'Not set'}`,
-        `Local news headlines: ${workspace.localNews.slice(0, 2).map((n) => n.title).join('; ') || 'None'}`,
-      ].join('\n');
-
-      // Only attach workspace quick-nav shortcut when question mentions workspace features
-      const isWorkspaceTopic =
-        /(email|mail|inbox|bill|spam|vault|alert|reminder|focus|streak|habit|note|news|weather|local|location|today|priorit|service|setting)/i.test(
-          clean,
+      let contextSummary = '';
+      if (isWorkspaceTopic) {
+        const importantEmails = workspace.emails.filter(
+          (m) => m.isImportant && m.verdict !== 'fake_spam',
         );
+        const spamCount = workspace.emails.filter((m) => m.verdict === 'fake_spam').length;
+        const emailSummaryLine = workspace.emailVault.locked
+          ? `Email vault: Locked (${workspace.emails.length} stored — do not reveal contents)`
+          : `Emails: ${workspace.emails.length} total, ${importantEmails.length} important, ${spamCount} spam. Top: ${
+              importantEmails
+                .slice(0, 3)
+                .map((m) => `"${m.subject}"`)
+                .join('; ') || 'None'
+            }`;
+
+        contextSummary = [
+          `User: ${session?.user.name || 'Member'}`,
+          `Pending reminders: ${pendingEvents.slice(0, 6).map((e) => `${e.title} (${e.tier})`).join('; ') || 'None'}`,
+          `Focus: ${insights.totalMinutes}m, Streak: ${insights.streak}d, Adherence: ${Math.round(insights.completionRate * 100)}%`,
+          emailSummaryLine,
+          `Notes: ${workspace.notes.slice(0, 2).map((n) => n.body.slice(0, 60)).join(' | ') || 'None'}`,
+          `Location: ${[workspace.userLocation.city, workspace.userLocation.district].filter(Boolean).join(', ') || 'Not set'}`,
+        ].join('\n');
+      }
+
       const localSuggestion = isWorkspaceTopic ? predictLocalCompanionReply(clean, localCtx) : null;
 
       setIsCompanionStreaming(true);
       const startedAt = Date.now();
       let inserted = false;
       let streamedText = '';
+      let rafId: number | null = null;
 
       const ensurePlaceholder = () => {
         if (inserted) return;
@@ -2156,6 +2159,22 @@ export function AppProvider({children}: {children: React.ReactNode}) {
         }));
       };
 
+      const scheduleDeltaFlush = () => {
+        if (rafId !== null) return;
+        rafId = window.requestAnimationFrame(() => {
+          rafId = null;
+          ensurePlaceholder();
+          patchAssistant({text: streamedText});
+        });
+      };
+
+      const flushPendingDelta = () => {
+        if (rafId !== null) {
+          window.cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      };
+
       try {
         const res = await fetch('/v1/companion/ask-stream', {
           method: 'POST',
@@ -2164,7 +2183,7 @@ export function AppProvider({children}: {children: React.ReactNode}) {
             question: clean,
             contextSummary,
             history: priorHistory,
-            useWebSearch: options?.useWebSearch ?? true,
+            useWebSearch: options?.useWebSearch ?? false,
           }),
           signal: controller.signal,
         });
@@ -2201,9 +2220,8 @@ export function AppProvider({children}: {children: React.ReactNode}) {
                 continue;
               }
               if (eventName === 'delta' && typeof payload.text === 'string') {
-                ensurePlaceholder();
                 streamedText += payload.text;
-                patchAssistant({text: streamedText});
+                scheduleDeltaFlush();
               } else if (eventName === 'done') {
                 doneReceived = true;
                 finalSources = Array.isArray(payload.sources)
@@ -2220,22 +2238,27 @@ export function AppProvider({children}: {children: React.ReactNode}) {
             }
           }
 
-          if (doneReceived && streamedText.trim()) {
+          flushPendingDelta();
+          if (streamedText.trim()) {
+            ensurePlaceholder();
             patchAssistant({
               text: streamedText.trim(),
               engine: 'gemini',
               sources: finalSources,
               webGrounded: finalGrounded,
-              responseTimeMs: finalDuration,
+              responseTimeMs: finalDuration || Date.now() - startedAt,
               suggestedActionLabel: localSuggestion?.suggestedActionLabel,
               suggestedRoute: localSuggestion?.suggestedRoute,
             });
             return;
           }
+          if (doneReceived) return;
         }
       } catch (err: unknown) {
+        flushPendingDelta();
         if (err instanceof DOMException && err.name === 'AbortError') {
-          if (inserted && streamedText.trim()) {
+          if (streamedText.trim()) {
+            ensurePlaceholder();
             patchAssistant({
               text: streamedText.trim(),
               responseTimeMs: Date.now() - startedAt,
@@ -2244,6 +2267,7 @@ export function AppProvider({children}: {children: React.ReactNode}) {
           return;
         }
       } finally {
+        flushPendingDelta();
         if (companionAbortRef.current === controller) {
           companionAbortRef.current = null;
         }
@@ -2292,7 +2316,7 @@ export function AppProvider({children}: {children: React.ReactNode}) {
         {
           id: makeId('cmp'),
           role: 'assistant',
-          text: 'Conversation cleared. Ask me anything—general knowledge, coding, current events, math, or help with your Day-to-Dech workspace.',
+          text: 'Conversation cleared. Ask me anything—general knowledge, coding, current events, math, or help with your Day-2-Dech workspace.',
           createdAt: new Date().toISOString(),
           engine: 'gemini',
         },

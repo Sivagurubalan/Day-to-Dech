@@ -331,21 +331,21 @@ export function CommandPalette({
         className="glass-modal-panel dtd-sheet-up flex w-full max-w-xl flex-col-reverse overflow-hidden rounded-2xl sm:flex-col"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center gap-3 border-t border-[#E2E8F0] px-4 py-3.5 sm:border-t-0 sm:border-b dark:border-[#1E293B]">
-          <Search className="h-4.5 w-4.5 shrink-0 text-[#2563EB] dark:text-[#3B82F6]" />
+        <div className="flex items-center gap-3 border-t border-[#E4E4E7] px-4 py-3.5 sm:border-t-0 sm:border-b dark:border-[#222228]">
+          <Search className="h-4.5 w-4.5 shrink-0 text-[#09090B] dark:text-white" />
           <input
             ref={inputRef}
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Jump to a screen, run an action, or search notes…"
-            className="w-full bg-transparent text-sm text-[#0F172A] placeholder:text-[#64748B] focus:outline-none dark:text-[#F1F5F9] dark:placeholder:text-[#94A3B8]"
+            className="w-full bg-transparent text-sm text-[#09090B] placeholder:text-[#71717A] focus:outline-none dark:text-[#E4E4E7] dark:placeholder:text-[#A1A1AA]"
           />
           <button
             type="button"
             onClick={onClose}
             aria-label="Close command palette"
-            className="dtd-tap flex h-10 w-10 sm:h-7 sm:w-7 shrink-0 cursor-pointer items-center justify-center rounded-lg text-[#475569] hover:bg-[#F1F5F9] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:bg-[#1E293B] dark:hover:text-[#F1F5F9]"
+            className="dtd-tap flex h-10 w-10 sm:h-7 sm:w-7 shrink-0 cursor-pointer items-center justify-center rounded-lg text-[#52525B] hover:bg-[#E4E4E7] hover:text-[#09090B] dark:text-[#A1A1AA] dark:hover:bg-[#222228] dark:hover:text-[#E4E4E7]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -358,14 +358,14 @@ export function CommandPalette({
           className="dtd-rubber-scroll max-h-[56vh] overflow-y-auto p-2.5"
         >
           {filtered.length === 0 ? (
-            <p className="py-10 text-center text-sm text-[#475569] dark:text-[#94A3B8]">
+            <p className="py-10 text-center text-sm text-[#52525B] dark:text-[#A1A1AA]">
               No matching screens, actions, or notes found.
             </p>
           ) : (
             <div className="space-y-3">
               {grouped.map((section) => (
                 <div key={section.group}>
-                  <p className="mb-1 px-2.5 text-[11px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
+                  <p className="mb-1 px-2.5 text-[11px] font-semibold text-[#71717A] dark:text-[#A1A1AA]">
                     {section.group}
                   </p>
                   <div className="space-y-0.5">
@@ -380,35 +380,35 @@ export function CommandPalette({
                           onClick={item.run}
                           className={`dtd-tap flex min-h-[46px] w-full cursor-pointer items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left transition-colors ${
                             selected
-                              ? 'bg-[#EFF6FF] text-[#0F172A] dark:bg-[#3B82F6]/15 dark:text-[#F1F5F9]'
-                              : 'text-[#475569] dark:text-[#94A3B8]'
+                              ? 'bg-[#F4F4F5] text-[#09090B] dark:bg-white/15 dark:text-[#E4E4E7]'
+                              : 'text-[#52525B] dark:text-[#A1A1AA]'
                           }`}
                         >
                           <span className="flex min-w-0 items-center gap-3">
                             <span
                               className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
                                 selected
-                                  ? 'bg-[#2563EB] text-white dark:bg-[#3B82F6]'
-                                  : 'bg-[#F1F5F9] text-[#2563EB] dark:bg-[#1E293B] dark:text-[#3B82F6]'
+                                  ? 'bg-[#09090B] text-white dark:bg-white dark:text-[#09090B]'
+                                  : 'bg-[#E4E4E7] text-[#09090B] dark:bg-[#222228] dark:text-white'
                               }`}
                             >
                               <Icon className="h-4 w-4" />
                             </span>
                             <span className="min-w-0">
                               <span className="block truncate text-sm font-medium">{item.label}</span>
-                              <span className="block truncate text-xs text-[#475569] dark:text-[#94A3B8]">
+                              <span className="block truncate text-xs text-[#52525B] dark:text-[#A1A1AA]">
                                 {item.hint}
                               </span>
                             </span>
                           </span>
                           <span className="flex shrink-0 items-center gap-2">
                             {item.shortcut ? (
-                              <span className="font-mono-num text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+                              <span className="font-mono-num text-[11px] text-[#71717A] dark:text-[#A1A1AA]">
                                 {item.shortcut}
                               </span>
                             ) : null}
                             {selected ? (
-                              <ArrowRight className="h-3.5 w-3.5 text-[#2563EB] dark:text-[#3B82F6]" />
+                              <ArrowRight className="h-3.5 w-3.5 text-[#09090B] dark:text-white" />
                             ) : null}
                           </span>
                         </button>
@@ -423,10 +423,10 @@ export function CommandPalette({
 
         {/* Subtle drag handle on mobile (sits visually at top because of flex-col-reverse) */}
         <div className="flex justify-center pt-2.5 pb-0.5 sm:hidden" aria-hidden="true">
-          <span className="h-1 w-10 rounded-full bg-[#CBD5E1] dark:bg-[#334155]" />
+          <span className="h-1 w-10 rounded-full bg-[#D4D4D8] dark:bg-[#32323A]" />
         </div>
 
-        <div className="hidden items-center justify-between border-t border-[#E2E8F0] px-4 py-2 text-[11px] text-[#475569] sm:flex dark:border-[#1E293B] dark:text-[#94A3B8]">
+        <div className="hidden items-center justify-between border-t border-[#E4E4E7] px-4 py-2 text-[11px] text-[#52525B] sm:flex dark:border-[#222228] dark:text-[#A1A1AA]">
           <span>Use ↑ ↓ to navigate · Enter to select</span>
           <span className="font-mono-num">Esc to close</span>
         </div>

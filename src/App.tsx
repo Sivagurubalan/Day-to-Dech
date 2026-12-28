@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import {CommandPalette} from './components/CommandPalette';
 import {DayToDechLoader} from './components/DayToDechLoader';
+import {GlassShardHero} from './components/glass/GlassShardHero';
 import {LoginDashboard} from './components/LoginDashboard';
 import {
   BlurIconSwap,
@@ -112,22 +113,23 @@ function FloatingPillTab({
         e.preventDefault();
         onLongPress();
       }}
-      className={`dtd-tap relative flex min-h-[48px] flex-1 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-2xl px-1.5 text-[10px] font-semibold transition-colors ${
+      className={`dtd-tap relative flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-2xl transition-all duration-200 sm:h-12 sm:w-12 ${
         active
-          ? 'bg-[#2563EB] text-white shadow-xs dark:bg-[#3B82F6]'
-          : 'text-[#475569] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:text-[#F1F5F9]'
+          ? 'bg-[#09090B] text-white shadow-md dark:bg-white dark:text-[#09090B]'
+          : 'text-[#09090B]/45 hover:bg-black/[0.06] hover:text-[#09090B] dark:text-white/45 dark:hover:bg-white/[0.08] dark:hover:text-white'
       }`}
+      aria-label={label}
+      title={label}
     >
       <span className={active ? 'dtd-icon-pop' : ''}>
-        <Icon className="h-[18px] w-[18px]" />
+        <Icon className="h-[20px] w-[20px]" />
       </span>
-      <span className="truncate">{label}</span>
       {badgeCount && badgeCount > 0 ? (
         <span
-          className={`absolute top-1 right-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full px-1 text-[9px] font-bold ${
+          className={`absolute top-1.5 right-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full px-1 text-[9px] font-bold ${
             active
-              ? 'bg-white text-[#2563EB]'
-              : 'bg-[#DC2626] text-white dark:bg-[#EF4444]'
+              ? 'bg-white text-[#09090B] dark:bg-[#09090B] dark:text-white'
+              : 'bg-[#09090B] text-white dark:bg-white dark:text-[#09090B]'
           }`}
         >
           {badgeCount > 9 ? '9+' : badgeCount}
@@ -144,7 +146,7 @@ function CollapsingHeaderTitle({fallback, alwaysVisible = false}: {fallback: str
   const ty = alwaysVisible ? 0 : (1 - titleProgress) * 6;
   return (
     <span
-      className="font-display truncate text-sm font-bold tracking-tight text-[#0F172A] transition-all duration-150 dark:text-[#F1F5F9]"
+      className="font-display truncate text-sm font-bold tracking-tight text-[#09090B] transition-all duration-150 dark:text-[#E4E4E7]"
       style={{
         opacity,
         transform: `translateY(${ty}px)`,
@@ -177,7 +179,7 @@ function MobileHeaderTitleSwap({fallback, onHome}: {fallback: string; onHome: ()
       </button>
       <span
         aria-hidden={titleProgress < 0.3}
-        className="font-display absolute left-0 truncate text-[15px] font-bold tracking-tight text-[#0F172A] transition-all duration-150 dark:text-[#F1F5F9]"
+        className="font-display absolute left-0 truncate text-[15px] font-bold tracking-tight text-[#09090B] transition-all duration-150 dark:text-[#E4E4E7]"
         style={{
           opacity: titleProgress,
           transform: `translateY(${(1 - titleProgress) * 10}px)`,
@@ -206,7 +208,7 @@ function StageCanvas({
     <div
       data-pushed={mobileMenuOpen ? 'true' : 'false'}
       data-staged={staged ? 'true' : 'false'}
-      className="dtd-push-canvas dtd-stage-canvas relative z-30 flex min-w-0 flex-1 flex-col bg-[#F8FAFC] dark:bg-[#090D16] lg:bg-transparent lg:dark:bg-transparent"
+      className="dtd-push-canvas dtd-stage-canvas relative z-30 flex min-w-0 flex-1 flex-col bg-[#F4F4F5] dark:bg-[#09090B] lg:bg-transparent lg:dark:bg-transparent"
     >
       {children}
     </div>
@@ -256,8 +258,15 @@ function WorkspaceShell() {
     null,
   );
   const [showWelcomeLoader, setShowWelcomeLoader] = useState(false);
-  const [previewLoader, setPreviewLoader] = useState(false);
+  const [isOffline, setIsOffline] = useState<boolean>(
+    () => typeof navigator !== 'undefined' && navigator.onLine === false,
+  );
+  const [checkingConnection, setCheckingConnection] = useState(false);
+  const [showGlassHero, setShowGlassHero] = useState(false);
+  const [pageLoadingLabel, setPageLoadingLabel] = useState<string | null>(null);
   const prevUserIdRef = useRef<string | null>(null);
+  const prevTabRef = useRef<TabKey | null>(null);
+  const pageLoaderTimerRef = useRef<number | null>(null);
   const closeTimerRef = useRef<number | null>(null);
   const touchSwipeRef = useRef<{x: number; y: number; startedAt: number} | null>(null);
   const drawerSwipeRef = useRef<{x: number; y: number} | null>(null);
@@ -283,11 +292,90 @@ function WorkspaceShell() {
     return undefined;
   }, [session?.user.id, isCheckingAuth]);
 
-  // Allow replaying the loading screen from Settings or Top Bar
+  // Open the Day to Dech 3D view when triggered from Settings
   useEffect(() => {
-    const onPreview = () => setPreviewLoader(true);
-    window.addEventListener('dtd:preview-loader', onPreview);
-    return () => window.removeEventListener('dtd:preview-loader', onPreview);
+    const onOpenDayToDech = () => setShowGlassHero(true);
+    window.addEventListener('dtd:open-day-to-dech', onOpenDayToDech);
+    return () => window.removeEventListener('dtd:open-day-to-dech', onOpenDayToDech);
+  }, []);
+
+  // Show the branded Day-2-Dech logo loading space on every page / service change
+  useEffect(() => {
+    if (!session || isCheckingAuth) {
+      prevTabRef.current = activeTab;
+      return;
+    }
+    if (prevTabRef.current === null) {
+      prevTabRef.current = activeTab;
+      return;
+    }
+    if (prevTabRef.current !== activeTab) {
+      prevTabRef.current = activeTab;
+      const friendlyLabel =
+        activeTab === 'AI Inbox'
+          ? 'Opening Inbox'
+          : activeTab === 'Habits'
+            ? 'Opening Rituals & Notes'
+            : activeTab === 'Today'
+              ? 'Opening Home'
+              : `Opening ${activeTab}`;
+      setPageLoadingLabel(friendlyLabel);
+      if (pageLoaderTimerRef.current) window.clearTimeout(pageLoaderTimerRef.current);
+      pageLoaderTimerRef.current = window.setTimeout(() => {
+        setPageLoadingLabel(null);
+      }, 420);
+    }
+  }, [activeTab, session, isCheckingAuth]);
+
+  useEffect(() => {
+    const onServiceLoading = (e: Event) => {
+      const detail = (e as CustomEvent<{label?: string; durationMs?: number}>).detail;
+      const label = detail?.label || 'Loading service';
+      const durationMs = Math.max(240, Math.min(2000, detail?.durationMs ?? 480));
+      setPageLoadingLabel(label);
+      if (pageLoaderTimerRef.current) window.clearTimeout(pageLoaderTimerRef.current);
+      pageLoaderTimerRef.current = window.setTimeout(() => {
+        setPageLoadingLabel(null);
+      }, durationMs);
+    };
+    window.addEventListener('dtd:page-loading', onServiceLoading);
+    return () => {
+      window.removeEventListener('dtd:page-loading', onServiceLoading);
+      if (pageLoaderTimerRef.current) window.clearTimeout(pageLoaderTimerRef.current);
+    };
+  }, []);
+
+  // Automatically show the loading animation when internet connectivity drops or fails
+  const verifyConnection = async () => {
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      setIsOffline(true);
+      return;
+    }
+    setCheckingConnection(true);
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 5000);
+    try {
+      const res = await fetch('/health', {cache: 'no-store', signal: controller.signal});
+      setIsOffline(!res.ok);
+    } catch {
+      setIsOffline(true);
+    } finally {
+      window.clearTimeout(timer);
+      setCheckingConnection(false);
+    }
+  };
+
+  useEffect(() => {
+    const handleOffline = () => setIsOffline(true);
+    const handleOnline = () => {
+      void verifyConnection();
+    };
+    window.addEventListener('offline', handleOffline);
+    window.addEventListener('online', handleOnline);
+    return () => {
+      window.removeEventListener('offline', handleOffline);
+      window.removeEventListener('online', handleOnline);
+    };
   }, []);
 
   // Live ambient clock & focus session timer ticker
@@ -325,12 +413,18 @@ function WorkspaceShell() {
     };
   }, []);
 
-  if (previewLoader) {
+  if (isOffline) {
     return (
       <DayToDechLoader
         variant="full"
-        message="Loading Day-to-Dech"
-        onClose={() => setPreviewLoader(false)}
+        message={checkingConnection ? 'Reconnecting' : 'Connection lost'}
+        subtitle={
+          checkingConnection
+            ? 'Checking your internet connection...'
+            : 'Waiting for a proper internet connection to resume.'
+        }
+        actionLabel={checkingConnection ? 'Checking…' : 'Retry connection'}
+        onClose={() => void verifyConnection()}
       />
     );
   }
@@ -345,6 +439,12 @@ function WorkspaceShell() {
 
   if (showWelcomeLoader) {
     return <DayToDechLoader variant="full" message="Opening your workspace" />;
+  }
+
+  if (showGlassHero) {
+    return (
+      <GlassShardHero onOpenStudio={() => setShowGlassHero(false)} />
+    );
   }
 
   const pendingAlertsCount = state.events.filter((e) => !e.choice).length;
@@ -624,17 +724,17 @@ function WorkspaceShell() {
             onBlur={enablePopover ? schedulePopoverClose : undefined}
             className={`glass-nav-item dtd-tap flex w-full cursor-pointer items-center justify-between rounded-lg px-3 py-2 text-sm font-medium whitespace-nowrap focus-visible:outline-none ${
               active
-                ? 'bg-[#2563EB] text-white shadow-xs dark:bg-[#3B82F6] dark:text-white'
+                ? 'bg-[#09090B] text-white shadow-xs dark:bg-white dark:text-[#09090B]'
                 : isHovered
-                  ? 'text-[#0F172A] dark:text-[#F1F5F9]'
-                  : 'text-[#475569] dark:text-[#94A3B8]'
+                  ? 'text-[#09090B] dark:text-[#E4E4E7]'
+                  : 'text-[#52525B] dark:text-[#A1A1AA]'
             }`}
           >
             <span className="flex items-center gap-2.5 truncate">
               <Icon
                 className={`h-4 w-4 shrink-0 transition-transform duration-150 ${
                   active ? 'text-white' : ''
-                } ${isHovered && !active ? 'scale-110 text-[#2563EB] dark:text-[#3B82F6]' : ''}`}
+                } ${isHovered && !active ? 'scale-110 text-[#09090B] dark:text-white' : ''}`}
               />
               <span className="truncate">{item.label}</span>
             </span>
@@ -649,7 +749,7 @@ function WorkspaceShell() {
             ) : showLock ? (
               <Lock
                 className={`h-3.5 w-3.5 shrink-0 ${
-                  active ? 'text-white/85' : 'text-[#64748B] dark:text-[#94A3B8]'
+                  active ? 'text-white/85' : 'text-[#71717A] dark:text-[#A1A1AA]'
                 }`}
               />
             ) : null}
@@ -670,204 +770,20 @@ function WorkspaceShell() {
 
   return (
     <ScrollChromeProvider scrolled={scrolled}>
-    <div className="dtd-ambient-canvas relative flex min-h-screen overflow-x-hidden text-[#0F172A] dark:text-[#F1F5F9] scene-3d">
-      {/* Stitch 3D Floating Ambient Geometry Planes */}
-      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden scene-3d">
-        <div className="absolute -top-28 right-12 h-96 w-96 rounded-full bg-[#2563EB]/9 blur-3xl animate-float-3d dark:bg-[#3B82F6]/12" />
-        <div className="absolute -bottom-24 left-1/3 h-80 w-80 rounded-full bg-[#0D9488]/9 blur-3xl animate-float-3d-rev dark:bg-[#14B8A6]/10" />
-      </div>
+    <div className="dtd-ambient-canvas relative flex min-h-screen overflow-x-clip text-[#09090B] dark:text-white">
+      {/* Subtle monochrome atmospheric glow */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0"
+        style={{
+          background:
+            resolvedTheme === 'dark'
+              ? 'radial-gradient(circle at 50% 0%, rgba(255,255,255,0.03) 0%, transparent 48%)'
+              : 'radial-gradient(circle at 50% 0%, rgba(9,9,11,0.03) 0%, transparent 48%)',
+        }}
+      />
 
-      {/* Desktop Frosted Glass Left Sidebar */}
-      <aside className="glass-sidebar sticky top-0 z-30 hidden h-screen w-[252px] shrink-0 flex-col justify-between border-r px-3.5 py-5 lg:flex">
-        <div className="flex flex-col gap-5">
-          <div className="flex items-center justify-between px-1.5">
-            <button type="button" onClick={() => handleNav('Today')} className="cursor-pointer">
-              <BrandCrest size="sm" />
-            </button>
-            <button
-              type="button"
-              onClick={(e) => openQuickNote(e.currentTarget)}
-              title="Quick note"
-              aria-label="Open quick note scratchpad"
-              className="glass-nav-item dtd-tap flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-transparent text-[#0D9488] dark:text-[#14B8A6]"
-            >
-              <NotebookPen className="h-4 w-4" />
-            </button>
-          </div>
-
-          {/* Glass Quick Command Search Bar */}
-          <button
-            type="button"
-            onClick={() => setCommandOpen(true)}
-            className="glass-surface-subtle dtd-tap flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-3 py-2 text-xs text-[#475569] transition-all hover:border-[#2563EB]/40 hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:border-[#3B82F6]/50 dark:hover:text-[#F1F5F9]"
-          >
-            <span className="flex items-center gap-2 truncate">
-              <Search className="h-3.5 w-3.5 shrink-0 text-[#2563EB] dark:text-[#3B82F6]" />
-              <span className="truncate">Quick search…</span>
-            </span>
-            <kbd className="font-mono-num shrink-0 text-[10px] font-medium text-[#64748B] dark:text-[#94A3B8]">
-              Ctrl K
-            </kbd>
-          </button>
-
-          <nav aria-label="Workspace navigation" className="space-y-5">
-            <div>
-              <p className="mb-1.5 px-3 text-[11px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
-                Workspace
-              </p>
-              {renderNavList(PRIMARY_NAV, true)}
-            </div>
-            <div>
-              <p className="mb-1.5 px-3 text-[11px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
-                Tools
-              </p>
-              {renderNavList(SECONDARY_NAV, true)}
-            </div>
-          </nav>
-        </div>
-
-        {/* Bottom Dock: Live Clock + Mini Focus Widget + Account */}
-        <div className="space-y-3">
-          <div className="glass-surface-subtle rounded-xl p-3">
-            <div className="flex items-center justify-between gap-2">
-              <div className="min-w-0">
-                <div className="font-mono-num text-sm font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
-                  {clockTime}
-                </div>
-                <div className="truncate text-[11px] text-[#475569] dark:text-[#94A3B8]">
-                  {clockDate}
-                </div>
-              </div>
-              {state.activeSession ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    stopSession();
-                    showToast('Focus session saved');
-                  }}
-                  title="Stop focus session"
-                  aria-label="Stop focus session"
-                  className="dtd-tap inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-lg bg-[#2563EB] px-2.5 text-[11px] font-semibold text-white hover:bg-[#1D4ED8] dark:bg-[#3B82F6] dark:hover:bg-[#2563EB]"
-                >
-                  <BlurIconSwap stateKey="stop">
-                    <Square className="h-3 w-3" />
-                  </BlurIconSwap>
-                  <span className="font-mono-num">
-                    {formatElapsed(state.activeSession.startedAt)}
-                  </span>
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => {
-                    startSession('work');
-                    showToast('Focus session started');
-                  }}
-                  title="Start focus timer"
-                  aria-label="Start focus timer"
-                  className="dtd-tap inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-[#2563EB]/30 bg-white px-2.5 text-[11px] font-semibold text-[#2563EB] hover:bg-[#2563EB] hover:text-white dark:border-[#3B82F6]/40 dark:bg-[#121826] dark:text-[#3B82F6] dark:hover:bg-[#3B82F6] dark:hover:text-white"
-                >
-                  <BlurIconSwap stateKey="play">
-                    <Play className="h-3 w-3" />
-                  </BlurIconSwap>
-                  Focus
-                </button>
-              )}
-            </div>
-            {state.activeSession ? (
-              <div className="mt-2 flex items-center gap-1.5 text-[11px] font-medium text-[#16A34A] dark:text-[#22C55E]">
-                <Clock className="h-3 w-3" />
-                <span>Focus session running</span>
-              </div>
-            ) : null}
-          </div>
-
-          <div className="border-t border-[#E2E8F0] pt-3 dark:border-[#1E293B]">
-            <div className="mb-2.5 flex items-center gap-2.5 px-1.5">
-              {session.user.avatarUrl ? (
-                <img
-                  src={session.user.avatarUrl}
-                  alt={userName}
-                  referrerPolicy="no-referrer"
-                  className="h-8 w-8 rounded-full border border-[#E2E8F0] object-cover dark:border-[#1E293B]"
-                />
-              ) : (
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#EFF6FF] text-xs font-bold text-[#2563EB] dark:bg-[#3B82F6]/20 dark:text-[#3B82F6]">
-                  {initials || 'M'}
-                </div>
-              )}
-              <div className="min-w-0 flex-1">
-                <div className="truncate text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
-                  {userName}
-                </div>
-                <div className="truncate text-[11px] text-[#475569] dark:text-[#94A3B8]">
-                  {userSub}
-                </div>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => setThemeMode(resolvedTheme === 'dark' ? 'light' : 'dark')}
-                className="dtd-tap glass-surface-subtle flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-medium text-[#475569] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:text-[#F1F5F9]"
-              >
-                <BlurIconSwap stateKey={resolvedTheme}>
-                  {resolvedTheme === 'dark' ? (
-                    <Sun className="h-3.5 w-3.5 text-[#F59E0B]" />
-                  ) : (
-                    <Moon className="h-3.5 w-3.5 text-[#2563EB]" />
-                  )}
-                </BlurIconSwap>
-                {resolvedTheme === 'dark' ? 'Light' : 'Dark'}
-              </button>
-              <button
-                type="button"
-                onClick={() => handleNav('Settings')}
-                className="dtd-tap glass-surface-subtle flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-medium text-[#475569] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:text-[#F1F5F9]"
-              >
-                <Settings className="h-3.5 w-3.5" />
-                Settings
-              </button>
-            </div>
-          </div>
-        </div>
-      </aside>
-
-      {/* Floating 3D Frosted Glassmorphism Hover Popover (Desktop Menu Bar) */}
-      {hoveredNav && activePopover ? (
-        <div
-          style={{top: `${hoveredNav.top}px`, left: '264px'}}
-          onMouseEnter={cancelPopoverClose}
-          onMouseLeave={schedulePopoverClose}
-          className="glass-popover fixed z-40 hidden w-64 rounded-2xl p-4 lg:block"
-        >
-          <div className="flex items-center justify-between gap-2">
-            <h3 className="font-display text-sm font-bold text-[#0F172A] dark:text-[#F1F5F9]">
-              {activePopover.title}
-            </h3>
-            <span className="font-mono-num text-[10px] font-medium text-[#475569] dark:text-[#94A3B8]">
-              Alt+{ALL_NAV_ORDER.indexOf(hoveredNav.key) + 1}
-            </span>
-          </div>
-          <p className="mt-1 text-xs leading-relaxed text-[#475569] dark:text-[#94A3B8]">
-            {activePopover.subtitle}
-          </p>
-          <p className="mt-2.5 border-t border-[#E2E8F0] pt-2 text-[11px] font-medium text-[#0D9488] dark:border-[#1E293B] dark:text-[#14B8A6]">
-            {activePopover.meta}
-          </p>
-          <button
-            type="button"
-            onClick={activePopover.onAction}
-            className="mt-3 flex w-full cursor-pointer items-center justify-between rounded-lg bg-[#2563EB] px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#1D4ED8] dark:bg-[#3B82F6] dark:hover:bg-[#2563EB]"
-          >
-            <span>{activePopover.actionLabel}</span>
-            <ArrowRight className="h-3.5 w-3.5" />
-          </button>
-        </div>
-      ) : null}
-
-      {/* Push-Over Mobile Navigation Drawer (sits behind shifted canvas) */}
+      {/* Push-Over Mobile Navigation Drawer */}
       <aside
         aria-label="Mobile navigation drawer"
         aria-hidden={!mobileMenuOpen}
@@ -893,35 +809,35 @@ function WorkspaceShell() {
               type="button"
               aria-label="Close navigation menu"
               onClick={() => setMobileMenuOpen(false)}
-              className="dtd-tap flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-[#475569] hover:bg-[#F1F5F9] dark:text-[#94A3B8] dark:hover:bg-[#1E293B]"
+              className="dtd-tap flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-[#52525B] hover:bg-[#E4E4E7] dark:text-[#A1A1AA] dark:hover:bg-[#222228]"
             >
               <X className="h-4 w-4" />
             </button>
           </div>
           {renderNavList(PRIMARY_NAV, false)}
-          <div className="border-t border-[#E2E8F0] pt-4 dark:border-[#1E293B]">
+          <div className="border-t border-[#E4E4E7] pt-4 dark:border-[#222228]">
             {renderNavList(SECONDARY_NAV, false)}
           </div>
         </div>
-        <div className="space-y-3 border-t border-[#E2E8F0] pt-3.5 dark:border-[#1E293B]">
+        <div className="space-y-3 border-t border-[#E4E4E7] pt-3.5 dark:border-[#222228]">
           <div className="flex items-center gap-2.5 px-1">
             {session.user.avatarUrl ? (
               <img
                 src={session.user.avatarUrl}
                 alt={userName}
                 referrerPolicy="no-referrer"
-                className="h-9 w-9 rounded-full border border-[#E2E8F0] object-cover dark:border-[#1E293B]"
+                className="h-9 w-9 rounded-full border border-[#E4E4E7] object-cover dark:border-[#222228]"
               />
             ) : (
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#EFF6FF] text-xs font-bold text-[#2563EB] dark:bg-[#3B82F6]/20 dark:text-[#3B82F6]">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F4F4F5] text-xs font-bold text-[#09090B] dark:bg-white/20 dark:text-white">
                 {initials || 'M'}
               </div>
             )}
             <div className="min-w-0 flex-1">
-              <div className="truncate text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+              <div className="truncate text-xs font-semibold text-[#09090B] dark:text-[#E4E4E7]">
                 {userName}
               </div>
-              <div className="truncate text-[11px] text-[#475569] dark:text-[#94A3B8]">
+              <div className="truncate text-[11px] text-[#52525B] dark:text-[#A1A1AA]">
                 {userSub}
               </div>
             </div>
@@ -929,7 +845,7 @@ function WorkspaceShell() {
           <button
             type="button"
             onClick={() => handleNav('Settings')}
-            className="dtd-tap flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#E2E8F0] py-2 text-sm font-medium text-[#0F172A] hover:bg-[#F8FAFC] dark:border-[#1E293B] dark:text-[#F1F5F9] dark:hover:bg-[#1E293B]"
+            className="dtd-tap flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#E4E4E7] py-2 text-sm font-medium text-[#09090B] hover:bg-[#F4F4F5] dark:border-[#222228] dark:text-[#E4E4E7] dark:hover:bg-[#222228]"
           >
             <Settings className="h-4 w-4" />
             Account &amp; sign out
@@ -949,69 +865,112 @@ function WorkspaceShell() {
           />
         ) : null}
 
-        {/* Desktop Ambient Top Bar (shrinks on scroll + displays collapsing editorial title) */}
+        {/* Desktop DECH. Sticky Obsidian Top Bar */}
         <header
-          className={`glass-sidebar dtd-header-shrink sticky top-0 z-20 hidden items-center justify-between gap-4 border-b px-8 lg:flex ${
-            scrolled ? 'py-1.5 shadow-sm' : 'py-2.5'
+          className={`glass-sidebar dtd-header-shrink sticky top-0 z-30 hidden items-center justify-between gap-6 border-b px-8 lg:flex ${
+            scrolled ? 'py-3 shadow-sm' : 'py-4'
           }`}
         >
-          <div className="flex min-w-0 items-center gap-3 text-xs">
-            <span className="font-mono-num shrink-0 font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
-              {clockTime}
-            </span>
-            <span className="text-[#CBD5E1] dark:text-[#334155]" aria-hidden="true">
-              |
-            </span>
-            <span className="truncate text-[#475569] dark:text-[#94A3B8]">
-              {state.activeSession
-                ? `Focus active · ${formatElapsed(state.activeSession.startedAt)}`
-                : `${tabLabel} · ${clockDate}`}
-            </span>
-            <CollapsingHeaderTitle fallback={tabLabel} />
+          <div className="flex items-center gap-10">
+            <button type="button" onClick={() => handleNav('Today')} className="cursor-pointer">
+              <BrandCrest size="sm" />
+            </button>
+
+            <nav aria-label="Primary top navigation" className="flex items-center gap-7">
+              {(
+                [
+                  {key: 'Habits', label: 'Rituals'},
+                  {key: 'Insights', label: 'Insights'},
+                  {key: 'Settings', label: 'Settings'},
+                ] as Array<{key: TabKey; label: string}>
+              ).map((item) => {
+                const active = activeTab === item.key;
+                return (
+                  <button
+                    key={item.key}
+                    type="button"
+                    onClick={() => handleNav(item.key)}
+                    className={`cursor-pointer text-[11px] font-semibold uppercase tracking-[0.2em] transition-colors ${
+                      active
+                        ? 'text-[#09090B] dark:text-white'
+                        : 'text-[#09090B]/45 hover:text-[#09090B] dark:text-white/40 dark:hover:text-white'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                );
+              })}
+            </nav>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-3 shrink-0">
             <button
               type="button"
               onClick={() => setCommandOpen(true)}
-              className="dtd-tap glass-surface-subtle inline-flex h-8 cursor-pointer items-center gap-2 rounded-lg px-3 text-xs font-medium whitespace-nowrap text-[#0F172A] hover:border-[#2563EB]/40 dark:text-[#F1F5F9] dark:hover:border-[#3B82F6]/50"
+              className="dtd-tap glass-surface-subtle inline-flex h-10 w-60 cursor-pointer items-center justify-between gap-2 rounded-full px-4 text-[11px] font-medium text-[#09090B]/50 transition-colors hover:text-[#09090B] dark:text-white/45 dark:hover:text-white"
             >
-              <Search className="h-3.5 w-3.5 text-[#2563EB] dark:text-[#3B82F6]" />
-              <span>Command</span>
-              <span className="font-mono-num text-[10px] text-[#64748B] dark:text-[#94A3B8]">
-                Ctrl+K
+              <span className="flex items-center gap-2 truncate uppercase tracking-[0.14em]">
+                <Search className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">Search your dech…</span>
               </span>
+              <kbd className="font-mono-num shrink-0 rounded-md border border-black/10 bg-black/[0.04] px-1.5 py-0.5 text-[10px] dark:border-white/10 dark:bg-white/[0.05]">
+                ⌘K
+              </kbd>
             </button>
+
             <button
               type="button"
-              onClick={(e) => openQuickNote(e.currentTarget)}
-              className="dtd-tap inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-[#0D9488]/30 bg-[#F0FDFA] px-3 text-xs font-semibold whitespace-nowrap text-[#0D9488] hover:bg-[#0D9488] hover:text-white dark:border-[#14B8A6]/35 dark:bg-[#14B8A6]/15 dark:text-[#14B8A6] dark:hover:bg-[#14B8A6] dark:hover:text-[#090D16]"
+              onClick={() => setShowGlassHero(true)}
+              aria-label="Open Day-2-Dech"
+              title="Open Day-2-Dech"
+              className="dtd-tap glass-surface-subtle inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-[10px] font-bold uppercase tracking-[0.14em] text-[#09090B]/65 hover:text-[#09090B] dark:text-white/60 dark:hover:text-white"
             >
-              <NotebookPen className="h-3.5 w-3.5" />
-              <span>Quick Note</span>
+              <Sparkles className="h-3.5 w-3.5" />
+              <span>Day-2-Dech</span>
             </button>
-            <button
-              type="button"
-              onClick={() => setPreviewLoader(true)}
-              aria-label="Preview Day-to-Dech notch loader"
-              className="dtd-tap glass-surface-subtle inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium whitespace-nowrap text-[#475569] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:text-[#F1F5F9]"
-            >
-              <Sparkles className="h-3.5 w-3.5 text-[#2563EB] dark:text-[#3B82F6]" />
-              <span>Notch</span>
-            </button>
+
             <button
               type="button"
               onClick={() => setThemeMode(resolvedTheme === 'dark' ? 'light' : 'dark')}
               aria-label="Toggle color theme"
-              className="dtd-tap glass-surface-subtle inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-[#475569] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:text-[#F1F5F9]"
+              className="dtd-tap glass-surface-subtle inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-[#09090B]/65 hover:text-[#09090B] dark:text-white/60 dark:hover:text-white"
             >
               <BlurIconSwap stateKey={resolvedTheme}>
                 {resolvedTheme === 'dark' ? (
-                  <Sun className="h-4 w-4 text-[#F59E0B]" />
+                  <Sun className="h-4 w-4" />
                 ) : (
-                  <Moon className="h-4 w-4 text-[#2563EB]" />
+                  <Moon className="h-4 w-4" />
                 )}
               </BlurIconSwap>
+            </button>
+
+            <div className="h-6 w-px bg-black/10 dark:bg-white/10" aria-hidden="true" />
+
+            <button
+              type="button"
+              onClick={() => handleNav('Settings')}
+              className="flex cursor-pointer items-center gap-2.5 text-right"
+            >
+              <div className="leading-tight">
+                <div className="max-w-[120px] truncate text-xs font-bold text-[#09090B] dark:text-white">
+                  {userName}
+                </div>
+                <div className="text-[9px] font-medium uppercase tracking-[0.16em] text-[#09090B]/40 dark:text-white/35">
+                  {state.activeSession ? `Focus · ${formatElapsed(state.activeSession.startedAt)}` : 'Your Dech'}
+                </div>
+              </div>
+              {session.user.avatarUrl ? (
+                <img
+                  src={session.user.avatarUrl}
+                  alt={userName}
+                  referrerPolicy="no-referrer"
+                  className="h-9 w-9 rounded-full border border-black/10 object-cover dark:border-white/15"
+                />
+              ) : (
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-black/10 bg-black/[0.06] text-xs font-bold text-[#09090B] dark:border-white/15 dark:bg-white/[0.10] dark:text-white">
+                  {initials || 'M'}
+                </div>
+              )}
             </button>
           </div>
         </header>
@@ -1027,7 +986,7 @@ function WorkspaceShell() {
               type="button"
               onClick={() => setMobileMenuOpen((o) => !o)}
               aria-label="Toggle navigation menu"
-              className="dtd-tap glass-surface-subtle flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl text-[#475569] dark:text-[#94A3B8]"
+              className="dtd-tap glass-surface-subtle flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl text-[#52525B] dark:text-[#A1A1AA]"
             >
               <BlurIconSwap stateKey={mobileMenuOpen ? 'close' : 'menu'}>
                 {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
@@ -1038,9 +997,18 @@ function WorkspaceShell() {
           <div className="flex items-center gap-1.5 shrink-0">
             <button
               type="button"
+              onClick={() => setShowGlassHero(true)}
+              aria-label="Open Day-2-Dech"
+              title="Open Day-2-Dech"
+              className="dtd-tap glass-surface-subtle flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl text-[#09090B]/65 dark:text-white/65"
+            >
+              <Sparkles className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
               onClick={(e) => openQuickNote(e.currentTarget)}
               aria-label="Quick note"
-              className="dtd-tap glass-surface-subtle flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl text-[#0D9488] dark:text-[#14B8A6]"
+              className="dtd-tap glass-surface-subtle flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl text-[#27272A] dark:text-[#E4E4E7]"
             >
               <NotebookPen className="h-4 w-4" />
             </button>
@@ -1048,13 +1016,13 @@ function WorkspaceShell() {
               type="button"
               onClick={() => setThemeMode(resolvedTheme === 'dark' ? 'light' : 'dark')}
               aria-label="Toggle theme"
-              className="dtd-tap glass-surface-subtle flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl text-[#475569] dark:text-[#94A3B8]"
+              className="dtd-tap glass-surface-subtle flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl text-[#52525B] dark:text-[#A1A1AA]"
             >
               <BlurIconSwap stateKey={resolvedTheme}>
                 {resolvedTheme === 'dark' ? (
                   <Sun className="h-4 w-4 text-[#F59E0B]" />
                 ) : (
-                  <Moon className="h-4 w-4 text-[#2563EB]" />
+                  <Moon className="h-4 w-4 text-[#09090B]" />
                 )}
               </BlurIconSwap>
             </button>
@@ -1064,7 +1032,7 @@ function WorkspaceShell() {
         <main
           onTouchStart={onMainTouchStart}
           onTouchEnd={onMainTouchEnd}
-          className="dtd-rubber-scroll mx-auto w-full max-w-[1180px] flex-1 px-4 pt-5 pb-28 sm:px-8 sm:py-8 lg:pb-10"
+          className="dtd-rubber-scroll mx-auto w-full max-w-[1360px] flex-1 px-4 pt-6 pb-32 sm:px-8 sm:pt-8 sm:pb-32"
         >
           <div
             key={activeTab}
@@ -1081,10 +1049,10 @@ function WorkspaceShell() {
         </main>
       </StageCanvas>
 
-      {/* Floating Pill Bottom Navigation + Thumb-Zone Search + Expanding Quick Menu (Mobile/Tablet) */}
+      {/* DECH. Signature Centered Floating Bottom Pill Dock (Desktop + Mobile) */}
       {fabMenuOpen || shortcutTab ? (
         <div
-          className="fixed inset-0 z-40 bg-black/20 backdrop-blur-[2px] lg:hidden"
+          className="fixed inset-0 z-40 bg-black/30 backdrop-blur-[2px]"
           onClick={() => {
             setFabMenuOpen(false);
             setShortcutTab(null);
@@ -1094,14 +1062,14 @@ function WorkspaceShell() {
 
       <div
         aria-hidden={mobileMenuOpen}
-        className={`dtd-dock-motion pointer-events-none fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-50 flex flex-col items-end gap-2 lg:hidden ${
+        className={`dtd-dock-motion pointer-events-none fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 z-50 flex -translate-x-1/2 flex-col items-center gap-3 ${
           mobileMenuOpen ? 'translate-y-28 opacity-0' : 'translate-y-0 opacity-100'
         }`}
       >
         {/* Hold-for-shortcuts inline contextual card tailored to the held tab */}
         {shortcutTab ? (
-          <div className="dtd-grow-menu-left pointer-events-auto self-start rounded-2xl border border-[#E2E8F0] bg-white p-2 shadow-xl dark:border-[#1E293B] dark:bg-[#121826]">
-            <p className="px-2.5 py-1 text-[10px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
+          <div className="dtd-grow-menu-left pointer-events-auto self-start rounded-2xl border border-[#E4E4E7] bg-white p-2 shadow-xl dark:border-[#222228] dark:bg-[#0E0E11]">
+            <p className="px-2.5 py-1 text-[10px] font-semibold text-[#71717A] dark:text-[#A1A1AA]">
               Shortcuts · {shortcutTab === 'AI Inbox' ? 'Inbox' : shortcutTab}
             </p>
             <div className="flex min-w-[200px] flex-col gap-0.5">
@@ -1113,9 +1081,9 @@ function WorkspaceShell() {
                       handleNav('News');
                       window.dispatchEvent(new CustomEvent('dtd:news-shortcut', {detail: 'nearby'}));
                     }}
-                    className="dtd-tap flex min-h-[42px] cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-left text-xs font-medium text-[#0F172A] hover:bg-[#F8FAFC] dark:text-[#F1F5F9] dark:hover:bg-[#1E293B]"
+                    className="dtd-tap flex min-h-[42px] cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-left text-xs font-medium text-[#09090B] hover:bg-[#F4F4F5] dark:text-[#E4E4E7] dark:hover:bg-[#222228]"
                   >
-                    <Newspaper className="h-3.5 w-3.5 text-[#0D9488]" />
+                    <Newspaper className="h-3.5 w-3.5 text-[#27272A]" />
                     Nearby 100 km news
                   </button>
                   <button
@@ -1124,9 +1092,9 @@ function WorkspaceShell() {
                       handleNav('News');
                       window.dispatchEvent(new CustomEvent('dtd:news-shortcut', {detail: 'map'}));
                     }}
-                    className="dtd-tap flex min-h-[42px] cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-left text-xs font-medium text-[#0F172A] hover:bg-[#F8FAFC] dark:text-[#F1F5F9] dark:hover:bg-[#1E293B]"
+                    className="dtd-tap flex min-h-[42px] cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-left text-xs font-medium text-[#09090B] hover:bg-[#F4F4F5] dark:text-[#E4E4E7] dark:hover:bg-[#222228]"
                   >
-                    <Grid className="h-3.5 w-3.5 text-[#2563EB]" />
+                    <Grid className="h-3.5 w-3.5 text-[#09090B]" />
                     Open News Map
                   </button>
                   <button
@@ -1135,7 +1103,7 @@ function WorkspaceShell() {
                       handleNav('News');
                       window.dispatchEvent(new CustomEvent('dtd:news-shortcut', {detail: 'saved'}));
                     }}
-                    className="dtd-tap flex min-h-[42px] cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-left text-xs font-medium text-[#0F172A] hover:bg-[#F8FAFC] dark:text-[#F1F5F9] dark:hover:bg-[#1E293B]"
+                    className="dtd-tap flex min-h-[42px] cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-left text-xs font-medium text-[#09090B] hover:bg-[#F4F4F5] dark:text-[#E4E4E7] dark:hover:bg-[#222228]"
                   >
                     <BookOpen className="h-3.5 w-3.5 text-[#D97706]" />
                     Saved articles
@@ -1146,17 +1114,17 @@ function WorkspaceShell() {
                   <button
                     type="button"
                     onClick={() => handleNav('AI Inbox')}
-                    className="dtd-tap flex min-h-[42px] cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-left text-xs font-medium text-[#0F172A] hover:bg-[#F8FAFC] dark:text-[#F1F5F9] dark:hover:bg-[#1E293B]"
+                    className="dtd-tap flex min-h-[42px] cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-left text-xs font-medium text-[#09090B] hover:bg-[#F4F4F5] dark:text-[#E4E4E7] dark:hover:bg-[#222228]"
                   >
-                    <Inbox className="h-3.5 w-3.5 text-[#2563EB]" />
+                    <Inbox className="h-3.5 w-3.5 text-[#09090B]" />
                     Open Inbox ({importantEmailsCount} key)
                   </button>
                   <button
                     type="button"
                     onClick={() => handleNav('Queries')}
-                    className="dtd-tap flex min-h-[42px] cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-left text-xs font-medium text-[#0F172A] hover:bg-[#F8FAFC] dark:text-[#F1F5F9] dark:hover:bg-[#1E293B]"
+                    className="dtd-tap flex min-h-[42px] cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-left text-xs font-medium text-[#09090B] hover:bg-[#F4F4F5] dark:text-[#E4E4E7] dark:hover:bg-[#222228]"
                   >
-                    <Search className="h-3.5 w-3.5 text-[#0D9488]" />
+                    <Search className="h-3.5 w-3.5 text-[#27272A]" />
                     Analyze pasted email
                   </button>
                 </>
@@ -1165,7 +1133,7 @@ function WorkspaceShell() {
                   <button
                     type="button"
                     onClick={() => handleNav('Alerts')}
-                    className="dtd-tap flex min-h-[42px] cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-left text-xs font-medium text-[#0F172A] hover:bg-[#F8FAFC] dark:text-[#F1F5F9] dark:hover:bg-[#1E293B]"
+                    className="dtd-tap flex min-h-[42px] cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-left text-xs font-medium text-[#09090B] hover:bg-[#F4F4F5] dark:text-[#E4E4E7] dark:hover:bg-[#222228]"
                   >
                     <Bell className="h-3.5 w-3.5 text-[#DC2626]" />
                     Review {pendingAlertsCount > 0 ? `${pendingAlertsCount} pending` : 'alerts'}
@@ -1173,9 +1141,9 @@ function WorkspaceShell() {
                   <button
                     type="button"
                     onClick={() => handleNav('Services')}
-                    className="dtd-tap flex min-h-[42px] cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-left text-xs font-medium text-[#0F172A] hover:bg-[#F8FAFC] dark:text-[#F1F5F9] dark:hover:bg-[#1E293B]"
+                    className="dtd-tap flex min-h-[42px] cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-left text-xs font-medium text-[#09090B] hover:bg-[#F4F4F5] dark:text-[#E4E4E7] dark:hover:bg-[#222228]"
                   >
-                    <Grid className="h-3.5 w-3.5 text-[#0D9488]" />
+                    <Grid className="h-3.5 w-3.5 text-[#27272A]" />
                     Contacts &amp; location
                   </button>
                 </>
@@ -1193,13 +1161,13 @@ function WorkspaceShell() {
                       }
                       setShortcutTab(null);
                     }}
-                    className="dtd-tap flex min-h-[42px] cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-left text-xs font-medium text-[#0F172A] hover:bg-[#F8FAFC] dark:text-[#F1F5F9] dark:hover:bg-[#1E293B]"
+                    className="dtd-tap flex min-h-[42px] cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-left text-xs font-medium text-[#09090B] hover:bg-[#F4F4F5] dark:text-[#E4E4E7] dark:hover:bg-[#222228]"
                   >
                     <BlurIconSwap stateKey={Boolean(state.activeSession)}>
                       {state.activeSession ? (
                         <Square className="h-3.5 w-3.5 text-[#DC2626]" />
                       ) : (
-                        <Play className="h-3.5 w-3.5 text-[#2563EB]" />
+                        <Play className="h-3.5 w-3.5 text-[#09090B]" />
                       )}
                     </BlurIconSwap>
                     {state.activeSession ? 'Stop focus session' : 'Start focus timer'}
@@ -1207,9 +1175,9 @@ function WorkspaceShell() {
                   <button
                     type="button"
                     onClick={(e) => openQuickNote(e.currentTarget)}
-                    className="dtd-tap flex min-h-[42px] cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-left text-xs font-medium text-[#0F172A] hover:bg-[#F8FAFC] dark:text-[#F1F5F9] dark:hover:bg-[#1E293B]"
+                    className="dtd-tap flex min-h-[42px] cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-left text-xs font-medium text-[#09090B] hover:bg-[#F4F4F5] dark:text-[#E4E4E7] dark:hover:bg-[#222228]"
                   >
-                    <NotebookPen className="h-3.5 w-3.5 text-[#0D9488]" />
+                    <NotebookPen className="h-3.5 w-3.5 text-[#27272A]" />
                     New quick note
                   </button>
                 </>
@@ -1220,28 +1188,28 @@ function WorkspaceShell() {
                   setShortcutTab(null);
                   setCommandOpen(true);
                 }}
-                className="dtd-tap flex min-h-[42px] cursor-pointer items-center gap-2.5 rounded-xl border-t border-[#E2E8F0] px-2.5 py-1.5 text-left text-xs font-medium text-[#0F172A] hover:bg-[#F8FAFC] dark:border-[#1E293B] dark:text-[#F1F5F9] dark:hover:bg-[#1E293B]"
+                className="dtd-tap flex min-h-[42px] cursor-pointer items-center gap-2.5 rounded-xl border-t border-[#E4E4E7] px-2.5 py-1.5 text-left text-xs font-medium text-[#09090B] hover:bg-[#F4F4F5] dark:border-[#222228] dark:text-[#E4E4E7] dark:hover:bg-[#222228]"
               >
-                <Search className="h-3.5 w-3.5 text-[#2563EB]" />
+                <Search className="h-3.5 w-3.5 text-[#09090B]" />
                 Search anything
               </button>
             </div>
           </div>
         ) : null}
 
-        {/* Grows into a menu: compact + expands smoothly into quick actions & remaining tabs */}
+        {/* Expanding DECH. Glass Quick Menu (reveals all other sections & actions) */}
         {fabMenuOpen ? (
-          <div className="dtd-grow-menu pointer-events-auto w-60 rounded-2xl border border-[#E2E8F0] bg-white p-2 shadow-2xl dark:border-[#1E293B] dark:bg-[#121826]">
-            <p className="px-2.5 py-1 text-[10px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
-              Quick actions &amp; more
+          <div className="dtd-grow-menu pointer-events-auto w-64 rounded-[28px] border border-black/10 bg-white/95 p-3 shadow-2xl backdrop-blur-2xl dark:border-white/10 dark:bg-[#0f0f12]/95">
+            <p className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-[#09090B]/40 dark:text-white/35">
+              Workspace menu
             </p>
-            <div className="grid grid-cols-2 gap-1 pb-2 border-b border-[#E2E8F0] dark:border-[#1E293B]">
+            <div className="grid grid-cols-2 gap-1.5 border-b border-black/[0.07] pb-2.5 dark:border-white/[0.07]">
               <button
                 type="button"
                 onClick={(e) => openQuickNote(e.currentTarget)}
-                className="dtd-tap flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl bg-[#F0FDFA] px-2.5 text-xs font-semibold text-[#0D9488] dark:bg-[#14B8A6]/15 dark:text-[#14B8A6]"
+                className="dtd-tap flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-2xl bg-black/[0.05] text-xs font-semibold text-[#09090B] hover:bg-black/[0.09] dark:bg-white/[0.06] dark:text-white dark:hover:bg-white/[0.12]"
               >
-                <NotebookPen className="h-4 w-4 shrink-0" />
+                <NotebookPen className="h-3.5 w-3.5 shrink-0" />
                 Note
               </button>
               <button
@@ -1256,15 +1224,15 @@ function WorkspaceShell() {
                     showToast('Focus started');
                   }
                 }}
-                className="dtd-tap flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl bg-[#EFF6FF] px-2.5 text-xs font-semibold text-[#2563EB] dark:bg-[#3B82F6]/15 dark:text-[#3B82F6]"
+                className="dtd-tap flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-2xl bg-[#09090B] text-xs font-semibold text-white dark:bg-white dark:text-[#09090B]"
               >
                 <BlurIconSwap stateKey={Boolean(state.activeSession)}>
-                  {state.activeSession ? <Square className="h-4 w-4 shrink-0" /> : <Play className="h-4 w-4 shrink-0" />}
+                  {state.activeSession ? <Square className="h-3.5 w-3.5 shrink-0" /> : <Play className="h-3.5 w-3.5 shrink-0" />}
                 </BlurIconSwap>
                 {state.activeSession ? 'Stop' : 'Focus'}
               </button>
             </div>
-            <div className="mt-1.5 grid grid-cols-1 gap-0.5">
+            <div className="mt-2 grid grid-cols-1 gap-0.5">
               {ALL_NAV_ORDER.filter(
                 (k) => !MOBILE_PILL_TABS.some((t) => t.key === k),
               ).map((k) => {
@@ -1276,10 +1244,10 @@ function WorkspaceShell() {
                     key={k}
                     type="button"
                     onClick={() => handleNav(k)}
-                    className={`dtd-tap flex min-h-[40px] cursor-pointer items-center gap-2.5 rounded-xl px-2.5 text-xs font-medium ${
+                    className={`dtd-tap flex h-10 cursor-pointer items-center gap-2.5 rounded-xl px-3 text-xs font-semibold transition-colors ${
                       active
-                        ? 'bg-[#2563EB] text-white dark:bg-[#3B82F6]'
-                        : 'text-[#0F172A] hover:bg-[#F8FAFC] dark:text-[#F1F5F9] dark:hover:bg-[#1E293B]'
+                        ? 'bg-[#09090B] text-white dark:bg-white dark:text-[#09090B]'
+                        : 'text-[#09090B]/70 hover:bg-black/[0.05] hover:text-[#09090B] dark:text-white/65 dark:hover:bg-white/[0.07] dark:hover:text-white'
                     }`}
                   >
                     <Icon className="h-4 w-4 shrink-0" />
@@ -1287,55 +1255,74 @@ function WorkspaceShell() {
                   </button>
                 );
               })}
+              <button
+                type="button"
+                onClick={() => {
+                  setFabMenuOpen(false);
+                  setShowGlassHero(true);
+                }}
+                className="dtd-tap mt-1 flex h-10 cursor-pointer items-center gap-2.5 rounded-xl border-t border-black/[0.07] px-3 text-xs font-semibold text-[#09090B]/70 hover:bg-black/[0.05] hover:text-[#09090B] dark:border-white/[0.07] dark:text-white/65 dark:hover:bg-white/[0.07] dark:hover:text-white"
+              >
+                <Sparkles className="h-4 w-4 shrink-0" />
+                Day-2-Dech
+              </button>
             </div>
           </div>
         ) : null}
 
-        {/* Detached Floating Bottom Pill (clear of screen edges) */}
+        {/* Unified DECH. Bottom Pill Dock */}
         <nav
-          aria-label="Mobile quick navigation"
-          className="pointer-events-auto flex w-full items-center gap-1.5"
+          aria-label="Workspace quick navigation"
+          className="dtd-floating-pill pointer-events-auto flex items-center gap-1.5 rounded-[28px] p-2"
         >
-          <div className="dtd-floating-pill flex flex-1 items-center gap-1 rounded-[22px] p-1.5">
-            {MOBILE_PILL_TABS.map((tab) => (
-              <FloatingPillTab
-                key={tab.key}
-                label={tab.label}
-                Icon={tab.icon}
-                active={activeTab === tab.key}
-                badgeCount={tab.key === 'Alerts' ? pendingAlertsCount : 0}
-                onSelect={() => handleNav(tab.key)}
-                onLongPress={() => setShortcutTab(tab.key)}
-              />
-            ))}
-          </div>
+          {MOBILE_PILL_TABS.map((tab) => (
+            <FloatingPillTab
+              key={tab.key}
+              label={tab.label}
+              Icon={tab.icon}
+              active={activeTab === tab.key}
+              badgeCount={tab.key === 'Alerts' ? pendingAlertsCount : 0}
+              onSelect={() => handleNav(tab.key)}
+              onLongPress={() => setShortcutTab(tab.key)}
+            />
+          ))}
 
-          {/* Search at the bottom (thumb reach) */}
+          <div className="mx-1 h-7 w-px bg-black/10 dark:bg-white/10" aria-hidden="true" />
+
           <button
             type="button"
             onClick={() => {
               setFabMenuOpen(false);
               setShortcutTab(null);
-              setCommandOpen(true);
+              handleNav('Queries');
             }}
-            aria-label="Search at the bottom"
-            className="dtd-floating-pill dtd-tap flex h-[58px] w-[52px] shrink-0 cursor-pointer items-center justify-center rounded-[22px] text-[#2563EB] dark:text-[#3B82F6]"
+            aria-label="Smart Lookup"
+            title="Smart Lookup"
+            className={`dtd-tap flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-2xl transition-all duration-200 ${
+              activeTab === 'Queries'
+                ? 'bg-[#09090B] text-white shadow-md dark:bg-white dark:text-[#09090B]'
+                : 'text-[#09090B]/45 hover:bg-black/[0.06] hover:text-[#09090B] dark:text-white/45 dark:hover:bg-white/[0.08] dark:hover:text-white'
+            }`}
           >
-            <Search className="h-5 w-5" />
+            <Search className="h-[20px] w-[20px]" />
           </button>
 
-          {/* Compact + button that grows smoothly into quick actions & extra tabs */}
           <button
             type="button"
             onClick={() => {
               setShortcutTab(null);
               setFabMenuOpen((v) => !v);
             }}
-            aria-label={fabMenuOpen ? 'Close quick menu' : 'Open quick actions'}
-            className="dtd-tap flex h-[58px] w-[52px] shrink-0 cursor-pointer items-center justify-center rounded-[22px] bg-[#2563EB] text-white shadow-lg dark:bg-[#3B82F6]"
+            aria-label={fabMenuOpen ? 'Close workspace menu' : 'Open workspace menu'}
+            title="All sections & quick actions"
+            className={`dtd-tap flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-2xl border transition-all duration-200 ${
+              fabMenuOpen
+                ? 'border-[#09090B] bg-[#09090B] text-white dark:border-white dark:bg-white dark:text-[#09090B]'
+                : 'border-black/[0.07] bg-black/[0.04] text-[#09090B]/70 hover:bg-black/[0.08] dark:border-white/[0.08] dark:bg-white/[0.05] dark:text-white/70 dark:hover:bg-white/[0.10]'
+            }`}
           >
-            <BlurIconSwap stateKey={fabMenuOpen ? 'x' : 'plus'}>
-              {fabMenuOpen ? <X className="h-5 w-5" /> : <Plus className="h-5 w-5" />}
+            <BlurIconSwap stateKey={fabMenuOpen ? 'x' : 'grid'}>
+              {fabMenuOpen ? <X className="h-[19px] w-[19px]" /> : <Grid className="h-[19px] w-[19px]" />}
             </BlurIconSwap>
           </button>
         </nav>
@@ -1355,6 +1342,9 @@ function WorkspaceShell() {
         }}
       />
       <ToastBar />
+      {pageLoadingLabel ? (
+        <DayToDechLoader variant="full" isTransition message={pageLoadingLabel} />
+      ) : null}
     </div>
     </ScrollChromeProvider>
   );

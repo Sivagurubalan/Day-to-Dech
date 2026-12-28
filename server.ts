@@ -1590,7 +1590,7 @@ app.get('/v1/news/local', async (req: Request, res: Response) => {
       title: `Live news feeds temporarily unreachable for ${displayArea}`,
       summary:
         'Could not reach Google News or Open-Meteo right now. Check your network connection or click Refresh to retry.',
-      body: 'Live web feeds could not be fetched on this attempt. Day-to-Dech does not substitute fake local headlines when live news sources are unreachable. Tap Refresh to try fetching again.',
+      body: 'Live web feeds could not be fetched on this attempt. Day-2-Dech does not substitute fake local headlines when live news sources are unreachable. Tap Refresh to try fetching again.',
       source: 'Offline notice',
       isLive: false,
       locationLabel: displayArea,
@@ -1628,15 +1628,13 @@ app.get('/v1/news/local', async (req: Request, res: Response) => {
   res.json(payload);
 });
 
-// ---- Universal Fast Companion AI (Streaming + Multi-turn + Google Search Grounding) ----
-const COMPANION_SYSTEM_INSTRUCTION = `You are "Companion", an ultra-capable, fast, accurate personal assistant inside Day-to-Dech.
-You can answer ANY question — general knowledge, science, math, coding, writing, translation, career advice, health basics, live current events, weather, travel, and personal workspace planning.
-Guidelines:
-- Answer directly, clearly, and accurately right away (skip filler intros).
-- Use the provided Workspace Context whenever the user asks about their tasks, emails, reminders, focus time, notes, location, or local news.
-- Respect privacy: if the Email Vault is marked locked, do NOT invent email contents — politely note they can unlock it with their PIN.
-- When answering general/world/technical questions, give well-structured, concise answers with bullet points or short code blocks when genuinely helpful.
-- For complex or long questions, cover the essential facts thoroughly without unnecessary fluff.`;
+// ---- Universal Fast Companion AI (Ultra-Low-Latency Streaming) ----
+const COMPANION_SYSTEM_INSTRUCTION = `You are "Companion", a fast, direct assistant inside Day-2-Dech.
+Rules:
+- Answer the user's question directly and concisely right away. No filler intros, no fluff, no meta commentary.
+- Use Workspace Context only when the user asks about their tasks, emails, reminders, focus time, notes, location, or local news.
+- If the Email Vault is marked locked, do not invent email contents; briefly mention they can unlock it with their PIN.
+- Prefer short, clear sentences or compact bullets when helpful.`;
 
 interface CompanionHistoryTurn {
   role: 'user' | 'assistant';
@@ -1646,12 +1644,12 @@ interface CompanionHistoryTurn {
 function sanitizeHistory(raw: unknown): CompanionHistoryTurn[] {
   if (!Array.isArray(raw)) return [];
   return raw
-    .slice(-10)
+    .slice(-6)
     .map((item) => {
       if (!item || typeof item !== 'object') return null;
       const obj = item as {role?: unknown; text?: unknown};
       const role = obj.role === 'assistant' ? 'assistant' : obj.role === 'user' ? 'user' : null;
-      const text = typeof obj.text === 'string' ? obj.text.trim().slice(0, 2000) : '';
+      const text = typeof obj.text === 'string' ? obj.text.trim().slice(0, 800) : '';
       if (!role || !text) return null;
       return {role, text};
     })
@@ -1660,7 +1658,7 @@ function sanitizeHistory(raw: unknown): CompanionHistoryTurn[] {
 
 function shouldUseWebSearch(question: string, requested?: boolean): boolean {
   if (requested !== true) return false;
-  // Skip web search for purely internal workspace questions to keep replies blazing fast
+  // Skip web search for purely internal workspace questions to keep replies instant
   const pureWorkspace =
     /^(what should i prioritize|summarize my (important )?emails|my reminders|my focus|my streak|my alerts|my habits|my notes)/i.test(
       question.trim(),
@@ -1675,15 +1673,15 @@ function buildCompanionInput(
 ): string {
   const parts: string[] = [];
   if (contextSummary.trim()) {
-    parts.push(`[Workspace Context — use only when relevant]\n${contextSummary.trim().slice(0, 4000)}`);
+    parts.push(`[Context]\n${contextSummary.trim().slice(0, 2000)}`);
   }
   if (history.length > 0) {
     const transcript = history
-      .map((h) => `${h.role === 'user' ? 'User' : 'Companion'}: ${h.text}`)
+      .map((h) => `${h.role === 'user' ? 'U' : 'A'}: ${h.text}`)
       .join('\n');
-    parts.push(`[Recent Conversation]\n${transcript}`);
+    parts.push(`[History]\n${transcript}`);
   }
-  parts.push(`[Current Question]\n${question}`);
+  parts.push(question);
   return parts.join('\n\n');
 }
 
@@ -1737,9 +1735,9 @@ app.post('/v1/companion/ask', async (req: Request, res: Response) => {
     return;
   }
   const startedAt = Date.now();
-  const runOnce = async (withSearch: boolean) =>
+  const runOnce = async (model: string, withSearch: boolean) =>
     aiClient.interactions.create({
-      model: 'gemini-helium',
+      model,
       system_instruction: COMPANION_SYSTEM_INSTRUCTION,
       input: buildCompanionInput(question, contextSummary, history),
       ...(withSearch ? {tools: [{type: 'google_search' as const}]} : {}),
@@ -1751,11 +1749,10 @@ app.post('/v1/companion/ask', async (req: Request, res: Response) => {
     let interaction;
     let searchUsed = useWebSearch;
     try {
-      interaction = await runOnce(useWebSearch);
+      interaction = await runOnce('gemini-3.5-flash-lite', useWebSearch);
     } catch {
-      if (!useWebSearch) throw new Error('Generation failed');
       searchUsed = false;
-      interaction = await runOnce(false);
+      interaction = await runOnce('gemini-helium', false);
     }
     const text = interaction.output_text?.trim();
     if (!text) {
@@ -1804,9 +1801,12 @@ app.post('/v1/companion/ask-stream', async (req: Request, res: Response) => {
   res.setHeader('Connection', 'keep-alive');
   res.setHeader('X-Accel-Buffering', 'no');
   res.flushHeaders?.();
+  res.write(': ok\n\n');
 
   const sendEvent = (event: string, data: unknown) => {
-    res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
+    if (!closed) {
+      res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
+    }
   };
 
   let closed = false;
@@ -1815,11 +1815,13 @@ app.post('/v1/companion/ask-stream', async (req: Request, res: Response) => {
   });
 
   const startedAt = Date.now();
-  const streamFromGemini = async (withSearch: boolean) => {
+  const input = buildCompanionInput(question, contextSummary, history);
+
+  const streamFromGemini = async (model: string, withSearch: boolean) => {
     const stream = await aiClient.interactions.create({
-      model: 'gemini-helium',
+      model,
       system_instruction: COMPANION_SYSTEM_INSTRUCTION,
-      input: buildCompanionInput(question, contextSummary, history),
+      input,
       ...(withSearch ? {tools: [{type: 'google_search' as const}]} : {}),
       generation_config: {thinking_level: 'minimal'},
       stream: true,
@@ -1846,10 +1848,13 @@ app.post('/v1/companion/ask-stream', async (req: Request, res: Response) => {
   try {
     let result: {emittedAny: boolean; sources: Array<{url: string; title?: string}>};
     try {
-      result = await streamFromGemini(useWebSearch);
+      result = await streamFromGemini('gemini-3.5-flash-lite', useWebSearch);
+      if (!result.emittedAny && !closed) {
+        result = await streamFromGemini('gemini-helium', false);
+      }
     } catch {
-      if (!useWebSearch || closed) throw new Error('Generation failed');
-      result = await streamFromGemini(false);
+      if (closed) return;
+      result = await streamFromGemini('gemini-helium', false);
     }
 
     if (!closed) {
@@ -2310,7 +2315,7 @@ function persistAnalyzedEmail(
   return row ? mapDbEmail(row) : null;
 }
 
-const EMAIL_ANALYSIS_SYSTEM_INSTRUCTION = `You are Day-to-Dech's AI Email Intelligence & Security Engine.
+const EMAIL_ANALYSIS_SYSTEM_INSTRUCTION = `You are Day-2-Dech's AI Email Intelligence & Security Engine.
 Analyze EVERY email in FULL — sender address & domain, subject, complete body content, and overall context (plus any Gmail labels provided).
 Perform these exact steps for each email:
 
@@ -2674,7 +2679,7 @@ function parseGmailApiError(status: number, bodyText: string): {status: number; 
         status: 403,
         code: 'GMAIL_SCOPE_REQUIRED',
         message:
-          'Gmail read permission was not granted. Click Reconnect Gmail and make sure to check the box allowing Day-to-Dech to view your email messages.',
+          'Gmail read permission was not granted. Click Reconnect Gmail and make sure to check the box allowing Day-2-Dech to view your email messages.',
       };
     }
     if (

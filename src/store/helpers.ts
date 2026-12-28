@@ -507,7 +507,7 @@ export function predictLocalCompanionReply(
     }
     if (ctx.pendingEvents.length > 0) {
       return {
-        text: `You have ${ctx.pendingEvents.length} pending routine item(s), starting with "${ctx.pendingEvents[0].title}". Best path: clear or snooze that reminder first, then start a timed Deep Work session on Day-to-Dech to build on your ${ctx.streak}-day streak.`,
+        text: `You have ${ctx.pendingEvents.length} pending routine item(s), starting with "${ctx.pendingEvents[0].title}". Best path: clear or snooze that reminder first, then start a timed Deep Work session on Day-2-Dech to build on your ${ctx.streak}-day streak.`,
         engine: 'companion-local',
         suggestedActionLabel: 'Go to Home',
         suggestedRoute: 'Today',
@@ -574,7 +574,7 @@ export function predictLocalCompanionReply(
 
   if (/(service|sos|caregiver|emergency|help|setting|theme|dark|light|how|use)/.test(q)) {
     return {
-      text: `Day-to-Dech ("One Life, One Ecosystem") connects your Daily Journal, Local News, Protected Emails, Alerts, Services, and Insights in one place. Visit Services (the last tab) for one-tap Bill Tracking, Caregiver SOS dispatch, Civic Directory, and Quick Rituals.`,
+      text: `Day-2-Dech ("One Life, One Ecosystem") connects your Daily Journal, Local News, Protected Emails, Alerts, Services, and Insights in one place. Visit Services (the last tab) for one-tap Bill Tracking, Caregiver SOS dispatch, Civic Directory, and Quick Rituals.`,
       engine: 'companion-local',
       suggestedActionLabel: 'Explore Services',
       suggestedRoute: 'Services',
@@ -582,7 +582,7 @@ export function predictLocalCompanionReply(
   }
 
   return {
-    text: `Here is Your Companion's best prediction for "${question.trim()}":\n1. Clarify the outcome: pick the single smallest step you can finish in under 10 minutes.\n2. Protect your focus: you currently have ${ctx.pendingEvents.length} pending reminder(s) and ${ctx.totalMinutes} focus mins logged.\n3. Close the loop: log a quick note in Day-to-Dech once done.`,
+    text: `Here is Your Companion's best prediction for "${question.trim()}":\n1. Clarify the outcome: pick the single smallest step you can finish in under 10 minutes.\n2. Protect your focus: you currently have ${ctx.pendingEvents.length} pending reminder(s) and ${ctx.totalMinutes} focus mins logged.\n3. Close the loop: log a quick note in Day-2-Dech once done.`,
     engine: 'companion-local',
     suggestedActionLabel: 'Open Services',
     suggestedRoute: 'Services',

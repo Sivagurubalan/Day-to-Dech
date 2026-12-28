@@ -1,7 +1,9 @@
-import React, {useMemo, useRef, useState} from 'react';
-import {AlertCircle, Check, Eye, EyeOff, Moon, ShieldCheck, Sun} from 'lucide-react';
+import React, {useMemo, useState} from 'react';
+import {AlertCircle, ArrowLeft, Check, Eye, EyeOff, Moon, Sun} from 'lucide-react';
 import {useApp} from '../store/AppContext';
-import {BRAND_LOGO_LIGHT, BRAND_LOGO_DARK} from './ui';
+import {GlassShardHero} from './glass/GlassShardHero';
+import {WebsiteLanding} from './WebsiteLanding';
+import {BrandCrest} from './ui';
 
 type AuthMode = 'signin' | 'signup';
 
@@ -17,16 +19,17 @@ function getPasswordStrength(password: string): {
   if (/[A-Z]/.test(password) && /[a-z]/.test(password)) score += 1;
   if (password.length >= 12 || /[^A-Za-z0-9]/.test(password)) score += 1;
 
-  if (score <= 1) return {score: 1, label: 'Weak', barClass: 'bg-[#DC2626] dark:bg-[#EF4444]'};
-  if (score === 2) return {score: 2, label: 'Fair', barClass: 'bg-[#D97706] dark:bg-[#F59E0B]'};
-  if (score === 3) return {score: 3, label: 'Good', barClass: 'bg-[#2563EB] dark:bg-[#3B82F6]'};
-  return {score: 4, label: 'Strong', barClass: 'bg-[#16A34A] dark:bg-[#22C55E]'};
+  if (score <= 1) return {score: 1, label: 'Weak', barClass: 'bg-red-500'};
+  if (score === 2) return {score: 2, label: 'Fair', barClass: 'bg-amber-400'};
+  if (score === 3) return {score: 3, label: 'Good', barClass: 'bg-white/75 dark:bg-white/75'};
+  return {score: 4, label: 'Strong', barClass: 'bg-emerald-500'};
 }
 
 export function LoginDashboard() {
   const {resolvedTheme, setThemeMode, registerAccount, loginWithPassword, loginWithGoogle} =
     useApp();
 
+  const [view, setView] = useState<'website' | 'auth' | 'shards'>('website');
   const [mode, setMode] = useState<AuthMode>('signin');
   const [name, setName] = useState('');
   const [password, setPassword] = useState('');
@@ -36,8 +39,6 @@ export function LoginDashboard() {
   const [busy, setBusy] = useState(false);
   const [googleBusy, setGoogleBusy] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [tilt, setTilt] = useState({rx: 0, ry: 0});
-  const cardRef = useRef<HTMLDivElement | null>(null);
 
   const strength = useMemo(() => getPasswordStrength(password), [password]);
   const passwordsMatch = confirmPassword.length > 0 && password === confirmPassword;
@@ -50,17 +51,6 @@ export function LoginDashboard() {
     setErrorMsg(null);
     setConfirmPassword('');
   };
-
-  const handleCardMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!cardRef.current) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const rect = cardRef.current.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width - 0.5;
-    const y = (e.clientY - rect.top) / rect.height - 0.5;
-    setTilt({rx: -y * 5, ry: x * 5});
-  };
-
-  const handleCardLeave = () => setTilt({rx: 0, ry: 0});
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -86,15 +76,9 @@ export function LoginDashboard() {
         return;
       }
       setBusy(true);
-      const res = await registerAccount({
-        name: cleanName,
-        password,
-        confirmPassword,
-      });
+      const res = await registerAccount({name: cleanName, password, confirmPassword});
       setBusy(false);
-      if (!res.ok) {
-        setErrorMsg(res.error || 'Could not create your account.');
-      }
+      if (!res.ok) setErrorMsg(res.error || 'Could not create your account.');
       return;
     }
 
@@ -105,9 +89,7 @@ export function LoginDashboard() {
     setBusy(true);
     const res = await loginWithPassword({name: cleanName, password});
     setBusy(false);
-    if (!res.ok) {
-      setErrorMsg(res.error || 'Incorrect name or password.');
-    }
+    if (!res.ok) setErrorMsg(res.error || 'Incorrect name or password.');
   };
 
   const handleGoogleSignIn = async () => {
@@ -115,406 +97,340 @@ export function LoginDashboard() {
     setGoogleBusy(true);
     const res = await loginWithGoogle();
     setGoogleBusy(false);
-    if (!res.ok) {
-      setErrorMsg(res.error || 'Google sign-in could not be completed.');
-    }
+    if (!res.ok) setErrorMsg(res.error || 'Google sign-in could not be completed.');
   };
 
+  const openAuth = (nextMode: AuthMode) => {
+    setMode(nextMode);
+    setErrorMsg(null);
+    setConfirmPassword('');
+    setView('auth');
+    window.scrollTo({top: 0});
+  };
+
+  if (view === 'shards') {
+    return (
+      <GlassShardHero
+        onOpenStudio={() => {
+          openAuth('signin');
+        }}
+      />
+    );
+  }
+
+  if (view === 'website') {
+    return (
+      <WebsiteLanding
+        onSignIn={() => openAuth('signin')}
+        onGetStarted={() => openAuth('signup')}
+        onExplore3D={() => {
+          setView('shards');
+          window.scrollTo({top: 0});
+        }}
+      />
+    );
+  }
+
   return (
-    <div className="dtd-ambient-canvas relative min-h-screen w-full overflow-hidden text-[#0F172A] dark:text-[#F1F5F9] flex flex-col justify-between px-4 py-6 sm:px-8 lg:px-12 scene-3d">
-      {/* Stitch 3D Floating Ambient Geometry Planes */}
-      <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden scene-3d">
-        <div className="absolute -top-24 -left-24 h-96 w-96 rounded-full bg-[#2563EB]/12 blur-3xl animate-float-3d dark:bg-[#3B82F6]/14" />
-        <div className="absolute -bottom-24 -right-24 h-96 w-96 rounded-full bg-[#0D9488]/12 blur-3xl animate-float-3d-rev dark:bg-[#14B8A6]/12" />
-        <div className="hidden lg:block absolute top-1/4 left-12 h-36 w-36 rounded-xl border border-[#E2E8F0]/80 bg-white/35 backdrop-blur-md animate-float-3d dark:border-[#1E293B]/80 dark:bg-[#121826]/35" />
-        <div className="hidden lg:block absolute bottom-1/4 right-14 h-28 w-44 rounded-xl border border-[#0D9488]/25 bg-white/30 backdrop-blur-md animate-float-3d-rev dark:border-[#14B8A6]/25 dark:bg-[#121826]/30" />
-      </div>
+    <div className="dtd-ambient-canvas relative flex min-h-screen w-full flex-col justify-between overflow-hidden px-5 py-6 text-[#09090B] sm:px-10 sm:py-8 dark:text-white">
+      {/* Subtle atmospheric glow */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0"
+        style={{
+          background: isDark
+            ? 'radial-gradient(circle at 50% 42%, rgba(255,255,255,0.035) 0%, transparent 56%)'
+            : 'radial-gradient(circle at 50% 42%, rgba(9,9,11,0.04) 0%, transparent 56%)',
+        }}
+      />
 
-      {/* Top Bar: Brand Identity + Theme Switch */}
-      <header className="relative z-20 mx-auto flex w-full max-w-6xl items-center justify-between gap-4">
-        <div className="flex items-center gap-2.5 whitespace-nowrap shrink-0">
-          <div className="h-9 w-9 overflow-hidden rounded-lg border border-[#E2E8F0] bg-white shadow-xs dark:border-[#1E293B] dark:bg-[#121826]">
-            <img
-              src={isDark ? BRAND_LOGO_DARK : BRAND_LOGO_LIGHT}
-              alt="Day-to-Dech"
-              className="h-full w-full object-cover"
-              referrerPolicy="no-referrer"
-            />
-          </div>
-          <span className="font-display text-lg font-bold tracking-tight text-[#0F172A] dark:text-[#F1F5F9]">
-            Day-to-Dech
-          </span>
+      {/* Top Bar: Official logo left, RETURN TO SHARDS pill + theme toggle right */}
+      <header className="relative z-20 flex w-full items-center justify-between gap-4">
+        <BrandCrest size="md" />
+
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setThemeMode(isDark ? 'light' : 'dark')}
+            aria-label="Toggle color theme"
+            className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-black/10 bg-black/[0.03] text-[#09090B]/65 transition-colors hover:bg-black/[0.07] hover:text-[#09090B] dark:border-white/10 dark:bg-white/[0.04] dark:text-white/60 dark:hover:bg-white/[0.08] dark:hover:text-white"
+          >
+            {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setView('website');
+              window.scrollTo({top: 0});
+            }}
+            className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border border-black/10 bg-black/[0.03] px-5 text-[10px] font-bold uppercase tracking-[0.16em] text-[#09090B]/70 transition-colors hover:bg-black/[0.07] hover:text-[#09090B] dark:border-white/10 dark:bg-white/[0.04] dark:text-white/65 dark:hover:bg-white/[0.08] dark:hover:text-white"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            <span>Back to website</span>
+          </button>
         </div>
-
-        <button
-          type="button"
-          onClick={() => setThemeMode(isDark ? 'light' : 'dark')}
-          aria-label="Toggle color theme"
-          className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg border border-[#E2E8F0] bg-white/90 px-3.5 text-xs font-semibold text-[#0F172A] shadow-xs backdrop-blur-md transition-all hover:-translate-y-0.5 hover:border-[#2563EB]/40 dark:border-[#1E293B] dark:bg-[#121826]/90 dark:text-[#F1F5F9] dark:hover:border-[#3B82F6]/50"
-        >
-          {isDark ? (
-            <>
-              <Sun className="h-4 w-4 text-[#F59E0B]" />
-              <span>Light</span>
-            </>
-          ) : (
-            <>
-              <Moon className="h-4 w-4 text-[#2563EB]" />
-              <span>Dark</span>
-            </>
-          )}
-        </button>
       </header>
 
-      {/* Main Split Desktop / Centered 3D Tilt Liquid Glass Auth Card */}
-      <main className="relative z-10 mx-auto my-8 grid w-full max-w-6xl flex-1 grid-cols-1 items-center gap-10 lg:grid-cols-12">
-        {/* Left Editorial Overview (Desktop) */}
-        <section className="hidden lg:col-span-6 lg:flex lg:flex-col lg:justify-center lg:pr-6">
-          <div className="mb-4 h-1 w-12 rounded-full bg-[#2563EB] dark:bg-[#3B82F6]" />
-          <h1 className="font-display max-w-xl text-4xl font-bold leading-[1.12] tracking-[-0.025em] text-[#0F172A] [text-wrap:balance] dark:text-[#F1F5F9]">
-            One clear workspace for your day, mail, and local briefing.
-          </h1>
-          <p className="mt-4 max-w-lg text-[15px] leading-relaxed text-[#475569] dark:text-[#94A3B8]">
-            Track focus blocks and reminders, keep important messages locked behind a personal PIN,
-            and review live neighborhood updates with precision GPS accuracy.
-          </p>
+      {/* Centered DECH. Glass Auth Card */}
+      <main className="relative z-10 mx-auto my-8 flex w-full max-w-[460px] flex-1 items-center justify-center">
+        <div className="dech-glass-card w-full rounded-[32px] border p-8 sm:p-10">
+          <div className="mb-8 text-center">
+            <h1 className="font-display text-3xl sm:text-4xl font-extrabold tracking-[-0.03em] text-[#09090B] dark:text-white">
+              {mode === 'signin' ? 'Welcome back' : 'Create Your Dech'}
+            </h1>
+            <p className="mt-2 text-sm text-[#09090B]/55 dark:text-white/45">
+              {mode === 'signin'
+                ? 'Enter your credentials to access your dech'
+                : 'Choose a unique name and strong password for your workspace'}
+            </p>
+          </div>
 
-          <dl className="mt-8 grid max-w-lg grid-cols-1 gap-5 border-t border-[#E2E8F0] pt-6 text-sm dark:border-[#1E293B]">
-            <div>
-              <dt className="font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
-                Private Account Credentials
-              </dt>
-              <dd className="mt-0.5 text-[#475569] dark:text-[#94A3B8]">
-                Create an account with your name and password, saved privately as a salted hash in
-                the server database.
-              </dd>
-            </div>
-            <div>
-              <dt className="font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
-                Stays Signed In Until Logout
-              </dt>
-              <dd className="mt-0.5 text-[#475569] dark:text-[#94A3B8]">
-                Your session stays active across refreshes and restarts until you explicitly sign
-                out in Settings.
-              </dd>
-            </div>
-            <div>
-              <dt className="font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
-                Protected Email Vault
-              </dt>
-              <dd className="mt-0.5 text-[#475569] dark:text-[#94A3B8]">
-                Bills, client threads, and health notices stay organized behind your private PIN.
-              </dd>
-            </div>
-          </dl>
-        </section>
-
-        {/* Right 3D Liquid Glass Auth Card */}
-        <section className="flex w-full justify-center lg:col-span-6 lg:justify-end scene-3d">
-          <div
-            ref={cardRef}
-            onMouseMove={handleCardMove}
-            onMouseLeave={handleCardLeave}
-            style={{
-              transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
-            }}
-            className="liquid-glass tilt-card-3d w-full max-w-[440px] rounded-2xl border border-[#E2E8F0] p-6 sm:p-8 dark:border-[#1E293B]"
-          >
-            <div className="mb-6 layer-z-12">
-              <h2 className="font-display text-2xl font-bold tracking-[-0.02em] text-[#0F172A] [text-wrap:balance] dark:text-[#F1F5F9]">
-                {mode === 'signin' ? 'Welcome to Day-to-Dech' : 'Create your account'}
-              </h2>
-              <p className="mt-1.5 text-sm text-[#475569] dark:text-[#94A3B8]">
-                {mode === 'signin'
-                  ? 'Enter your account name and password, or continue with Google.'
-                  : 'Choose a unique name and strong password to keep your workspace private.'}
-              </p>
-            </div>
-
-            {/* Segmented Mode Tabs */}
+          {errorMsg ? (
             <div
-              role="tablist"
-              aria-label="Account access mode"
-              className="mb-6 grid grid-cols-2 gap-1 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-1 dark:border-[#1E293B] dark:bg-[#090D16]"
+              role="alert"
+              className="mb-6 space-y-2 rounded-2xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-600 dark:text-red-400"
             >
-              <button
-                type="button"
-                role="tab"
-                aria-selected={mode === 'signin'}
-                onClick={() => switchMode('signin')}
-                className={`cursor-pointer rounded-lg py-2 text-sm font-semibold transition-all whitespace-nowrap ${
-                  mode === 'signin'
-                    ? 'bg-[#2563EB] text-white shadow-xs dark:bg-[#3B82F6]'
-                    : 'text-[#475569] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:text-[#F1F5F9]'
-                }`}
+              <div className="flex items-start gap-2.5">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                <span>{errorMsg}</span>
+              </div>
+              {errorMsg.toLowerCase().includes('pop-up') || errorMsg.toLowerCase().includes('popup') ? (
+                <p className="pl-6 text-xs leading-relaxed text-[#09090B]/60 dark:text-white/55">
+                  Allow pop-ups in your browser bar and retry, or sign in with your Name &amp; Password below.
+                </p>
+              ) : null}
+            </div>
+          ) : null}
+
+          {/* Primary Google Sign-In Button at top (matches DECH Auth Studio) */}
+          <button
+            type="button"
+            className="gsi-material-button dech-shimmer-btn"
+            onClick={() => void handleGoogleSignIn()}
+            disabled={googleBusy || busy}
+          >
+            <div className="gsi-material-button-content-wrapper">
+              <div className="gsi-material-button-icon">
+                <svg
+                  version="1.1"
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 48 48"
+                  style={{display: 'block'}}
+                >
+                  <path
+                    fill="#EA4335"
+                    d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
+                  />
+                  <path
+                    fill="#4285F4"
+                    d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"
+                  />
+                  <path
+                    fill="#FBBC05"
+                    d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"
+                  />
+                  <path
+                    fill="#34A853"
+                    d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
+                  />
+                  <path fill="none" d="M0 0h48v48H0z" />
+                </svg>
+              </div>
+              <span>{googleBusy ? 'Connecting to Google…' : 'Sign in with Google'}</span>
+            </div>
+          </button>
+
+          <div className="my-7 flex items-center gap-4">
+            <div className="h-px flex-1 bg-black/[0.08] dark:bg-white/[0.07]" />
+            <span className="text-[10px] font-medium uppercase tracking-[0.22em] text-[#09090B]/35 dark:text-white/30">
+              or with account
+            </span>
+            <div className="h-px flex-1 bg-black/[0.08] dark:bg-white/[0.07]" />
+          </div>
+
+          <form key={mode} onSubmit={(e) => void handleSubmit(e)} className="dtd-enter space-y-5">
+            <div>
+              <label
+                htmlFor="auth-name"
+                className="mb-2 block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#09090B]/55 dark:text-white/40"
               >
-                Sign in
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={mode === 'signup'}
-                onClick={() => switchMode('signup')}
-                className={`cursor-pointer rounded-lg py-2 text-sm font-semibold transition-all whitespace-nowrap ${
-                  mode === 'signup'
-                    ? 'bg-[#2563EB] text-white shadow-xs dark:bg-[#3B82F6]'
-                    : 'text-[#475569] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:text-[#F1F5F9]'
-                }`}
-              >
-                Create account
-              </button>
+                Account Name
+              </label>
+              <input
+                id="auth-name"
+                name="name"
+                type="text"
+                autoComplete="username"
+                required
+                minLength={2}
+                maxLength={60}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Enter your name"
+                className="dech-input h-12 w-full rounded-2xl px-4 text-sm placeholder:text-[#09090B]/30 dark:placeholder:text-white/25"
+              />
             </div>
 
-            {errorMsg ? (
-              <div
-                role="alert"
-                className="mb-5 space-y-2 rounded-lg border border-[#DC2626]/30 bg-[#DC2626]/8 px-3.5 py-2.5 text-sm text-[#DC2626] dark:border-[#EF4444]/40 dark:bg-[#EF4444]/12 dark:text-[#EF4444]"
+            <div>
+              <label
+                htmlFor="auth-password"
+                className="mb-2 block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#09090B]/55 dark:text-white/40"
               >
-                <div className="flex items-start gap-2.5">
-                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                  <span>{errorMsg}</span>
+                Password
+              </label>
+              <div className="relative">
+                <input
+                  id="auth-password"
+                  name="password"
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
+                  required
+                  minLength={mode === 'signup' ? 8 : 1}
+                  maxLength={128}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder={mode === 'signup' ? 'Create a strong password' : '••••••••'}
+                  className="dech-input h-12 w-full rounded-2xl pl-4 pr-12 text-sm placeholder:text-[#09090B]/30 dark:placeholder:text-white/25"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((s) => !s)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer rounded-lg p-1.5 text-[#09090B]/40 hover:text-[#09090B] dark:text-white/35 dark:hover:text-white"
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
+
+              {mode === 'signup' ? (
+                <div className="mt-2.5 space-y-1.5">
+                  {password.length > 0 ? (
+                    <div className="flex items-center gap-2.5">
+                      <div className="grid flex-1 grid-cols-4 gap-1.5">
+                        {[1, 2, 3, 4].map((step) => (
+                          <div
+                            key={step}
+                            className={`h-1 rounded-full transition-colors ${
+                              strength.score >= step
+                                ? strength.barClass
+                                : 'bg-black/10 dark:bg-white/10'
+                            }`}
+                          />
+                        ))}
+                      </div>
+                      <span className="font-mono-num text-[10px] uppercase tracking-wider text-[#09090B]/50 dark:text-white/45">
+                        {strength.label}
+                      </span>
+                    </div>
+                  ) : null}
+                  <p className="text-[11px] text-[#09090B]/45 dark:text-white/35">
+                    At least 8 characters including a letter and a number.
+                  </p>
                 </div>
-                {errorMsg.toLowerCase().includes('pop-up') || errorMsg.toLowerCase().includes('popup') ? (
-                  <p className="pl-6 text-xs leading-relaxed text-[#475569] dark:text-[#94A3B8]">
-                    Click the pop-up blocked icon in your browser&apos;s address bar, select{' '}
-                    <span className="font-semibold text-[#0F172A] dark:text-[#F1F5F9]">Always allow pop-ups</span>, and try again — or open this app in its own browser tab, or sign in with your Name &amp; Password below.
+              ) : null}
+            </div>
+
+            {mode === 'signup' ? (
+              <div>
+                <label
+                  htmlFor="auth-confirm-password"
+                  className="mb-2 block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#09090B]/55 dark:text-white/40"
+                >
+                  Confirm Password
+                </label>
+                <div className="relative">
+                  <input
+                    id="auth-confirm-password"
+                    name="confirmPassword"
+                    type={showConfirm ? 'text' : 'password'}
+                    autoComplete="new-password"
+                    required
+                    minLength={8}
+                    maxLength={128}
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    placeholder="Re-enter your password"
+                    className={`dech-input h-12 w-full rounded-2xl pl-4 pr-12 text-sm placeholder:text-[#09090B]/30 dark:placeholder:text-white/25 ${
+                      passwordsMismatch
+                        ? 'border-red-500/60 focus:border-red-500'
+                        : passwordsMatch
+                          ? 'border-emerald-500/60 focus:border-emerald-500'
+                          : ''
+                    }`}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirm((s) => !s)}
+                    aria-label={showConfirm ? 'Hide confirmation password' : 'Show confirmation password'}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer rounded-lg p-1.5 text-[#09090B]/40 hover:text-[#09090B] dark:text-white/35 dark:hover:text-white"
+                  >
+                    {showConfirm ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+                {passwordsMatch ? (
+                  <p className="mt-1.5 flex items-center gap-1 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                    <Check className="h-3.5 w-3.5" />
+                    Passwords match
+                  </p>
+                ) : passwordsMismatch ? (
+                  <p className="mt-1.5 text-[11px] font-medium text-red-600 dark:text-red-400">
+                    Passwords do not match
                   </p>
                 ) : null}
               </div>
             ) : null}
 
-            <form
-              key={mode}
-              onSubmit={(e) => void handleSubmit(e)}
-              className="animate-tab-flip-3d space-y-4 layer-z-12"
-            >
-              <div>
-                <label
-                  htmlFor="auth-name"
-                  className="mb-1.5 block text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9]"
-                >
-                  Name
-                </label>
-                <input
-                  id="auth-name"
-                  name="name"
-                  type="text"
-                  autoComplete="username"
-                  required
-                  minLength={2}
-                  maxLength={60}
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Enter your name"
-                  className="h-11 w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 text-sm text-[#0F172A] placeholder:text-[#64748B] focus:border-[#2563EB] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 dark:border-[#1E293B] dark:bg-[#090D16] dark:text-[#F1F5F9] dark:placeholder:text-[#64748B] dark:focus:border-[#3B82F6] dark:focus:bg-[#121826] dark:focus:ring-[#3B82F6]/25"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="auth-password"
-                  className="mb-1.5 block text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9]"
-                >
-                  Password
-                </label>
-                <div className="relative">
-                  <input
-                    id="auth-password"
-                    name="password"
-                    type={showPassword ? 'text' : 'password'}
-                    autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
-                    required
-                    minLength={mode === 'signup' ? 8 : 1}
-                    maxLength={128}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder={mode === 'signup' ? 'Create a strong password' : 'Enter your password'}
-                    className="h-11 w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] pl-3.5 pr-11 text-sm text-[#0F172A] placeholder:text-[#64748B] focus:border-[#2563EB] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 dark:border-[#1E293B] dark:bg-[#090D16] dark:text-[#F1F5F9] dark:placeholder:text-[#64748B] dark:focus:border-[#3B82F6] dark:focus:bg-[#121826] dark:focus:ring-[#3B82F6]/25"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((s) => !s)}
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 cursor-pointer rounded p-1 text-[#475569] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:text-[#F1F5F9]"
-                  >
-                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                  </button>
-                </div>
-
-                {mode === 'signup' ? (
-                  <div className="mt-2 space-y-1.5">
-                    {password.length > 0 ? (
-                      <div className="flex items-center gap-2">
-                        <div className="grid flex-1 grid-cols-4 gap-1">
-                          {[1, 2, 3, 4].map((step) => (
-                            <div
-                              key={step}
-                              className={`h-1.5 rounded-full transition-colors ${
-                                strength.score >= step
-                                  ? strength.barClass
-                                  : 'bg-[#E2E8F0] dark:bg-[#1E293B]'
-                              }`}
-                            />
-                          ))}
-                        </div>
-                        <span className="font-mono-num text-[11px] font-medium text-[#475569] dark:text-[#94A3B8]">
-                          {strength.label}
-                        </span>
-                      </div>
-                    ) : null}
-                    <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
-                      Use at least 8 characters with at least one letter and one number.
-                    </p>
-                  </div>
-                ) : null}
-              </div>
-
-              {mode === 'signup' ? (
-                <div>
-                  <label
-                    htmlFor="auth-confirm-password"
-                    className="mb-1.5 block text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9]"
-                  >
-                    Re-enter password
-                  </label>
-                  <div className="relative">
-                    <input
-                      id="auth-confirm-password"
-                      name="confirmPassword"
-                      type={showConfirm ? 'text' : 'password'}
-                      autoComplete="new-password"
-                      required
-                      minLength={8}
-                      maxLength={128}
-                      value={confirmPassword}
-                      onChange={(e) => setConfirmPassword(e.target.value)}
-                      placeholder="Re-enter your password"
-                      className={`h-11 w-full rounded-lg border bg-[#F8FAFC] pl-3.5 pr-11 text-sm text-[#0F172A] placeholder:text-[#64748B] focus:bg-white focus:outline-none focus:ring-2 dark:bg-[#090D16] dark:text-[#F1F5F9] dark:placeholder:text-[#64748B] dark:focus:bg-[#121826] ${
-                        passwordsMismatch
-                          ? 'border-[#DC2626] focus:border-[#DC2626] focus:ring-[#DC2626]/20 dark:border-[#EF4444] dark:focus:border-[#EF4444] dark:focus:ring-[#EF4444]/20'
-                          : passwordsMatch
-                            ? 'border-[#16A34A] focus:border-[#16A34A] focus:ring-[#16A34A]/20 dark:border-[#22C55E] dark:focus:border-[#22C55E] dark:focus:ring-[#22C55E]/20'
-                            : 'border-[#E2E8F0] focus:border-[#2563EB] focus:ring-[#2563EB]/20 dark:border-[#1E293B] dark:focus:border-[#3B82F6] dark:focus:ring-[#3B82F6]/25'
-                      }`}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowConfirm((s) => !s)}
-                      aria-label={showConfirm ? 'Hide confirmation password' : 'Show confirmation password'}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 cursor-pointer rounded p-1 text-[#475569] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:text-[#F1F5F9]"
-                    >
-                      {showConfirm ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                    </button>
-                  </div>
-                  {passwordsMatch ? (
-                    <p className="mt-1.5 flex items-center gap-1 text-[11px] font-medium text-[#16A34A] dark:text-[#22C55E]">
-                      <Check className="h-3.5 w-3.5" />
-                      Passwords match
-                    </p>
-                  ) : passwordsMismatch ? (
-                    <p className="mt-1.5 text-[11px] font-medium text-[#DC2626] dark:text-[#EF4444]">
-                      Passwords do not match
-                    </p>
-                  ) : null}
-                </div>
-              ) : (
-                <div className="flex items-center gap-2 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-xs text-[#475569] dark:border-[#1E293B] dark:bg-[#090D16]/70 dark:text-[#94A3B8]">
-                  <ShieldCheck className="h-4 w-4 shrink-0 text-[#16A34A] dark:text-[#22C55E]" />
-                  <span>Remembered login · Stays signed in until logout in Settings</span>
-                </div>
-              )}
-
-              <button
-                type="submit"
-                disabled={busy || googleBusy}
-                className="mt-1 flex h-11 w-full cursor-pointer items-center justify-center rounded-lg bg-[#2563EB] text-sm font-semibold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-[#1D4ED8] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0 dark:bg-[#3B82F6] dark:hover:bg-[#2563EB]"
-              >
-                {busy
-                  ? mode === 'signup'
-                    ? 'Creating account…'
-                    : 'Signing in…'
-                  : mode === 'signup'
-                    ? 'Create account & launch'
-                    : 'Sign in to workspace'}
-              </button>
-            </form>
-
-            <div className="my-5 flex items-center gap-3 text-xs text-[#475569] dark:text-[#94A3B8]">
-              <div className="h-px flex-1 bg-[#E2E8F0] dark:bg-[#1E293B]" />
-              <span>or</span>
-              <div className="h-px flex-1 bg-[#E2E8F0] dark:bg-[#1E293B]" />
-            </div>
-
-            {/* Official Google Sign-In Material Button */}
             <button
-              type="button"
-              className="gsi-material-button"
-              onClick={() => void handleGoogleSignIn()}
-              disabled={googleBusy || busy}
+              type="submit"
+              disabled={busy || googleBusy}
+              className="mt-2 flex h-12 w-full cursor-pointer items-center justify-center rounded-2xl border border-black/15 bg-black/[0.06] text-xs font-bold uppercase tracking-[0.18em] text-[#09090B] transition-all hover:bg-[#09090B] hover:text-white active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/15 dark:bg-white/[0.07] dark:text-white dark:hover:bg-white dark:hover:text-[#09090B]"
             >
-              <div className="gsi-material-button-content-wrapper">
-                <div className="gsi-material-button-icon">
-                  <svg
-                    version="1.1"
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 48 48"
-                    style={{display: 'block'}}
-                  >
-                    <path
-                      fill="#EA4335"
-                      d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
-                    />
-                    <path
-                      fill="#4285F4"
-                      d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"
-                    />
-                    <path
-                      fill="#FBBC05"
-                      d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"
-                    />
-                    <path
-                      fill="#34A853"
-                      d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
-                    />
-                    <path fill="none" d="M0 0h48v48H0z" />
-                  </svg>
-                </div>
-                <span>{googleBusy ? 'Connecting to Google...' : 'Sign in with Google'}</span>
-              </div>
+              {busy
+                ? mode === 'signup'
+                  ? 'Creating Your Dech…'
+                  : 'Signing In…'
+                : mode === 'signup'
+                  ? 'Create Your Dech'
+                  : 'Sign In'}
             </button>
+          </form>
 
-            <p className="mt-5 text-center text-xs text-[#475569] dark:text-[#94A3B8]">
-              {mode === 'signin' ? (
-                <>
-                  New here?{' '}
-                  <button
-                    type="button"
-                    onClick={() => switchMode('signup')}
-                    className="cursor-pointer font-semibold text-[#2563EB] hover:underline dark:text-[#3B82F6]"
-                  >
-                    Create an account
-                  </button>
-                </>
-              ) : (
-                <>
-                  Already have an account?{' '}
-                  <button
-                    type="button"
-                    onClick={() => switchMode('signin')}
-                    className="cursor-pointer font-semibold text-[#2563EB] hover:underline dark:text-[#3B82F6]"
-                  >
-                    Sign in
-                  </button>
-                </>
-              )}
-            </p>
-          </div>
-        </section>
+          <p className="mt-7 text-center text-xs text-[#09090B]/50 dark:text-white/40">
+            {mode === 'signin' ? (
+              <>
+                Don&apos;t have an account?{' '}
+                <button
+                  type="button"
+                  onClick={() => switchMode('signup')}
+                  className="cursor-pointer font-semibold text-[#09090B] underline-offset-4 hover:underline dark:text-white"
+                >
+                  Create Your Dech
+                </button>
+              </>
+            ) : (
+              <>
+                Already have an account?{' '}
+                <button
+                  type="button"
+                  onClick={() => switchMode('signin')}
+                  className="cursor-pointer font-semibold text-[#09090B] underline-offset-4 hover:underline dark:text-white"
+                >
+                  Sign In
+                </button>
+              </>
+            )}
+          </p>
+        </div>
       </main>
 
-      <footer className="relative z-10 mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2 text-xs text-[#475569] dark:text-[#94A3B8]">
-        <span>Day-to-Dech · Private workspace</span>
-        <span>Credentials saved securely on server · Stay signed in until logout in Settings</span>
+      {/* Quiet bottom links */}
+      <footer className="relative z-10 flex items-center justify-center gap-6 text-[10px] font-medium uppercase tracking-[0.2em] text-[#09090B]/35 dark:text-white/30">
+        <span>Terms</span>
+        <span aria-hidden="true">·</span>
+        <span>Privacy</span>
+        <span aria-hidden="true">·</span>
+        <span>Secure Workspace</span>
       </footer>
     </div>
   );

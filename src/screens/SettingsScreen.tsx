@@ -62,31 +62,31 @@ export function SettingsScreen() {
 
       <Card>
         <SectionTitle title="Account & encrypted backup" />
-        <dl className="mb-5 divide-y divide-[#E2E8F0] text-sm dark:divide-[#1E293B]">
+        <dl className="mb-5 divide-y divide-[#E4E4E7] text-sm dark:divide-[#222228]">
           <div className="flex justify-between gap-4 py-2.5">
-            <dt className="text-[#475569] dark:text-[#94A3B8]">Signed-in account</dt>
-            <dd className="font-medium text-[#0F172A] dark:text-[#F1F5F9]">
+            <dt className="text-[#52525B] dark:text-[#A1A1AA]">Signed-in account</dt>
+            <dd className="font-medium text-[#09090B] dark:text-[#E4E4E7]">
               {session?.user.name}
               {session?.user.email ? ` · ${session.user.email}` : ''}
             </dd>
           </div>
           <div className="flex justify-between gap-4 py-2.5">
-            <dt className="text-[#475569] dark:text-[#94A3B8]">Sign-in method</dt>
-            <dd className="font-medium text-[#0F172A] dark:text-[#F1F5F9]">
+            <dt className="text-[#52525B] dark:text-[#A1A1AA]">Sign-in method</dt>
+            <dd className="font-medium text-[#09090B] dark:text-[#E4E4E7]">
               {session?.user.authProvider === 'password'
                 ? 'Account name & password'
                 : 'Google Account'}
             </dd>
           </div>
           <div className="flex justify-between gap-4 py-2.5">
-            <dt className="text-[#475569] dark:text-[#94A3B8]">Stay signed in</dt>
-            <dd className="font-medium text-[#0F172A] dark:text-[#F1F5F9]">
+            <dt className="text-[#52525B] dark:text-[#A1A1AA]">Stay signed in</dt>
+            <dd className="font-medium text-[#09090B] dark:text-[#E4E4E7]">
               Kept until you sign out here
             </dd>
           </div>
           <div className="flex justify-between gap-4 py-2.5">
-            <dt className="text-[#475569] dark:text-[#94A3B8]">Last backup</dt>
-            <dd className="font-mono-num text-xs font-medium text-[#0F172A] dark:text-[#F1F5F9]">
+            <dt className="text-[#52525B] dark:text-[#A1A1AA]">Last backup</dt>
+            <dd className="font-mono-num text-xs font-medium text-[#09090B] dark:text-[#E4E4E7]">
               {state.lastBackup
                 ? `${state.lastBackup.checksum.slice(0, 8)} · ${state.lastBackup.sizeBytes} bytes`
                 : 'None yet'}
@@ -147,9 +147,9 @@ export function SettingsScreen() {
             <Button
               tone="secondary"
               size="sm"
-              onClick={() => window.dispatchEvent(new CustomEvent('dtd:preview-loader'))}
+              onClick={() => window.dispatchEvent(new CustomEvent('dtd:open-day-to-dech'))}
             >
-              Preview loader
+              Day-2-Dech
             </Button>
           </div>
         </Card>
@@ -157,12 +157,12 @@ export function SettingsScreen() {
         <Card>
           <SectionTitle title="Quiet hours" />
           <div className="flex flex-wrap items-center gap-3 text-sm">
-            <label className="flex cursor-pointer items-center gap-2 font-medium text-[#0F172A] dark:text-[#F1F5F9]">
+            <label className="flex cursor-pointer items-center gap-2 font-medium text-[#09090B] dark:text-[#E4E4E7]">
               <input
                 type="checkbox"
                 checked={state.quietHours.enabled}
                 onChange={(e) => setQuietHours({enabled: e.target.checked})}
-                className="accent-[#2563EB]"
+                className="accent-[#09090B]"
               />
               Enabled
             </label>
@@ -170,14 +170,14 @@ export function SettingsScreen() {
               type="time"
               value={state.quietHours.start}
               onChange={(e) => setQuietHours({start: e.target.value})}
-              className="font-mono-num h-9 rounded-lg border border-[#CBD5E1] bg-white px-2.5 text-xs text-[#0F172A] dark:border-[#334155] dark:bg-[#090D16] dark:text-[#F1F5F9]"
+              className="font-mono-num h-9 rounded-lg border border-[#D4D4D8] bg-white px-2.5 text-xs text-[#09090B] dark:border-[#32323A] dark:bg-[#09090B] dark:text-[#E4E4E7]"
             />
-            <span className="text-xs text-[#475569]">to</span>
+            <span className="text-xs text-[#52525B]">to</span>
             <input
               type="time"
               value={state.quietHours.end}
               onChange={(e) => setQuietHours({end: e.target.value})}
-              className="font-mono-num h-9 rounded-lg border border-[#CBD5E1] bg-white px-2.5 text-xs text-[#0F172A] dark:border-[#334155] dark:bg-[#090D16] dark:text-[#F1F5F9]"
+              className="font-mono-num h-9 rounded-lg border border-[#D4D4D8] bg-white px-2.5 text-xs text-[#09090B] dark:border-[#32323A] dark:bg-[#09090B] dark:text-[#E4E4E7]"
             />
           </div>
         </Card>
@@ -201,7 +201,7 @@ export function SettingsScreen() {
               value={curPin}
               onChange={(e) => setCurPin(e.target.value)}
               placeholder="Current PIN (default 2468)"
-              className="font-mono-num h-10 w-full rounded-lg border border-[#CBD5E1] bg-white px-3.5 text-sm text-[#0F172A] dark:border-[#334155] dark:bg-[#090D16] dark:text-[#F1F5F9]"
+              className="font-mono-num h-10 w-full rounded-lg border border-[#D4D4D8] bg-white px-3.5 text-sm text-[#09090B] dark:border-[#32323A] dark:bg-[#09090B] dark:text-[#E4E4E7]"
             />
             <input
               type="password"
@@ -209,7 +209,7 @@ export function SettingsScreen() {
               value={nextPin}
               onChange={(e) => setNextPin(e.target.value)}
               placeholder="New PIN (4 to 8 digits)"
-              className="font-mono-num h-10 w-full rounded-lg border border-[#CBD5E1] bg-white px-3.5 text-sm text-[#0F172A] dark:border-[#334155] dark:bg-[#090D16] dark:text-[#F1F5F9]"
+              className="font-mono-num h-10 w-full rounded-lg border border-[#D4D4D8] bg-white px-3.5 text-sm text-[#09090B] dark:border-[#32323A] dark:bg-[#09090B] dark:text-[#E4E4E7]"
             />
             <Button type="submit" tone="primary" size="sm">
               Update PIN
@@ -219,23 +219,23 @@ export function SettingsScreen() {
 
         <Card>
           <SectionTitle title="Trusted contacts" />
-          <div className="mb-4 divide-y divide-[#E2E8F0] text-sm dark:divide-[#1E293B]">
+          <div className="mb-4 divide-y divide-[#E4E4E7] text-sm dark:divide-[#222228]">
             {state.contacts.map((c) => (
               <div key={c.id} className="flex items-center justify-between gap-2 py-2.5 first:pt-0">
                 <div className="min-w-0">
-                  <div className="truncate font-medium text-[#0F172A] dark:text-[#F1F5F9]">
+                  <div className="truncate font-medium text-[#09090B] dark:text-[#E4E4E7]">
                     {c.name}{' '}
-                    <span className="font-normal text-[#475569] dark:text-[#94A3B8]">
+                    <span className="font-normal text-[#52525B] dark:text-[#A1A1AA]">
                       ({c.relation})
                     </span>
                   </div>
-                  <div className="truncate text-xs text-[#475569] dark:text-[#94A3B8]">{c.email}</div>
+                  <div className="truncate text-xs text-[#52525B] dark:text-[#A1A1AA]">{c.email}</div>
                 </div>
                 <button
                   type="button"
                   onClick={() => removeContact(c.id)}
                   aria-label={`Remove ${c.name}`}
-                  className="cursor-pointer rounded p-1 text-[#475569] hover:text-[#DC2626] dark:text-[#94A3B8] dark:hover:text-[#EF4444]"
+                  className="cursor-pointer rounded p-1 text-[#52525B] hover:text-[#DC2626] dark:text-[#A1A1AA] dark:hover:text-[#EF4444]"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
@@ -248,21 +248,21 @@ export function SettingsScreen() {
               value={cName}
               onChange={(e) => setCName(e.target.value)}
               placeholder="Name"
-              className="h-9 rounded-lg border border-[#CBD5E1] bg-white px-3 text-xs text-[#0F172A] dark:border-[#334155] dark:bg-[#090D16] dark:text-[#F1F5F9]"
+              className="h-9 rounded-lg border border-[#D4D4D8] bg-white px-3 text-xs text-[#09090B] dark:border-[#32323A] dark:bg-[#09090B] dark:text-[#E4E4E7]"
             />
             <input
               type="text"
               value={cRel}
               onChange={(e) => setCRel(e.target.value)}
               placeholder="Relation"
-              className="h-9 rounded-lg border border-[#CBD5E1] bg-white px-3 text-xs text-[#0F172A] dark:border-[#334155] dark:bg-[#090D16] dark:text-[#F1F5F9]"
+              className="h-9 rounded-lg border border-[#D4D4D8] bg-white px-3 text-xs text-[#09090B] dark:border-[#32323A] dark:bg-[#09090B] dark:text-[#E4E4E7]"
             />
             <input
               type="email"
               value={cEmail}
               onChange={(e) => setCEmail(e.target.value)}
               placeholder="Email"
-              className="h-9 rounded-lg border border-[#CBD5E1] bg-white px-3 text-xs text-[#0F172A] dark:border-[#334155] dark:bg-[#090D16] dark:text-[#F1F5F9]"
+              className="h-9 rounded-lg border border-[#D4D4D8] bg-white px-3 text-xs text-[#09090B] dark:border-[#32323A] dark:bg-[#09090B] dark:text-[#E4E4E7]"
             />
             <Button type="submit" tone="secondary" size="sm" className="sm:col-span-3">
               Add contact

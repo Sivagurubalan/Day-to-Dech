@@ -66,7 +66,7 @@ export function FollowedTopicsPanel({interests, onSave}: FollowedTopicsPanelProp
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
       <Card>
         <SectionTitle title="Followed topics" />
-        <p className="mb-3 text-xs text-[#475569] dark:text-[#94A3B8]">
+        <p className="mb-3 text-xs text-[#52525B] dark:text-[#A1A1AA]">
           Track subjects, organizations, or events to boost them in your recommendations.
         </p>
         <form onSubmit={addTopic} className="mb-4 flex gap-2">
@@ -75,7 +75,7 @@ export function FollowedTopicsPanel({interests, onSave}: FollowedTopicsPanelProp
             value={topicInput}
             onChange={(e) => setTopicInput(e.target.value)}
             placeholder="e.g., ISRO, AI regulation, Chennai Metro"
-            className="h-9 flex-1 rounded-lg border border-[#CBD5E1] bg-[#FFFFFF] px-3 text-sm text-[#0F172A] dark:border-[#334155] dark:bg-[#090D16] dark:text-[#F1F5F9]"
+            className="h-9 flex-1 rounded-lg border border-[#D4D4D8] bg-[#FFFFFF] px-3 text-sm text-[#09090B] dark:border-[#32323A] dark:bg-[#09090B] dark:text-[#E4E4E7]"
           />
           <Button type="submit" tone="primary" size="sm">
             <Plus className="h-3.5 w-3.5" />
@@ -83,7 +83,7 @@ export function FollowedTopicsPanel({interests, onSave}: FollowedTopicsPanelProp
           </Button>
         </form>
         {interests.followedTopics.length === 0 ? (
-          <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
+          <p className="text-xs text-[#71717A] dark:text-[#A1A1AA]">
             No topics followed yet. Add a topic above to personalize your feed.
           </p>
         ) : (
@@ -91,7 +91,7 @@ export function FollowedTopicsPanel({interests, onSave}: FollowedTopicsPanelProp
             {interests.followedTopics.map((t) => (
               <span
                 key={t}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1 text-xs font-medium text-[#0F172A] dark:border-[#1E293B] dark:bg-[#090D16] dark:text-[#F1F5F9]"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#E4E4E7] bg-[#F4F4F5] px-2.5 py-1 text-xs font-medium text-[#09090B] dark:border-[#222228] dark:bg-[#09090B] dark:text-[#E4E4E7]"
               >
                 {t}
                 <button
@@ -103,7 +103,7 @@ export function FollowedTopicsPanel({interests, onSave}: FollowedTopicsPanelProp
                     })
                   }
                   aria-label={`Unfollow ${t}`}
-                  className="cursor-pointer text-[#64748B] hover:text-[#DC2626] dark:hover:text-[#EF4444]"
+                  className="cursor-pointer text-[#71717A] hover:text-[#DC2626] dark:hover:text-[#EF4444]"
                 >
                   <X className="h-3 w-3" />
                 </button>
@@ -115,7 +115,7 @@ export function FollowedTopicsPanel({interests, onSave}: FollowedTopicsPanelProp
 
       <Card>
         <SectionTitle title="Followed locations" />
-        <p className="mb-3 text-xs text-[#475569] dark:text-[#94A3B8]">
+        <p className="mb-3 text-xs text-[#52525B] dark:text-[#A1A1AA]">
           Receive recommendations for additional cities, districts, or states beyond your 100 km radius.
         </p>
         <form onSubmit={addLoc} className="mb-4 flex gap-2">
@@ -124,7 +124,7 @@ export function FollowedTopicsPanel({interests, onSave}: FollowedTopicsPanelProp
             value={locInput}
             onChange={(e) => setLocInput(e.target.value)}
             placeholder="e.g., Madurai, Bengaluru, London"
-            className="h-9 flex-1 rounded-lg border border-[#CBD5E1] bg-[#FFFFFF] px-3 text-sm text-[#0F172A] dark:border-[#334155] dark:bg-[#090D16] dark:text-[#F1F5F9]"
+            className="h-9 flex-1 rounded-lg border border-[#D4D4D8] bg-[#FFFFFF] px-3 text-sm text-[#09090B] dark:border-[#32323A] dark:bg-[#09090B] dark:text-[#E4E4E7]"
           />
           <Button type="submit" tone="primary" size="sm">
             <Plus className="h-3.5 w-3.5" />
@@ -132,7 +132,7 @@ export function FollowedTopicsPanel({interests, onSave}: FollowedTopicsPanelProp
           </Button>
         </form>
         {interests.followedLocations.length === 0 ? (
-          <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
+          <p className="text-xs text-[#71717A] dark:text-[#A1A1AA]">
             No extra locations followed yet.
           </p>
         ) : (
@@ -140,7 +140,7 @@ export function FollowedTopicsPanel({interests, onSave}: FollowedTopicsPanelProp
             {interests.followedLocations.map((loc) => (
               <span
                 key={loc}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#0D9488]/30 bg-[#F0FDFA] px-2.5 py-1 text-xs font-medium text-[#0D9488] dark:border-[#14B8A6]/35 dark:bg-[#14B8A6]/15 dark:text-[#14B8A6]"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#27272A]/30 bg-[#F4F4F5] px-2.5 py-1 text-xs font-medium text-[#27272A] dark:border-[#E4E4E7]/35 dark:bg-white/15 dark:text-[#E4E4E7]"
               >
                 <MapPin className="h-3 w-3" />
                 {loc}
@@ -228,12 +228,12 @@ export function NotificationsPanel({
           }
         />
         {notifications.length === 0 ? (
-          <p className="py-10 text-center text-sm text-[#475569] dark:text-[#94A3B8]">
+          <p className="py-10 text-center text-sm text-[#52525B] dark:text-[#A1A1AA]">
             No news alerts yet. High-importance local, breaking, weather, and followed-topic updates
             will appear here without repeating duplicates.
           </p>
         ) : (
-          <div className="divide-y divide-[#E2E8F0] dark:divide-[#1E293B]">
+          <div className="divide-y divide-[#E4E4E7] dark:divide-[#222228]">
             {notifications.map((n) => (
               <div
                 key={n.id}
@@ -243,20 +243,20 @@ export function NotificationsPanel({
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2">
                     {!n.read ? (
-                      <span className="h-2 w-2 shrink-0 rounded-full bg-[#2563EB] dark:bg-[#3B82F6]" />
+                      <span className="h-2 w-2 shrink-0 rounded-full bg-[#09090B] dark:bg-white" />
                     ) : null}
-                    <span className="text-sm font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+                    <span className="text-sm font-semibold text-[#09090B] dark:text-[#E4E4E7]">
                       {n.title}
                     </span>
                   </div>
-                  <span className="shrink-0 text-[11px] font-medium capitalize text-[#0D9488] dark:text-[#14B8A6]">
+                  <span className="shrink-0 text-[11px] font-medium capitalize text-[#27272A] dark:text-[#E4E4E7]">
                     {n.kind}
                   </span>
                 </div>
-                <p className="mt-1 text-xs leading-relaxed text-[#475569] dark:text-[#94A3B8]">
+                <p className="mt-1 text-xs leading-relaxed text-[#52525B] dark:text-[#A1A1AA]">
                   {n.body}
                 </p>
-                <div className="mt-1.5 flex items-center justify-between text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+                <div className="mt-1.5 flex items-center justify-between text-[11px] text-[#71717A] dark:text-[#A1A1AA]">
                   <span>{formatRelativeTime(n.createdAt)}</span>
                   {n.articleUrl ? (
                     <a
@@ -264,7 +264,7 @@ export function NotificationsPanel({
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={(e) => e.stopPropagation()}
-                      className="inline-flex items-center gap-1 font-medium text-[#2563EB] hover:underline dark:text-[#3B82F6]"
+                      className="inline-flex items-center gap-1 font-medium text-[#09090B] hover:underline dark:text-white"
                     >
                       Open source
                       <ExternalLink className="h-3 w-3" />
@@ -280,16 +280,16 @@ export function NotificationsPanel({
       <Card className="lg:col-span-5">
         <SectionTitle title="Alert preferences" />
         <div className="space-y-4">
-          <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 dark:border-[#1E293B] dark:bg-[#090D16]">
+          <div className="rounded-xl border border-[#E4E4E7] bg-[#F4F4F5] p-3.5 dark:border-[#222228] dark:bg-[#09090B]">
             <div className="flex items-center justify-between gap-2">
-              <div className="text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+              <div className="text-xs font-semibold text-[#09090B] dark:text-[#E4E4E7]">
                 Browser notifications
               </div>
-              <span className="text-[11px] capitalize text-[#475569] dark:text-[#94A3B8]">
+              <span className="text-[11px] capitalize text-[#52525B] dark:text-[#A1A1AA]">
                 {browserPerm}
               </span>
             </div>
-            <p className="mt-1 text-xs text-[#475569] dark:text-[#94A3B8]">
+            <p className="mt-1 text-xs text-[#52525B] dark:text-[#A1A1AA]">
               Requested separately and only when you opt in below.
             </p>
             <div className="mt-3">
@@ -312,7 +312,7 @@ export function NotificationsPanel({
           </div>
 
           <div>
-            <p className="mb-2 text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+            <p className="mb-2 text-xs font-semibold text-[#09090B] dark:text-[#E4E4E7]">
               Alert frequency
             </p>
             <div className="flex flex-wrap gap-1.5">
@@ -336,7 +336,7 @@ export function NotificationsPanel({
           </div>
 
           <div>
-            <p className="mb-2 text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+            <p className="mb-2 text-xs font-semibold text-[#09090B] dark:text-[#E4E4E7]">
               Alert categories
             </p>
             <div className="space-y-2">
@@ -345,19 +345,19 @@ export function NotificationsPanel({
                 return (
                   <label
                     key={k.key}
-                    className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-[#E2E8F0] p-2.5 text-xs dark:border-[#1E293B]"
+                    className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-[#E4E4E7] p-2.5 text-xs dark:border-[#222228]"
                   >
                     <input
                       type="checkbox"
                       checked={active}
                       onChange={() => toggleKind(k.key)}
-                      className="mt-0.5 accent-[#2563EB]"
+                      className="mt-0.5 accent-[#09090B]"
                     />
                     <span>
-                      <span className="block font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+                      <span className="block font-semibold text-[#09090B] dark:text-[#E4E4E7]">
                         {k.label}
                       </span>
-                      <span className="text-[#475569] dark:text-[#94A3B8]">{k.desc}</span>
+                      <span className="text-[#52525B] dark:text-[#A1A1AA]">{k.desc}</span>
                     </span>
                   </label>
                 );
@@ -411,39 +411,39 @@ export function LocationSettingsPanel({
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
       <Card>
         <SectionTitle title="Active location & GPS consent" />
-        <dl className="mb-4 divide-y divide-[#E2E8F0] text-xs dark:divide-[#1E293B]">
+        <dl className="mb-4 divide-y divide-[#E4E4E7] text-xs dark:divide-[#222228]">
           <div className="flex justify-between gap-4 py-2.5">
-            <dt className="text-[#475569] dark:text-[#94A3B8]">Mode</dt>
-            <dd className="font-semibold capitalize text-[#0F172A] dark:text-[#F1F5F9]">
+            <dt className="text-[#52525B] dark:text-[#A1A1AA]">Mode</dt>
+            <dd className="font-semibold capitalize text-[#09090B] dark:text-[#E4E4E7]">
               {prefs.mode === 'gps' ? 'Consented GPS' : prefs.mode === 'manual' ? 'Manual selection' : 'Not set'}
             </dd>
           </div>
           <div className="flex justify-between gap-4 py-2.5">
-            <dt className="text-[#475569] dark:text-[#94A3B8]">Location</dt>
-            <dd className="text-right font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+            <dt className="text-[#52525B] dark:text-[#A1A1AA]">Location</dt>
+            <dd className="text-right font-semibold text-[#09090B] dark:text-[#E4E4E7]">
               {[prefs.city, prefs.district, prefs.state, prefs.country]
                 .filter((v, i, arr) => Boolean(v) && arr.indexOf(v) === i)
                 .join(', ') || 'None selected'}
             </dd>
           </div>
           <div className="flex justify-between gap-4 py-2.5">
-            <dt className="text-[#475569] dark:text-[#94A3B8]">Coordinates</dt>
-            <dd className="font-mono-num text-[#0F172A] dark:text-[#F1F5F9]">
+            <dt className="text-[#52525B] dark:text-[#A1A1AA]">Coordinates</dt>
+            <dd className="font-mono-num text-[#09090B] dark:text-[#E4E4E7]">
               {typeof prefs.latitude === 'number' && typeof prefs.longitude === 'number'
                 ? `${prefs.latitude.toFixed(4)}, ${prefs.longitude.toFixed(4)}`
                 : '—'}
             </dd>
           </div>
           <div className="flex justify-between gap-4 py-2.5">
-            <dt className="text-[#475569] dark:text-[#94A3B8]">Nearby radius</dt>
-            <dd className="font-mono-num font-semibold text-[#2563EB] dark:text-[#3B82F6]">
+            <dt className="text-[#52525B] dark:text-[#A1A1AA]">Nearby radius</dt>
+            <dd className="font-mono-num font-semibold text-[#09090B] dark:text-white">
               {prefs.radiusKm} km
             </dd>
           </div>
         </dl>
 
         <div className="mb-4">
-          <p className="mb-2 text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+          <p className="mb-2 text-xs font-semibold text-[#09090B] dark:text-[#E4E4E7]">
             Discovery radius
           </p>
           <div className="flex flex-wrap gap-1.5">
@@ -489,7 +489,7 @@ export function LocationSettingsPanel({
           ) : null}
         </div>
 
-        <div className="mt-4 flex items-start gap-2 rounded-lg bg-[#F8FAFC] p-3 text-xs text-[#475569] dark:bg-[#090D16] dark:text-[#94A3B8]">
+        <div className="mt-4 flex items-start gap-2 rounded-lg bg-[#F4F4F5] p-3 text-xs text-[#52525B] dark:bg-[#09090B] dark:text-[#A1A1AA]">
           <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#16A34A] dark:text-[#22C55E]" />
           <span>
             GPS is never forced. Revoking location deletes your saved coordinates immediately while
@@ -500,7 +500,7 @@ export function LocationSettingsPanel({
 
       <Card>
         <SectionTitle title="Manual location selection" />
-        <p className="mb-3 text-xs text-[#475569] dark:text-[#94A3B8]">
+        <p className="mb-3 text-xs text-[#52525B] dark:text-[#A1A1AA]">
           Choose any city, district, state, or country when GPS is unavailable or declined.
         </p>
         <form onSubmit={handleSearch} className="flex gap-2">
@@ -509,7 +509,7 @@ export function LocationSettingsPanel({
             value={searchQ}
             onChange={(e) => setSearchQ(e.target.value)}
             placeholder="e.g., Chennai, Coimbatore, Tokyo, London"
-            className="h-10 flex-1 rounded-lg border border-[#CBD5E1] bg-[#FFFFFF] px-3 text-sm text-[#0F172A] dark:border-[#334155] dark:bg-[#090D16] dark:text-[#F1F5F9]"
+            className="h-10 flex-1 rounded-lg border border-[#D4D4D8] bg-[#FFFFFF] px-3 text-sm text-[#09090B] dark:border-[#32323A] dark:bg-[#09090B] dark:text-[#E4E4E7]"
           />
           <Button type="submit" tone="primary" size="sm" disabled={searching}>
             <Search className="h-3.5 w-3.5" />
@@ -517,7 +517,7 @@ export function LocationSettingsPanel({
           </Button>
         </form>
         {results.length > 0 ? (
-          <div className="mt-3 divide-y divide-[#E2E8F0] rounded-xl border border-[#E2E8F0] dark:divide-[#1E293B] dark:border-[#1E293B]">
+          <div className="mt-3 divide-y divide-[#E4E4E7] rounded-xl border border-[#E4E4E7] dark:divide-[#222228] dark:border-[#222228]">
             {results.map((r) => (
               <button
                 key={`${r.label}-${r.latitude}`}
@@ -527,10 +527,10 @@ export function LocationSettingsPanel({
                   setResults([]);
                   setSearchQ('');
                 }}
-                className="flex w-full cursor-pointer items-center justify-between gap-2 px-3 py-2.5 text-left text-xs hover:bg-[#EFF6FF] dark:hover:bg-[#3B82F6]/15"
+                className="flex w-full cursor-pointer items-center justify-between gap-2 px-3 py-2.5 text-left text-xs hover:bg-[#F4F4F5] dark:hover:bg-white/15"
               >
-                <span className="font-semibold text-[#0F172A] dark:text-[#F1F5F9]">{r.label}</span>
-                <span className="font-mono-num shrink-0 text-[10px] text-[#64748B] dark:text-[#94A3B8]">
+                <span className="font-semibold text-[#09090B] dark:text-[#E4E4E7]">{r.label}</span>
+                <span className="font-mono-num shrink-0 text-[10px] text-[#71717A] dark:text-[#A1A1AA]">
                   {r.latitude.toFixed(2)}, {r.longitude.toFixed(2)}
                 </span>
               </button>
@@ -571,7 +571,7 @@ export function PersonalizationPanel({
     <div className="space-y-6">
       <Card>
         <SectionTitle title="Preferred news categories" />
-        <p className="mb-3 text-xs text-[#475569] dark:text-[#94A3B8]">
+        <p className="mb-3 text-xs text-[#52525B] dark:text-[#A1A1AA]">
           Select categories you want prioritized in your Home and Recommended feeds.
         </p>
         <div className="flex flex-wrap gap-2">
@@ -618,18 +618,18 @@ export function PersonalizationPanel({
           }
         />
         {searchHistory.length === 0 ? (
-          <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
+          <p className="text-xs text-[#52525B] dark:text-[#A1A1AA]">
             No search history stored. Your searches help personalize recommendations only when kept here.
           </p>
         ) : (
-          <div className="divide-y divide-[#E2E8F0] dark:divide-[#1E293B]">
+          <div className="divide-y divide-[#E4E4E7] dark:divide-[#222228]">
             {searchHistory.map((h) => (
               <div key={h.id} className="flex items-center justify-between gap-3 py-2.5 text-xs">
                 <div className="min-w-0">
-                  <span className="font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+                  <span className="font-semibold text-[#09090B] dark:text-[#E4E4E7]">
                     {h.queryText}
                   </span>
-                  <span className="ml-2 text-[#64748B] capitalize dark:text-[#94A3B8]">
+                  <span className="ml-2 text-[#71717A] capitalize dark:text-[#A1A1AA]">
                     {h.scope} · {formatRelativeTime(h.createdAt)}
                   </span>
                 </div>
@@ -637,7 +637,7 @@ export function PersonalizationPanel({
                   type="button"
                   onClick={() => void onDeleteHistoryItem(h.id)}
                   aria-label={`Delete search "${h.queryText}"`}
-                  className="cursor-pointer rounded p-1 text-[#64748B] hover:text-[#DC2626] dark:hover:text-[#EF4444]"
+                  className="cursor-pointer rounded p-1 text-[#71717A] hover:text-[#DC2626] dark:hover:text-[#EF4444]"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>

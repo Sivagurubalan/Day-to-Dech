@@ -40,15 +40,15 @@ export function HabitsScreen() {
                   const hid = quickLog(cat);
                   showToast(`Logged ${meta.label}`, () => undoHabitLog(hid));
                 }}
-                className="flex cursor-pointer items-center justify-between rounded-lg border border-[#E2E8F0] bg-white p-3.5 text-left transition-colors hover:border-[#64748B] hover:bg-[#F8FAFC] dark:border-[#1E293B] dark:bg-[#121826] dark:hover:border-[#3B82F6]/70 dark:hover:bg-[#182235]"
+                className="flex cursor-pointer items-center justify-between rounded-lg border border-[#E4E4E7] bg-white p-3.5 text-left transition-colors hover:border-[#71717A] hover:bg-[#F4F4F5] dark:border-[#222228] dark:bg-[#0E0E11] dark:hover:border-[#FFFFFF]/70 dark:hover:bg-[#16161A]"
               >
                 <span className="flex items-center gap-2.5 min-w-0">
-                  <Icon className="h-4 w-4 shrink-0 text-[#475569] dark:text-[#94A3B8]" />
-                  <span className="truncate text-sm font-medium text-[#0F172A] dark:text-[#F1F5F9]">
+                  <Icon className="h-4 w-4 shrink-0 text-[#52525B] dark:text-[#A1A1AA]" />
+                  <span className="truncate text-sm font-medium text-[#09090B] dark:text-[#E4E4E7]">
                     {meta.label}
                   </span>
                 </span>
-                <span className="font-mono-num text-xs font-semibold text-[#475569] dark:text-[#94A3B8]">
+                <span className="font-mono-num text-xs font-semibold text-[#52525B] dark:text-[#A1A1AA]">
                   {count}
                 </span>
               </button>
@@ -75,7 +75,7 @@ export function HabitsScreen() {
           value={noteBody}
           onChange={(e) => setDraft('habitNoteBody', e.target.value)}
           placeholder="Write a reflection or daily note..."
-          className="w-full resize-none rounded-lg border border-[#CBD5E1] bg-white px-3.5 py-2.5 text-sm text-[#0F172A] placeholder:text-[#64748B] focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/25 dark:border-[#334155] dark:bg-[#090D16] dark:text-[#F1F5F9]"
+          className="w-full resize-none rounded-lg border border-[#D4D4D8] bg-white px-3.5 py-2.5 text-sm text-[#09090B] placeholder:text-[#71717A] focus:border-[#09090B] focus:outline-none focus:ring-2 focus:ring-[#09090B]/25 dark:border-[#32323A] dark:bg-[#09090B] dark:text-[#E4E4E7]"
         />
         <div className="mt-3 flex justify-end">
           <Button tone="primary" size="sm" onClick={handleSaveNote} disabled={!noteBody.trim()}>
@@ -88,12 +88,12 @@ export function HabitsScreen() {
         <Card>
           <SectionTitle title={`Saved notes (${state.notes.length})`} />
           {state.notes.length === 0 ? (
-            <p className="text-sm text-[#475569] dark:text-[#94A3B8]">No notes saved yet.</p>
+            <p className="text-sm text-[#52525B] dark:text-[#A1A1AA]">No notes saved yet.</p>
           ) : (
-            <div className="max-h-[320px] divide-y divide-[#E2E8F0] overflow-y-auto dark:divide-[#1E293B]">
+            <div className="max-h-[320px] divide-y divide-[#E4E4E7] overflow-y-auto dark:divide-[#222228]">
               {state.notes.map((n) => (
                 <div key={n.id} className="py-3 first:pt-0 last:pb-0">
-                  <div className="text-xs text-[#475569] dark:text-[#94A3B8]">
+                  <div className="text-xs text-[#52525B] dark:text-[#A1A1AA]">
                     {CATEGORY_META[n.category].label} ·{' '}
                     <span className="font-mono-num">
                       {new Date(n.at).toLocaleString([], {
@@ -104,7 +104,7 @@ export function HabitsScreen() {
                       })}
                     </span>
                   </div>
-                  <p className="mt-1 text-sm text-[#0F172A] dark:text-[#F1F5F9]">{n.body}</p>
+                  <p className="mt-1 text-sm text-[#09090B] dark:text-[#E4E4E7]">{n.body}</p>
                 </div>
               ))}
             </div>
@@ -114,17 +114,17 @@ export function HabitsScreen() {
         <Card>
           <SectionTitle title={`Recent habit logs (${state.habits.length})`} />
           {state.habits.length === 0 ? (
-            <p className="text-sm text-[#475569] dark:text-[#94A3B8]">
+            <p className="text-sm text-[#52525B] dark:text-[#A1A1AA]">
               Tap any category above to log a check-in.
             </p>
           ) : (
-            <div className="max-h-[320px] divide-y divide-[#E2E8F0] overflow-y-auto dark:divide-[#1E293B]">
+            <div className="max-h-[320px] divide-y divide-[#E4E4E7] overflow-y-auto dark:divide-[#222228]">
               {state.habits.slice(0, 12).map((h) => (
                 <div key={h.id} className="flex items-center justify-between py-2.5 text-sm first:pt-0 last:pb-0">
-                  <span className="font-medium text-[#0F172A] dark:text-[#F1F5F9]">
+                  <span className="font-medium text-[#09090B] dark:text-[#E4E4E7]">
                     {CATEGORY_META[h.category].label}
                   </span>
-                  <span className="font-mono-num text-xs text-[#475569] dark:text-[#94A3B8]">
+                  <span className="font-mono-num text-xs text-[#52525B] dark:text-[#A1A1AA]">
                     {new Date(h.at).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'})}
                   </span>
                 </div>

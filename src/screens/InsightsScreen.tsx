@@ -36,7 +36,7 @@ export function InsightsScreen() {
         <Card className="lg:col-span-5">
           <SectionTitle title="Category share" />
           {insights.slices.length === 0 ? (
-            <p className="py-10 text-center text-sm text-[#475569] dark:text-[#94A3B8]">
+            <p className="py-10 text-center text-sm text-[#52525B] dark:text-[#A1A1AA]">
               Complete a focus block or log a habit to populate this chart.
             </p>
           ) : (
@@ -48,7 +48,7 @@ export function InsightsScreen() {
                   r={radius}
                   fill="none"
                   stroke="currentColor"
-                  className="text-[#E2E8F0] dark:text-[#1E293B]"
+                  className="text-[#E4E4E7] dark:text-[#222228]"
                   strokeWidth="14"
                 />
                 {insights.slices.map((s) => {
@@ -74,14 +74,14 @@ export function InsightsScreen() {
               <div className="w-full space-y-2 text-xs">
                 {insights.slices.map((s) => (
                   <div key={s.category} className="flex items-center justify-between gap-2">
-                    <span className="flex items-center gap-2 font-medium text-[#0F172A] dark:text-[#F1F5F9]">
+                    <span className="flex items-center gap-2 font-medium text-[#09090B] dark:text-[#E4E4E7]">
                       <span
                         className="h-2 w-2 rounded-full"
                         style={{backgroundColor: CATEGORY_META[s.category].color}}
                       />
                       {s.label}
                     </span>
-                    <span className="font-mono-num text-[#475569] dark:text-[#94A3B8]">
+                    <span className="font-mono-num text-[#52525B] dark:text-[#A1A1AA]">
                       {s.minutes}m / {s.completions}
                     </span>
                   </div>
@@ -105,16 +105,16 @@ export function InsightsScreen() {
                   <div className="flex h-36 w-full items-end justify-center gap-1">
                     <div
                       title={`Last week: ${lastScore}`}
-                      className="w-2.5 rounded-t bg-[#E2E8F0] dark:bg-[#1E293B]"
+                      className="w-2.5 rounded-t bg-[#E4E4E7] dark:bg-[#222228]"
                       style={{height: `${lastH}%`}}
                     />
                     <div
                       title={`This week: ${day.minutes}m, ${day.completions} completed`}
-                      className="w-3 rounded-t bg-[#2563EB] dark:bg-[#3B82F6]"
+                      className="w-3 rounded-t bg-[#09090B] dark:bg-white"
                       style={{height: `${thisH}%`}}
                     />
                   </div>
-                  <span className="text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
+                  <span className="text-xs font-medium text-[#52525B] dark:text-[#A1A1AA]">
                     {labels[idx]}
                   </span>
                 </div>
@@ -127,15 +127,15 @@ export function InsightsScreen() {
       <Card>
         <SectionTitle title={`Focus sessions (${state.sessions.length})`} />
         {state.sessions.length === 0 ? (
-          <p className="text-sm text-[#475569] dark:text-[#94A3B8]">No sessions logged yet.</p>
+          <p className="text-sm text-[#52525B] dark:text-[#A1A1AA]">No sessions logged yet.</p>
         ) : (
-          <div className="divide-y divide-[#E2E8F0] dark:divide-[#1E293B]">
+          <div className="divide-y divide-[#E4E4E7] dark:divide-[#222228]">
             {state.sessions.slice(0, 12).map((s) => (
               <div key={s.id} className="flex items-center justify-between py-2.5 text-sm first:pt-0 last:pb-0">
-                <span className="font-medium text-[#0F172A] dark:text-[#F1F5F9]">
+                <span className="font-medium text-[#09090B] dark:text-[#E4E4E7]">
                   {CATEGORY_META[s.category].label}
                 </span>
-                <span className="font-mono-num text-xs font-semibold text-[#475569] dark:text-[#94A3B8]">
+                <span className="font-mono-num text-xs font-semibold text-[#52525B] dark:text-[#A1A1AA]">
                   {s.minutes} min
                 </span>
               </div>

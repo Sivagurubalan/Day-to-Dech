@@ -1,19 +1,15 @@
 import React, {useMemo, useState} from 'react';
 import {
   AlertCircle,
-  ArrowRight,
   Briefcase,
   Clock,
-  Database,
   GraduationCap,
-  LayoutDashboard,
   Lightbulb,
   Lock,
   Mail,
   Plus,
   RefreshCw,
   Search,
-  Server,
   ShieldAlert,
   Sparkles,
   Star,
@@ -47,9 +43,9 @@ const CATEGORY_ICON: Record<EmailCategoryKey, React.ComponentType<{className?: s
 };
 
 const CATEGORY_ACCENT: Record<EmailCategoryKey, string> = {
-  work: 'text-[#2563EB] dark:text-[#3B82F6]',
-  personal: 'text-[#0D9488] dark:text-[#14B8A6]',
-  education: 'text-[#2563EB] dark:text-[#3B82F6]',
+  work: 'text-[#09090B] dark:text-white',
+  personal: 'text-[#27272A] dark:text-[#E4E4E7]',
+  education: 'text-[#09090B] dark:text-white',
   finance: 'text-[#16A34A] dark:text-[#22C55E]',
   promotions: 'text-[#D97706] dark:text-[#F59E0B]',
   spam: 'text-[#DC2626] dark:text-[#EF4444]',
@@ -75,51 +71,6 @@ function GoogleMark() {
         d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
       />
     </svg>
-  );
-}
-
-function WorkflowPipelineStrip({
-  isBusy,
-  hasAccount,
-  hasEmails,
-}: {
-  isBusy: boolean;
-  hasAccount: boolean;
-  hasEmails: boolean;
-}) {
-  const steps = [
-    {label: 'Gmail API', icon: Mail, active: hasAccount},
-    {label: 'Backend Processor', icon: Server, active: isBusy || hasEmails},
-    {label: 'AI Classifier', icon: Sparkles, active: isBusy || hasEmails},
-    {label: 'Priority & Category', icon: Tag, active: hasEmails},
-    {label: 'Database', icon: Database, active: hasEmails},
-    {label: 'Dashboard', icon: LayoutDashboard, active: hasEmails},
-  ];
-  return (
-    <div className="rounded-xl border border-[#E2E8F0] bg-white/85 px-4 py-3 dark:border-[#1E293B] dark:bg-[#121826]/85">
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-2 text-[11px] font-medium">
-        {steps.map((step, idx) => {
-          const Icon = step.icon;
-          return (
-            <React.Fragment key={step.label}>
-              <span
-                className={`inline-flex items-center gap-1.5 rounded-md px-2 py-1 ${
-                  step.active
-                    ? 'bg-[#2563EB]/10 text-[#2563EB] dark:bg-[#3B82F6]/15 dark:text-[#3B82F6]'
-                    : 'bg-[#F8FAFC] text-[#475569] dark:bg-[#090D16] dark:text-[#94A3B8]'
-                }`}
-              >
-                <Icon className="h-3 w-3 shrink-0" />
-                {step.label}
-              </span>
-              {idx < steps.length - 1 ? (
-                <ArrowRight className="h-3 w-3 shrink-0 text-[#475569]/60 dark:text-[#94A3B8]/60" />
-              ) : null}
-            </React.Fragment>
-          );
-        })}
-      </div>
-    </div>
   );
 }
 
@@ -173,7 +124,7 @@ function InteractiveEmailRow({
       {showShortcuts ? (
         <div
           onClick={(e) => e.stopPropagation()}
-          className="dtd-grow-menu absolute right-1 top-2 z-20 flex flex-wrap items-center gap-1 rounded-xl border border-[#E2E8F0] bg-white p-1.5 shadow-lg dark:border-[#1E293B] dark:bg-[#121826]"
+          className="dtd-grow-menu absolute right-1 top-2 z-20 flex flex-wrap items-center gap-1 rounded-xl border border-[#E4E4E7] bg-white p-1.5 shadow-lg dark:border-[#222228] dark:bg-[#0E0E11]"
         >
           <button
             type="button"
@@ -181,7 +132,7 @@ function InteractiveEmailRow({
               onToggleRead();
               onCloseShortcuts();
             }}
-            className="dtd-tap cursor-pointer rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#0F172A] hover:bg-[#F8FAFC] dark:text-[#F1F5F9] dark:hover:bg-[#1E293B]"
+            className="dtd-tap cursor-pointer rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#09090B] hover:bg-[#F4F4F5] dark:text-[#E4E4E7] dark:hover:bg-[#222228]"
           >
             {email.read ? 'Mark unread' : 'Mark read'}
           </button>
@@ -204,7 +155,7 @@ function InteractiveEmailRow({
               else onMarkSpam();
               onCloseShortcuts();
             }}
-            className="dtd-tap cursor-pointer rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#475569] hover:bg-[#F8FAFC] dark:text-[#94A3B8] dark:hover:bg-[#1E293B]"
+            className="dtd-tap cursor-pointer rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#52525B] hover:bg-[#F4F4F5] dark:text-[#A1A1AA] dark:hover:bg-[#222228]"
           >
             {isSpam ? 'Not spam' : 'Spam'}
           </button>
@@ -222,7 +173,7 @@ function InteractiveEmailRow({
             type="button"
             aria-label="Close shortcuts"
             onClick={onCloseShortcuts}
-            className="dtd-tap inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-[#475569] hover:bg-[#F8FAFC] dark:text-[#94A3B8] dark:hover:bg-[#1E293B]"
+            className="dtd-tap inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-[#52525B] hover:bg-[#F4F4F5] dark:text-[#A1A1AA] dark:hover:bg-[#222228]"
           >
             <X className="h-3.5 w-3.5" />
           </button>
@@ -462,8 +413,6 @@ export function InboxScreen() {
           subtitle="Connect Gmail securely to classify messages into Work, Personal, Education, Finance, Promotions, and Spam with High, Medium, or Low priority and clear importance explanations."
         />
 
-        <WorkflowPipelineStrip isBusy={isBusy || connecting} hasAccount={false} hasEmails={false} />
-
         {emailError ? (
           <div className="space-y-3 rounded-xl border border-[#DC2626]/35 bg-[#DC2626]/8 px-4 py-3 text-sm text-[#DC2626] dark:border-[#EF4444]/40 dark:bg-[#EF4444]/12 dark:text-[#EF4444]">
             <div className="flex items-start justify-between gap-3">
@@ -481,38 +430,38 @@ export function InboxScreen() {
               </button>
             </div>
             {emailError.toLowerCase().includes('test user') ? (
-              <div className="rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] p-3 text-xs leading-relaxed text-[#0F172A] dark:border-[#1E293B] dark:bg-[#121826] dark:text-[#F1F5F9]">
+              <div className="rounded-lg border border-[#E4E4E7] bg-[#FFFFFF] p-3 text-xs leading-relaxed text-[#09090B] dark:border-[#222228] dark:bg-[#0E0E11] dark:text-[#E4E4E7]">
                 <p className="font-semibold">How to fix Google&apos;s &ldquo;Access blocked&rdquo; error:</p>
-                <ol className="mt-1.5 list-decimal space-y-1 pl-4 text-[#475569] dark:text-[#94A3B8]">
+                <ol className="mt-1.5 list-decimal space-y-1 pl-4 text-[#52525B] dark:text-[#A1A1AA]">
                   <li>
                     Open Google Cloud Console and select project{' '}
-                    <span className="font-mono font-medium text-[#0F172A] dark:text-[#F1F5F9]">
+                    <span className="font-mono font-medium text-[#09090B] dark:text-[#E4E4E7]">
                       gen-lang-client-0792365231
                     </span>
                     .
                   </li>
                   <li>
-                    Go to <span className="font-medium text-[#0F172A] dark:text-[#F1F5F9]">Google Auth Platform → Audience</span> (or{' '}
-                    <span className="font-medium text-[#0F172A] dark:text-[#F1F5F9]">OAuth consent screen</span>) →{' '}
-                    <span className="font-medium text-[#0F172A] dark:text-[#F1F5F9]">Test users</span> and add your Gmail address.
+                    Go to <span className="font-medium text-[#09090B] dark:text-[#E4E4E7]">Google Auth Platform → Audience</span> (or{' '}
+                    <span className="font-medium text-[#09090B] dark:text-[#E4E4E7]">OAuth consent screen</span>) →{' '}
+                    <span className="font-medium text-[#09090B] dark:text-[#E4E4E7]">Test users</span> and add your Gmail address.
                   </li>
                   <li>
-                    Save, wait 1–2 minutes, then click <span className="font-medium text-[#0F172A] dark:text-[#F1F5F9]">Connect Gmail</span> again (click{' '}
-                    <span className="font-medium text-[#0F172A] dark:text-[#F1F5F9]">Continue</span> on the unverified-app notice). Or use the{' '}
-                    <span className="font-medium text-[#0F172A] dark:text-[#F1F5F9]">Analyze an email right now</span> panel beside this.
+                    Save, wait 1–2 minutes, then click <span className="font-medium text-[#09090B] dark:text-[#E4E4E7]">Connect Gmail</span> again (click{' '}
+                    <span className="font-medium text-[#09090B] dark:text-[#E4E4E7]">Continue</span> on the unverified-app notice). Or use the{' '}
+                    <span className="font-medium text-[#09090B] dark:text-[#E4E4E7]">Analyze an email right now</span> panel beside this.
                   </li>
                 </ol>
               </div>
             ) : null}
             {emailError.toLowerCase().includes('pop-up') || emailError.toLowerCase().includes('popup') ? (
-              <div className="rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] p-3 text-xs leading-relaxed text-[#0F172A] dark:border-[#1E293B] dark:bg-[#121826] dark:text-[#F1F5F9]">
+              <div className="rounded-lg border border-[#E4E4E7] bg-[#FFFFFF] p-3 text-xs leading-relaxed text-[#09090B] dark:border-[#222228] dark:bg-[#0E0E11] dark:text-[#E4E4E7]">
                 <p className="font-semibold">How to allow the Google sign-in popup:</p>
-                <ol className="mt-1.5 list-decimal space-y-1 pl-4 text-[#475569] dark:text-[#94A3B8]">
+                <ol className="mt-1.5 list-decimal space-y-1 pl-4 text-[#52525B] dark:text-[#A1A1AA]">
                   <li>
-                    Click the <span className="font-medium text-[#0F172A] dark:text-[#F1F5F9]">pop-up blocked</span> icon on the right side of your browser address bar.
+                    Click the <span className="font-medium text-[#09090B] dark:text-[#E4E4E7]">pop-up blocked</span> icon on the right side of your browser address bar.
                   </li>
                   <li>
-                    Select <span className="font-medium text-[#0F172A] dark:text-[#F1F5F9]">Always allow pop-ups and redirects</span> for this site, then click <span className="font-medium text-[#0F172A] dark:text-[#F1F5F9]">Done</span>.
+                    Select <span className="font-medium text-[#09090B] dark:text-[#E4E4E7]">Always allow pop-ups and redirects</span> for this site, then click <span className="font-medium text-[#09090B] dark:text-[#E4E4E7]">Done</span>.
                   </li>
                   <li>
                     If you are viewing inside an embedded preview, open the app directly in a new browser tab so Google can complete sign-in cleanly.
@@ -526,23 +475,23 @@ export function InboxScreen() {
               </div>
             ) : null}
             {emailError.toLowerCase().includes('gmail api') ? (
-              <div className="rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] p-3 text-xs leading-relaxed text-[#0F172A] dark:border-[#1E293B] dark:bg-[#121826] dark:text-[#F1F5F9]">
+              <div className="rounded-lg border border-[#E4E4E7] bg-[#FFFFFF] p-3 text-xs leading-relaxed text-[#09090B] dark:border-[#222228] dark:bg-[#0E0E11] dark:text-[#E4E4E7]">
                 <p className="font-semibold">Quick checklist to fix Gmail API access:</p>
-                <ol className="mt-1.5 list-decimal space-y-1 pl-4 text-[#475569] dark:text-[#94A3B8]">
+                <ol className="mt-1.5 list-decimal space-y-1 pl-4 text-[#52525B] dark:text-[#A1A1AA]">
                   <li>
                     In Google Cloud Console (project{' '}
-                    <span className="font-mono font-medium text-[#0F172A] dark:text-[#F1F5F9]">
+                    <span className="font-mono font-medium text-[#09090B] dark:text-[#E4E4E7]">
                       gen-lang-client-0792365231
                     </span>
-                    ), open <span className="font-medium text-[#0F172A] dark:text-[#F1F5F9]">APIs &amp; Services → Library</span>, search for{' '}
-                    <span className="font-medium text-[#0F172A] dark:text-[#F1F5F9]">Gmail API</span>, and click{' '}
-                    <span className="font-medium text-[#0F172A] dark:text-[#F1F5F9]">Enable</span>.
+                    ), open <span className="font-medium text-[#09090B] dark:text-[#E4E4E7]">APIs &amp; Services → Library</span>, search for{' '}
+                    <span className="font-medium text-[#09090B] dark:text-[#E4E4E7]">Gmail API</span>, and click{' '}
+                    <span className="font-medium text-[#09090B] dark:text-[#E4E4E7]">Enable</span>.
                   </li>
                   <li>
-                    When connecting Gmail, make sure the <span className="font-medium text-[#0F172A] dark:text-[#F1F5F9]">View your email messages and settings</span> checkbox is checked before clicking Continue.
+                    When connecting Gmail, make sure the <span className="font-medium text-[#09090B] dark:text-[#E4E4E7]">View your email messages and settings</span> checkbox is checked before clicking Continue.
                   </li>
                   <li>
-                    Wait 1–2 minutes after enabling the API, then click <span className="font-medium text-[#0F172A] dark:text-[#F1F5F9]">Connect Gmail</span> again.
+                    Wait 1–2 minutes after enabling the API, then click <span className="font-medium text-[#09090B] dark:text-[#E4E4E7]">Connect Gmail</span> again.
                   </li>
                 </ol>
               </div>
@@ -554,18 +503,18 @@ export function InboxScreen() {
           <Card className="flex flex-col justify-between">
             <div>
               <SectionTitle title="Connect your Gmail account" icon={<Mail className="h-4 w-4" />} />
-              <p className="text-sm leading-relaxed text-[#475569] dark:text-[#94A3B8]">
-                Day-to-Dech reads your inbox securely in read-only mode, runs each email through the
+              <p className="text-sm leading-relaxed text-[#52525B] dark:text-[#A1A1AA]">
+                Day-2-Dech reads your inbox securely in read-only mode, runs each email through the
                 AI Classification Engine to detect sender intent, deadlines, and urgency, saves
                 results to your database, and separates important mail from categories.
               </p>
-              <ul className="mt-4 space-y-2 text-xs text-[#475569] dark:text-[#94A3B8]">
+              <ul className="mt-4 space-y-2 text-xs text-[#52525B] dark:text-[#A1A1AA]">
                 <li className="flex items-center gap-2">
-                  <Sparkles className="h-3.5 w-3.5 text-[#2563EB] dark:text-[#3B82F6]" />
+                  <Sparkles className="h-3.5 w-3.5 text-[#09090B] dark:text-white" />
                   Automatic sorting: Work, Personal, Education, Finance, Promotions, Spam
                 </li>
                 <li className="flex items-center gap-2">
-                  <Lightbulb className="h-3.5 w-3.5 text-[#0D9488] dark:text-[#14B8A6]" />
+                  <Lightbulb className="h-3.5 w-3.5 text-[#27272A] dark:text-[#E4E4E7]" />
                   Explains clearly why each email is marked important
                 </li>
                 <li className="flex items-center gap-2">
@@ -580,7 +529,7 @@ export function InboxScreen() {
                 type="button"
                 disabled={connecting || isBusy}
                 onClick={() => void handleConnectGmail()}
-                className="flex h-11 w-full cursor-pointer items-center justify-center gap-2.5 rounded-lg border border-[#E2E8F0] bg-white px-4 text-sm font-semibold text-[#0F172A] shadow-xs transition-colors hover:bg-[#F8FAFC] disabled:cursor-not-allowed disabled:opacity-60 dark:border-[#334155] dark:bg-[#182235] dark:text-[#F1F5F9] dark:hover:bg-[#1E293B]"
+                className="flex h-11 w-full cursor-pointer items-center justify-center gap-2.5 rounded-lg border border-[#E4E4E7] bg-white px-4 text-sm font-semibold text-[#09090B] shadow-xs transition-colors hover:bg-[#F4F4F5] disabled:cursor-not-allowed disabled:opacity-60 dark:border-[#32323A] dark:bg-[#16161A] dark:text-[#E4E4E7] dark:hover:bg-[#222228]"
               >
                 <GoogleMark />
                 {connecting || isSyncingGmail ? 'Connecting & analyzing Gmail…' : 'Connect Gmail with Google'}
@@ -590,9 +539,9 @@ export function InboxScreen() {
 
           <Card>
             <SectionTitle title="Or analyze an email right now" icon={<Plus className="h-4 w-4" />} />
-            <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
-              Paste any email sender, subject, and message body to run it through the exact same
-              backend AI classification and database pipeline.
+            <p className="text-xs text-[#52525B] dark:text-[#A1A1AA]">
+              Paste any email sender, subject, and message body to classify its priority and
+              category automatically.
             </p>
             <form onSubmit={(e) => void handleClassifyNew(e)} className="mt-4 space-y-3">
               <input
@@ -600,7 +549,7 @@ export function InboxScreen() {
                 value={sender}
                 onChange={(e) => setSender(e.target.value)}
                 placeholder="Sender (e.g. manager@company.com)"
-                className="h-10 w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 text-sm text-[#0F172A] focus:border-[#2563EB] focus:outline-none dark:border-[#1E293B] dark:bg-[#090D16] dark:text-[#F1F5F9]"
+                className="h-10 w-full rounded-lg border border-[#E4E4E7] bg-[#F4F4F5] px-3.5 text-sm text-[#09090B] focus:border-[#09090B] focus:outline-none dark:border-[#222228] dark:bg-[#09090B] dark:text-[#E4E4E7]"
               />
               <input
                 type="text"
@@ -608,14 +557,14 @@ export function InboxScreen() {
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
                 placeholder="Email subject"
-                className="h-10 w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 text-sm text-[#0F172A] focus:border-[#2563EB] focus:outline-none dark:border-[#1E293B] dark:bg-[#090D16] dark:text-[#F1F5F9]"
+                className="h-10 w-full rounded-lg border border-[#E4E4E7] bg-[#F4F4F5] px-3.5 text-sm text-[#09090B] focus:border-[#09090B] focus:outline-none dark:border-[#222228] dark:bg-[#09090B] dark:text-[#E4E4E7]"
               />
               <textarea
                 rows={4}
                 value={fullBody}
                 onChange={(e) => setFullBody(e.target.value)}
                 placeholder="Paste the email content here..."
-                className="w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-[#0F172A] focus:border-[#2563EB] focus:outline-none dark:border-[#1E293B] dark:bg-[#090D16] dark:text-[#F1F5F9]"
+                className="w-full rounded-lg border border-[#E4E4E7] bg-[#F4F4F5] px-3.5 py-2.5 text-sm text-[#09090B] focus:border-[#09090B] focus:outline-none dark:border-[#222228] dark:bg-[#09090B] dark:text-[#E4E4E7]"
               />
               <Button type="submit" tone="primary" className="w-full" disabled={submitting || isBusy}>
                 {submitting ? 'Analyzing with AI…' : 'Analyze & save to dashboard'}
@@ -664,7 +613,7 @@ export function InboxScreen() {
                 type="button"
                 disabled={connecting || isBusy}
                 onClick={() => void handleConnectGmail()}
-                className="inline-flex h-8 cursor-pointer items-center gap-2 rounded-lg border border-[#E2E8F0] bg-white px-3 text-xs font-semibold text-[#0F172A] transition-colors hover:bg-[#F8FAFC] disabled:opacity-60 dark:border-[#334155] dark:bg-[#182235] dark:text-[#F1F5F9] dark:hover:bg-[#1E293B]"
+                className="inline-flex h-8 cursor-pointer items-center gap-2 rounded-lg border border-[#E4E4E7] bg-white px-3 text-xs font-semibold text-[#09090B] transition-colors hover:bg-[#F4F4F5] disabled:opacity-60 dark:border-[#32323A] dark:bg-[#16161A] dark:text-[#E4E4E7] dark:hover:bg-[#222228]"
               >
                 <GoogleMark />
                 {connecting ? 'Connecting…' : gmailNeedsReauth ? 'Reconnect Gmail' : 'Connect Gmail'}
@@ -708,12 +657,6 @@ export function InboxScreen() {
         }
       />
 
-      <WorkflowPipelineStrip
-        isBusy={isBusy}
-        hasAccount={gmailConnected || Boolean(state.account)}
-        hasEmails={state.emails.length > 0}
-      />
-
       {/* Inline Error / Re-auth Banner */}
       {emailError ? (
         <div className="space-y-3 rounded-xl border border-[#DC2626]/35 bg-[#DC2626]/8 px-4 py-3 text-sm text-[#DC2626] dark:border-[#EF4444]/40 dark:bg-[#EF4444]/12 dark:text-[#EF4444]">
@@ -739,37 +682,37 @@ export function InboxScreen() {
             </div>
           </div>
           {emailError.toLowerCase().includes('test user') ? (
-            <div className="rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] p-3 text-xs leading-relaxed text-[#0F172A] dark:border-[#1E293B] dark:bg-[#121826] dark:text-[#F1F5F9]">
+            <div className="rounded-lg border border-[#E4E4E7] bg-[#FFFFFF] p-3 text-xs leading-relaxed text-[#09090B] dark:border-[#222228] dark:bg-[#0E0E11] dark:text-[#E4E4E7]">
               <p className="font-semibold">How to fix Google&apos;s &ldquo;Access blocked&rdquo; error:</p>
-              <ol className="mt-1.5 list-decimal space-y-1 pl-4 text-[#475569] dark:text-[#94A3B8]">
+              <ol className="mt-1.5 list-decimal space-y-1 pl-4 text-[#52525B] dark:text-[#A1A1AA]">
                 <li>
                   Open Google Cloud Console and select project{' '}
-                  <span className="font-mono font-medium text-[#0F172A] dark:text-[#F1F5F9]">
+                  <span className="font-mono font-medium text-[#09090B] dark:text-[#E4E4E7]">
                     gen-lang-client-0792365231
                   </span>
                   .
                 </li>
                 <li>
-                  Go to <span className="font-medium text-[#0F172A] dark:text-[#F1F5F9]">Google Auth Platform → Audience</span> (or{' '}
-                  <span className="font-medium text-[#0F172A] dark:text-[#F1F5F9]">OAuth consent screen</span>) →{' '}
-                  <span className="font-medium text-[#0F172A] dark:text-[#F1F5F9]">Test users</span> and add your Gmail address.
+                  Go to <span className="font-medium text-[#09090B] dark:text-[#E4E4E7]">Google Auth Platform → Audience</span> (or{' '}
+                  <span className="font-medium text-[#09090B] dark:text-[#E4E4E7]">OAuth consent screen</span>) →{' '}
+                  <span className="font-medium text-[#09090B] dark:text-[#E4E4E7]">Test users</span> and add your Gmail address.
                 </li>
                 <li>
-                  Save, wait 1–2 minutes, then click <span className="font-medium text-[#0F172A] dark:text-[#F1F5F9]">Connect Gmail</span> again (or click{' '}
-                  <span className="font-medium text-[#0F172A] dark:text-[#F1F5F9]">Analyze email</span> to paste messages directly).
+                  Save, wait 1–2 minutes, then click <span className="font-medium text-[#09090B] dark:text-[#E4E4E7]">Connect Gmail</span> again (or click{' '}
+                  <span className="font-medium text-[#09090B] dark:text-[#E4E4E7]">Analyze email</span> to paste messages directly).
                 </li>
               </ol>
             </div>
           ) : null}
           {emailError.toLowerCase().includes('pop-up') || emailError.toLowerCase().includes('popup') ? (
-            <div className="rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] p-3 text-xs leading-relaxed text-[#0F172A] dark:border-[#1E293B] dark:bg-[#121826] dark:text-[#F1F5F9]">
+            <div className="rounded-lg border border-[#E4E4E7] bg-[#FFFFFF] p-3 text-xs leading-relaxed text-[#09090B] dark:border-[#222228] dark:bg-[#0E0E11] dark:text-[#E4E4E7]">
               <p className="font-semibold">How to allow the Google sign-in popup:</p>
-              <ol className="mt-1.5 list-decimal space-y-1 pl-4 text-[#475569] dark:text-[#94A3B8]">
+              <ol className="mt-1.5 list-decimal space-y-1 pl-4 text-[#52525B] dark:text-[#A1A1AA]">
                 <li>
-                  Click the <span className="font-medium text-[#0F172A] dark:text-[#F1F5F9]">pop-up blocked</span> icon in your browser address bar.
+                  Click the <span className="font-medium text-[#09090B] dark:text-[#E4E4E7]">pop-up blocked</span> icon in your browser address bar.
                 </li>
                 <li>
-                  Choose <span className="font-medium text-[#0F172A] dark:text-[#F1F5F9]">Always allow pop-ups</span> for this site and click <span className="font-medium text-[#0F172A] dark:text-[#F1F5F9]">Done</span>.
+                  Choose <span className="font-medium text-[#09090B] dark:text-[#E4E4E7]">Always allow pop-ups</span> for this site and click <span className="font-medium text-[#09090B] dark:text-[#E4E4E7]">Done</span>.
                 </li>
                 <li>
                   If inside an embedded preview, open the app directly in a new browser tab and try again.
@@ -783,23 +726,23 @@ export function InboxScreen() {
             </div>
           ) : null}
           {emailError.toLowerCase().includes('gmail api') ? (
-            <div className="rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] p-3 text-xs leading-relaxed text-[#0F172A] dark:border-[#1E293B] dark:bg-[#121826] dark:text-[#F1F5F9]">
+            <div className="rounded-lg border border-[#E4E4E7] bg-[#FFFFFF] p-3 text-xs leading-relaxed text-[#09090B] dark:border-[#222228] dark:bg-[#0E0E11] dark:text-[#E4E4E7]">
               <p className="font-semibold">Quick checklist to fix Gmail API access:</p>
-              <ol className="mt-1.5 list-decimal space-y-1 pl-4 text-[#475569] dark:text-[#94A3B8]">
+              <ol className="mt-1.5 list-decimal space-y-1 pl-4 text-[#52525B] dark:text-[#A1A1AA]">
                 <li>
                   In Google Cloud Console (project{' '}
-                  <span className="font-mono font-medium text-[#0F172A] dark:text-[#F1F5F9]">
+                  <span className="font-mono font-medium text-[#09090B] dark:text-[#E4E4E7]">
                     gen-lang-client-0792365231
                   </span>
-                  ), open <span className="font-medium text-[#0F172A] dark:text-[#F1F5F9]">APIs &amp; Services → Library</span>, search for{' '}
-                  <span className="font-medium text-[#0F172A] dark:text-[#F1F5F9]">Gmail API</span>, and click{' '}
-                  <span className="font-medium text-[#0F172A] dark:text-[#F1F5F9]">Enable</span>.
+                  ), open <span className="font-medium text-[#09090B] dark:text-[#E4E4E7]">APIs &amp; Services → Library</span>, search for{' '}
+                  <span className="font-medium text-[#09090B] dark:text-[#E4E4E7]">Gmail API</span>, and click{' '}
+                  <span className="font-medium text-[#09090B] dark:text-[#E4E4E7]">Enable</span>.
                 </li>
                 <li>
-                  When connecting Gmail, make sure the <span className="font-medium text-[#0F172A] dark:text-[#F1F5F9]">View your email messages and settings</span> checkbox is checked before clicking Continue.
+                  When connecting Gmail, make sure the <span className="font-medium text-[#09090B] dark:text-[#E4E4E7]">View your email messages and settings</span> checkbox is checked before clicking Continue.
                 </li>
                 <li>
-                  Wait 1–2 minutes after enabling the API, then click <span className="font-medium text-[#0F172A] dark:text-[#F1F5F9]">Sync Gmail</span> or <span className="font-medium text-[#0F172A] dark:text-[#F1F5F9]">Reconnect Gmail</span>.
+                  Wait 1–2 minutes after enabling the API, then click <span className="font-medium text-[#09090B] dark:text-[#E4E4E7]">Sync Gmail</span> or <span className="font-medium text-[#09090B] dark:text-[#E4E4E7]">Reconnect Gmail</span>.
                 </li>
               </ol>
             </div>
@@ -814,7 +757,7 @@ export function InboxScreen() {
           label="Important emails"
           value={totalImportantCount}
           sub="With AI explanation"
-          accent="var(--dtd-primary, #2563EB)"
+          accent="var(--dtd-primary, #09090B)"
         />
         <StatTile
           label="High priority"
@@ -842,8 +785,8 @@ export function InboxScreen() {
                   onClick={() => setAddMode('single')}
                   className={`cursor-pointer rounded-md px-2.5 py-1 font-medium ${
                     addMode === 'single'
-                      ? 'bg-[#2563EB]/10 text-[#2563EB] dark:bg-[#3B82F6]/15 dark:text-[#3B82F6]'
-                      : 'text-[#475569] hover:text-[#0F172A] dark:text-[#94A3B8]'
+                      ? 'bg-[#09090B]/10 text-[#09090B] dark:bg-white/15 dark:text-white'
+                      : 'text-[#52525B] hover:text-[#09090B] dark:text-[#A1A1AA]'
                   }`}
                 >
                   Single email
@@ -853,8 +796,8 @@ export function InboxScreen() {
                   onClick={() => setAddMode('bulk')}
                   className={`cursor-pointer rounded-md px-2.5 py-1 font-medium ${
                     addMode === 'bulk'
-                      ? 'bg-[#2563EB]/10 text-[#2563EB] dark:bg-[#3B82F6]/15 dark:text-[#3B82F6]'
-                      : 'text-[#475569] hover:text-[#0F172A] dark:text-[#94A3B8]'
+                      ? 'bg-[#09090B]/10 text-[#09090B] dark:bg-white/15 dark:text-white'
+                      : 'text-[#52525B] hover:text-[#09090B] dark:text-[#A1A1AA]'
                   }`}
                 >
                   Bulk paste
@@ -870,7 +813,7 @@ export function InboxScreen() {
                   value={sender}
                   onChange={(e) => setSender(e.target.value)}
                   placeholder="Sender (e.g. professor@university.edu)"
-                  className="h-10 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 text-sm text-[#0F172A] focus:border-[#2563EB] focus:outline-none dark:border-[#1E293B] dark:bg-[#090D16] dark:text-[#F1F5F9]"
+                  className="h-10 rounded-lg border border-[#E4E4E7] bg-[#F4F4F5] px-3.5 text-sm text-[#09090B] focus:border-[#09090B] focus:outline-none dark:border-[#222228] dark:bg-[#09090B] dark:text-[#E4E4E7]"
                 />
                 <input
                   type="text"
@@ -878,14 +821,14 @@ export function InboxScreen() {
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
                   placeholder="Subject line"
-                  className="h-10 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 text-sm text-[#0F172A] focus:border-[#2563EB] focus:outline-none dark:border-[#1E293B] dark:bg-[#090D16] dark:text-[#F1F5F9]"
+                  className="h-10 rounded-lg border border-[#E4E4E7] bg-[#F4F4F5] px-3.5 text-sm text-[#09090B] focus:border-[#09090B] focus:outline-none dark:border-[#222228] dark:bg-[#09090B] dark:text-[#E4E4E7]"
                 />
                 <textarea
                   rows={5}
                   value={fullBody}
                   onChange={(e) => setFullBody(e.target.value)}
                   placeholder="Paste the complete email body to analyze sender, subject, deadlines, urgency, category, priority, and why it matters..."
-                  className="sm:col-span-2 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-[#0F172A] focus:border-[#2563EB] focus:outline-none dark:border-[#1E293B] dark:bg-[#090D16] dark:text-[#F1F5F9]"
+                  className="sm:col-span-2 rounded-lg border border-[#E4E4E7] bg-[#F4F4F5] px-3.5 py-2.5 text-sm text-[#09090B] focus:border-[#09090B] focus:outline-none dark:border-[#222228] dark:bg-[#09090B] dark:text-[#E4E4E7]"
                 />
               </div>
             ) : (
@@ -894,7 +837,7 @@ export function InboxScreen() {
                 value={bulkText}
                 onChange={(e) => setBulkText(e.target.value)}
                 placeholder={`Paste multiple emails separated by ---\n\nFrom: boss@company.com\nSubject: Project review due Friday\nPlease share feedback on the proposal...\n---\nFrom: billing@bank.com\nSubject: Monthly statement ready\nYour invoice is due next week...`}
-                className="w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 font-mono text-xs text-[#0F172A] focus:border-[#2563EB] focus:outline-none dark:border-[#1E293B] dark:bg-[#090D16] dark:text-[#F1F5F9]"
+                className="w-full rounded-lg border border-[#E4E4E7] bg-[#F4F4F5] px-3.5 py-2.5 font-mono text-xs text-[#09090B] focus:border-[#09090B] focus:outline-none dark:border-[#222228] dark:bg-[#09090B] dark:text-[#E4E4E7]"
               />
             )}
             <div className="flex justify-end gap-2">
@@ -913,20 +856,20 @@ export function InboxScreen() {
       <Card>
         <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
           <div className="relative md:col-span-5">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#475569] dark:text-[#94A3B8]" />
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#52525B] dark:text-[#A1A1AA]" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search subject, sender, reason, deadline..."
-              className="h-10 w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] pl-10 pr-4 text-sm text-[#0F172A] placeholder:text-[#475569]/70 focus:border-[#2563EB] focus:outline-none dark:border-[#1E293B] dark:bg-[#090D16] dark:text-[#F1F5F9]"
+              className="h-10 w-full rounded-lg border border-[#E4E4E7] bg-[#F4F4F5] pl-10 pr-4 text-sm text-[#09090B] placeholder:text-[#52525B]/70 focus:border-[#09090B] focus:outline-none dark:border-[#222228] dark:bg-[#09090B] dark:text-[#E4E4E7]"
             />
           </div>
           <select
             aria-label="Filter by priority"
             value={priorityFilter}
             onChange={(e) => setPriorityFilter(e.target.value as 'all' | EmailPriorityLevel)}
-            className="h-10 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 text-sm text-[#0F172A] focus:border-[#2563EB] focus:outline-none md:col-span-3 dark:border-[#1E293B] dark:bg-[#090D16] dark:text-[#F1F5F9]"
+            className="h-10 rounded-lg border border-[#E4E4E7] bg-[#F4F4F5] px-3 text-sm text-[#09090B] focus:border-[#09090B] focus:outline-none md:col-span-3 dark:border-[#222228] dark:bg-[#09090B] dark:text-[#E4E4E7]"
           >
             <option value="all">All priorities</option>
             <option value="High">High priority</option>
@@ -937,7 +880,7 @@ export function InboxScreen() {
             aria-label="Filter by sender"
             value={senderFilter}
             onChange={(e) => setSenderFilter(e.target.value)}
-            className="h-10 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 text-sm text-[#0F172A] focus:border-[#2563EB] focus:outline-none md:col-span-4 dark:border-[#1E293B] dark:bg-[#090D16] dark:text-[#F1F5F9]"
+            className="h-10 rounded-lg border border-[#E4E4E7] bg-[#F4F4F5] px-3 text-sm text-[#09090B] focus:border-[#09090B] focus:outline-none md:col-span-4 dark:border-[#222228] dark:bg-[#09090B] dark:text-[#E4E4E7]"
           >
             <option value="all">All senders ({uniqueSenders.length})</option>
             {uniqueSenders.map((s) => (
@@ -979,7 +922,7 @@ export function InboxScreen() {
                 setPriorityFilter('all');
                 setSenderFilter('all');
               }}
-              className="ml-auto cursor-pointer text-xs font-medium text-[#2563EB] hover:underline dark:text-[#3B82F6]"
+              className="ml-auto cursor-pointer text-xs font-medium text-[#09090B] hover:underline dark:text-white"
             >
               Clear filters
             </button>
@@ -991,10 +934,10 @@ export function InboxScreen() {
       {isLoadingEmails || (isSyncingGmail && state.emails.length === 0) ? (
         <Card>
           <div className="space-y-3 animate-pulse">
-            <div className="h-4 w-40 rounded bg-[#E2E8F0] dark:bg-[#1E293B]" />
-            <div className="h-16 rounded-lg bg-[#F8FAFC] dark:bg-[#090D16]" />
-            <div className="h-16 rounded-lg bg-[#F8FAFC] dark:bg-[#090D16]" />
-            <div className="h-16 rounded-lg bg-[#F8FAFC] dark:bg-[#090D16]" />
+            <div className="h-4 w-40 rounded bg-[#E4E4E7] dark:bg-[#222228]" />
+            <div className="h-16 rounded-lg bg-[#F4F4F5] dark:bg-[#09090B]" />
+            <div className="h-16 rounded-lg bg-[#F4F4F5] dark:bg-[#09090B]" />
+            <div className="h-16 rounded-lg bg-[#F4F4F5] dark:bg-[#09090B]" />
           </div>
         </Card>
       ) : (
@@ -1005,13 +948,13 @@ export function InboxScreen() {
               title={`Important Emails (${importantEmails.length})`}
               icon={<Star className="h-4 w-4 text-[#D97706] dark:text-[#F59E0B]" />}
               right={
-                <span className="text-xs text-[#475569] dark:text-[#94A3B8]">
+                <span className="text-xs text-[#52525B] dark:text-[#A1A1AA]">
                   Ranked by importance with AI explanation
                 </span>
               }
             />
             {importantEmails.length === 0 ? (
-              <div className="py-5 text-center text-sm text-[#475569] dark:text-[#94A3B8]">
+              <div className="py-5 text-center text-sm text-[#52525B] dark:text-[#A1A1AA]">
                 {state.emails.length === 0
                   ? 'No emails synced yet. Click Sync Gmail or Analyze email to get started.'
                   : hasActiveFilters
@@ -1019,7 +962,7 @@ export function InboxScreen() {
                     : 'No urgent or high-importance emails detected right now.'}
               </div>
             ) : (
-              <div className="divide-y divide-[#E2E8F0] dark:divide-[#1E293B]">
+              <div className="divide-y divide-[#E4E4E7] dark:divide-[#222228]">
                 {importantEmails.map((m) => {
                   const catKey = normalizeCategoryKey(m.categoryKey ?? m.categoryId);
                   const priority = priorityFromEmail(m);
@@ -1044,7 +987,7 @@ export function InboxScreen() {
                       onDelete={() => {
                         void deleteEmail(m.id).then((res) => showToast(res.message));
                       }}
-                      className="rounded-lg py-4 px-1 first:pt-0 last:pb-0 transition-colors hover:bg-[#F8FAFC]/80 dark:hover:bg-[#090D16]/50"
+                      className="rounded-lg py-4 px-1 first:pt-0 last:pb-0 transition-colors hover:bg-[#F4F4F5]/80 dark:hover:bg-[#09090B]/50"
                     >
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div className="min-w-0 flex-1">
@@ -1052,8 +995,8 @@ export function InboxScreen() {
                             <span
                               className={`truncate text-sm ${
                                 m.read
-                                  ? 'font-medium text-[#475569] dark:text-[#94A3B8]'
-                                  : 'font-semibold text-[#0F172A] dark:text-[#F1F5F9]'
+                                  ? 'font-medium text-[#52525B] dark:text-[#A1A1AA]'
+                                  : 'font-semibold text-[#09090B] dark:text-[#E4E4E7]'
                               }`}
                             >
                               {m.subject}
@@ -1064,7 +1007,7 @@ export function InboxScreen() {
                             </span>
                           </div>
 
-                          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#475569] dark:text-[#94A3B8]">
+                          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#52525B] dark:text-[#A1A1AA]">
                             <span>{m.sender}</span>
                             {m.deadline ? (
                               <span className="font-medium text-[#DC2626] dark:text-[#EF4444]">
@@ -1080,8 +1023,8 @@ export function InboxScreen() {
                           </div>
 
                           {m.importanceReason ? (
-                            <p className="mt-2 flex items-start gap-1.5 rounded-lg bg-[#2563EB]/6 px-3 py-1.5 text-xs text-[#0F172A] dark:bg-[#3B82F6]/12 dark:text-[#F1F5F9]">
-                              <Lightbulb className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#2563EB] dark:text-[#3B82F6]" />
+                            <p className="mt-2 flex items-start gap-1.5 rounded-lg bg-[#09090B]/6 px-3 py-1.5 text-xs text-[#09090B] dark:bg-white/12 dark:text-[#E4E4E7]">
+                              <Lightbulb className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#09090B] dark:text-white" />
                               <span>
                                 <strong className="font-semibold">Why important:</strong>{' '}
                                 {m.importanceReason}
@@ -1104,10 +1047,10 @@ export function InboxScreen() {
                         </div>
 
                         <div className="shrink-0 text-right">
-                          <div className="font-mono-num text-sm font-bold text-[#2563EB] dark:text-[#3B82F6]">
+                          <div className="font-mono-num text-sm font-bold text-[#09090B] dark:text-white">
                             {m.importanceScore ?? 80}/100
                           </div>
-                          <div className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
+                          <div className="text-[11px] text-[#52525B] dark:text-[#A1A1AA]">
                             {new Date(m.receivedAt).toLocaleDateString()}
                           </div>
                         </div>
@@ -1121,7 +1064,7 @@ export function InboxScreen() {
 
           {/* SECTION 2: CATEGORY-WISE EMAILS (exact 6 categories) */}
           <div className="space-y-3">
-            <h2 className="font-display text-base font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+            <h2 className="font-display text-base font-semibold text-[#09090B] dark:text-[#E4E4E7]">
               Category-wise Emails
             </h2>
             <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
@@ -1159,18 +1102,18 @@ export function InboxScreen() {
                             Clear spam
                           </button>
                         ) : (
-                          <span className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
+                          <span className="text-[11px] text-[#52525B] dark:text-[#A1A1AA]">
                             {def.description.split(',')[0]}
                           </span>
                         )
                       }
                     />
                     {items.length === 0 ? (
-                      <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
+                      <p className="text-xs text-[#52525B] dark:text-[#A1A1AA]">
                         {hasActiveFilters ? 'No matches in this category.' : 'No emails in this category yet.'}
                       </p>
                     ) : (
-                      <div className="divide-y divide-[#E2E8F0] dark:divide-[#1E293B]">
+                      <div className="divide-y divide-[#E4E4E7] dark:divide-[#222228]">
                         {items.map((m) => {
                           const priority = priorityFromEmail(m);
                           return (
@@ -1194,21 +1137,21 @@ export function InboxScreen() {
                               onDelete={() => {
                                 void deleteEmail(m.id).then((res) => showToast(res.message));
                               }}
-                              className="rounded-lg py-3 px-1 first:pt-0 last:pb-0 transition-colors hover:bg-[#F8FAFC]/80 dark:hover:bg-[#090D16]/50"
+                              className="rounded-lg py-3 px-1 first:pt-0 last:pb-0 transition-colors hover:bg-[#F4F4F5]/80 dark:hover:bg-[#09090B]/50"
                             >
                               <div className="flex items-start justify-between gap-2">
                                 <span
                                   className={`text-sm ${
                                     m.read
-                                      ? 'text-[#475569] dark:text-[#94A3B8]'
-                                      : 'font-semibold text-[#0F172A] dark:text-[#F1F5F9]'
+                                      ? 'text-[#52525B] dark:text-[#A1A1AA]'
+                                      : 'font-semibold text-[#09090B] dark:text-[#E4E4E7]'
                                   }`}
                                 >
                                   {m.subject}
                                 </span>
                                 <Badge label={priority} tone={priorityTone(priority)} />
                               </div>
-                              <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-[#475569] dark:text-[#94A3B8]">
+                              <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-[#52525B] dark:text-[#A1A1AA]">
                                 <span className="truncate">{m.sender}</span>
                                 {m.deadline ? (
                                   <span className="font-medium text-[#D97706] dark:text-[#F59E0B]">
@@ -1216,7 +1159,7 @@ export function InboxScreen() {
                                   </span>
                                 ) : null}
                               </div>
-                              <p className="mt-1 line-clamp-2 text-xs text-[#475569] dark:text-[#94A3B8]">
+                              <p className="mt-1 line-clamp-2 text-xs text-[#52525B] dark:text-[#A1A1AA]">
                                 {m.importanceReason || m.summary || m.snippet}
                               </p>
                             </InteractiveEmailRow>
@@ -1275,8 +1218,8 @@ export function InboxScreen() {
                 title={`Clear ${spamCount} spam email${spamCount === 1 ? '' : 's'}?`}
                 icon={<Trash2 className="h-4 w-4 text-[#DC2626] dark:text-[#EF4444]" />}
               />
-              <p className="text-sm text-[#475569] dark:text-[#94A3B8]">
-                This removes all quarantined Spam entries from your Day-to-Dech dashboard database.
+              <p className="text-sm text-[#52525B] dark:text-[#A1A1AA]">
+                This removes all quarantined Spam entries from your Day-2-Dech dashboard database.
                 Your original Gmail mailbox will not be modified.
               </p>
               <div className="flex justify-end gap-2">
@@ -1315,8 +1258,8 @@ export function InboxScreen() {
                 title="Disconnect mailbox?"
                 icon={<Unlink className="h-4 w-4 text-[#D97706] dark:text-[#F59E0B]" />}
               />
-              <p className="text-sm text-[#475569] dark:text-[#94A3B8]">
-                This disconnects your active Gmail session from Day-to-Dech and locks the email
+              <p className="text-sm text-[#52525B] dark:text-[#A1A1AA]">
+                This disconnects your active Gmail session from Day-2-Dech and locks the email
                 vault. You can reconnect anytime.
               </p>
               <div className="flex justify-end gap-2">

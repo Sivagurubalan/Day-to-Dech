@@ -52,7 +52,7 @@ function FormattedMessage({text}: {text: string}) {
           return (
             <pre
               key={idx}
-              className="overflow-x-auto rounded-md border border-[#E2E8F0] bg-white p-3 font-mono text-xs leading-relaxed text-[#0F172A] dark:border-[#334155] dark:bg-[#090D16] dark:text-[#F1F5F9]"
+              className="overflow-x-auto rounded-md border border-[#E4E4E7] bg-white p-3 font-mono text-xs leading-relaxed text-[#09090B] dark:border-[#32323A] dark:bg-[#09090B] dark:text-[#E4E4E7]"
             >
               <code>{inner.trimEnd()}</code>
             </pre>
@@ -67,7 +67,7 @@ function FormattedMessage({text}: {text: string}) {
               if (/^[-*•]\s+/.test(trimmed)) {
                 return (
                   <div key={lIdx} className="flex gap-2 pl-1">
-                    <span className="select-none text-[#475569] dark:text-[#94A3B8]">•</span>
+                    <span className="select-none text-[#52525B] dark:text-[#A1A1AA]">•</span>
                     <span>{renderInlineFormatting(trimmed.replace(/^[-*•]\s+/, ''))}</span>
                   </div>
                 );
@@ -143,8 +143,8 @@ export function CompanionScreen() {
               aria-pressed={useWebSearch}
               className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
                 useWebSearch
-                  ? 'border-[#2563EB] bg-[#F1F5F9] text-[#2563EB] dark:border-[#3B82F6] dark:bg-[#3B82F6]/15 dark:text-[#3B82F6]'
-                  : 'border-[#E2E8F0] bg-white text-[#475569] dark:border-[#1E293B] dark:bg-[#121826] dark:text-[#94A3B8]'
+                  ? 'border-[#09090B] bg-[#E4E4E7] text-[#09090B] dark:border-white dark:bg-white/15 dark:text-white'
+                  : 'border-[#E4E4E7] bg-white text-[#52525B] dark:border-[#222228] dark:bg-[#0E0E11] dark:text-[#A1A1AA]'
               }`}
             >
               <Globe className="h-3.5 w-3.5" />
@@ -159,7 +159,7 @@ export function CompanionScreen() {
       />
 
       <Card className="flex flex-col">
-        <div className="mb-4 flex flex-wrap gap-1.5 border-b border-[#E2E8F0] pb-4 dark:border-[#1E293B]">
+        <div className="mb-4 flex flex-wrap gap-1.5 border-b border-[#E4E4E7] pb-4 dark:border-[#222228]">
           {QUICK_PROMPTS.map((prompt) => (
             <Chip key={prompt} label={prompt} onClick={() => void send(prompt)} />
           ))}
@@ -173,8 +173,8 @@ export function CompanionScreen() {
                 <div
                   className={`max-w-[88%] rounded-lg px-4 py-2.5 text-sm leading-relaxed sm:max-w-[78%] ${
                     isUser
-                      ? 'whitespace-pre-wrap bg-[#2563EB] text-white dark:bg-[#3B82F6] dark:text-white'
-                      : 'border border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] dark:border-[#1E293B] dark:bg-[#182235] dark:text-[#F1F5F9]'
+                      ? 'whitespace-pre-wrap bg-[#09090B] text-white dark:bg-white dark:text-[#09090B]'
+                      : 'border border-[#E4E4E7] bg-[#F4F4F5] text-[#09090B] dark:border-[#222228] dark:bg-[#16161A] dark:text-[#E4E4E7]'
                   }`}
                 >
                   {isUser ? msg.text : <FormattedMessage text={msg.text || '…'} />}
@@ -196,7 +196,7 @@ export function CompanionScreen() {
                           href={src.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-0.5 text-[#2563EB] hover:underline dark:text-[#3B82F6]"
+                          className="inline-flex items-center gap-0.5 text-[#09090B] hover:underline dark:text-white"
                         >
                           <Globe className="h-3 w-3 shrink-0" />
                           <span className="max-w-[180px] truncate">{src.title || host}</span>
@@ -208,7 +208,7 @@ export function CompanionScreen() {
 
                 {/* Subtle metadata + actions row for assistant replies */}
                 {!isUser && msg.text ? (
-                  <div className="mt-1 flex flex-wrap items-center gap-3 text-[11px] text-[#475569] dark:text-[#94A3B8]">
+                  <div className="mt-1 flex flex-wrap items-center gap-3 text-[11px] text-[#52525B] dark:text-[#A1A1AA]">
                     <span>
                       {msg.engine === 'gemini' ? 'Gemini' : 'Local'}
                       {msg.webGrounded ? ' · Web verified' : ''}
@@ -219,7 +219,7 @@ export function CompanionScreen() {
                     <button
                       type="button"
                       onClick={() => void handleCopy(msg.id, msg.text)}
-                      className="inline-flex cursor-pointer items-center gap-1 hover:text-[#0F172A] dark:hover:text-white"
+                      className="inline-flex cursor-pointer items-center gap-1 hover:text-[#09090B] dark:hover:text-white"
                     >
                       {copiedId === msg.id ? (
                         <>
@@ -237,7 +237,7 @@ export function CompanionScreen() {
                       <button
                         type="button"
                         onClick={() => navigate(msg.suggestedRoute as TabKey)}
-                        className="inline-flex cursor-pointer items-center gap-0.5 font-semibold text-[#2563EB] hover:underline dark:text-[#3B82F6]"
+                        className="inline-flex cursor-pointer items-center gap-0.5 font-semibold text-[#09090B] hover:underline dark:text-white"
                       >
                         {msg.suggestedActionLabel}
                         <ArrowUpRight className="h-3 w-3" />
@@ -249,7 +249,7 @@ export function CompanionScreen() {
             );
           })}
           {showThinking ? (
-            <div className="text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
+            <div className="text-xs font-medium text-[#52525B] dark:text-[#A1A1AA]">
               Thinking…
             </div>
           ) : null}
@@ -257,7 +257,7 @@ export function CompanionScreen() {
         </div>
 
         <form
-          className="mt-4 flex items-end gap-2 border-t border-[#E2E8F0] pt-4 dark:border-[#1E293B]"
+          className="mt-4 flex items-end gap-2 border-t border-[#E4E4E7] pt-4 dark:border-[#222228]"
           onSubmit={(e) => {
             e.preventDefault();
             void send(input);
@@ -275,7 +275,7 @@ export function CompanionScreen() {
               }
             }}
             placeholder="Ask anything — science, coding, live news, math, or your day…"
-            className="min-h-[42px] max-h-[140px] flex-1 resize-none rounded-lg border border-[#CBD5E1] bg-white px-3.5 py-2.5 text-sm text-[#0F172A] placeholder:text-[#64748B] focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/25 dark:border-[#334155] dark:bg-[#090D16] dark:text-[#F1F5F9]"
+            className="min-h-[42px] max-h-[140px] flex-1 resize-none rounded-lg border border-[#D4D4D8] bg-white px-3.5 py-2.5 text-sm text-[#09090B] placeholder:text-[#71717A] focus:border-[#09090B] focus:outline-none focus:ring-2 focus:ring-[#09090B]/25 dark:border-[#32323A] dark:bg-[#09090B] dark:text-[#E4E4E7]"
           />
           {isCompanionStreaming ? (
             <Button type="button" tone="danger" onClick={stopCompanionStream}>

@@ -111,7 +111,7 @@ interface SessionRecord {
 }
 
 // Persistent server-side SQLite database (secret credential hashes & sessions never leave the server)
-const DB_DIR = path.resolve(__dirname, 'data');
+const DB_DIR = process.env.DATA_DIR?.trim() || path.resolve(__dirname, 'data');
 fs.mkdirSync(DB_DIR, {recursive: true, mode: 0o700});
 const DB_PATH = path.join(DB_DIR, 'daytodech.db');
 const authDb = new DatabaseSync(DB_PATH);

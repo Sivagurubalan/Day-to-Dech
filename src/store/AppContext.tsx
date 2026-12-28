@@ -459,6 +459,8 @@ export function AppProvider({children}: {children: React.ReactNode}) {
           headers: {'X-Requested-With': 'Day-to-Dech'},
         });
         if (!res.ok) return false;
+        const ct = res.headers.get('content-type') || '';
+        if (!ct.includes('application/json')) return false;
         const data = (await res.json()) as AuthSession;
         if (!cancelled && data?.user && data?.accessToken) {
           cookieRestored = true;
@@ -504,7 +506,7 @@ export function AppProvider({children}: {children: React.ReactNode}) {
               ...(accessToken ? {accessToken} : {}),
             }),
           });
-          if (apiRes.ok) {
+          if (apiRes.ok && (apiRes.headers.get('content-type') || '').includes('application/json')) {
             const data = (await apiRes.json()) as AuthSession;
             if (!cancelled && data?.user && data?.accessToken) {
               setSession({
@@ -602,6 +604,14 @@ export function AppProvider({children}: {children: React.ReactNode}) {
             confirmPassword: params.confirmPassword,
           }),
         });
+        const ct = apiRes.headers.get('content-type') || '';
+        if (!ct.includes('application/json')) {
+          return {
+            ok: false,
+            error:
+              'Backend server is not running on this host. Deploy the full site with Render, Railway, or AI Studio Publish to enable accounts.',
+          };
+        }
         const data = (await apiRes.json()) as AuthSession & {error?: string};
         if (!apiRes.ok) {
           return {ok: false, error: data.error || 'Could not create account.'};
@@ -638,6 +648,14 @@ export function AppProvider({children}: {children: React.ReactNode}) {
           password: params.password,
         }),
       });
+      const ct = apiRes.headers.get('content-type') || '';
+      if (!ct.includes('application/json')) {
+        return {
+          ok: false,
+          error:
+            'Backend server is not running on this host. Deploy the full site with Render, Railway, or AI Studio Publish to enable sign-in.',
+        };
+      }
       const data = (await apiRes.json()) as AuthSession & {error?: string};
       if (!apiRes.ok) {
         return {ok: false, error: data.error || 'Incorrect name or password.'};
@@ -673,6 +691,14 @@ export function AppProvider({children}: {children: React.ReactNode}) {
           idToken: googleRes.idToken,
         }),
       });
+      const ct = apiRes.headers.get('content-type') || '';
+      if (!ct.includes('application/json')) {
+        return {
+          ok: false,
+          error:
+            'Backend server is not running on this host. Deploy the full site with Render, Railway, or AI Studio Publish to enable Google sign-in.',
+        };
+      }
       const data = (await apiRes.json()) as AuthSession & {error?: string};
       if (!apiRes.ok) {
         return {ok: false, error: data.error || 'Could not verify Google sign-in.'};

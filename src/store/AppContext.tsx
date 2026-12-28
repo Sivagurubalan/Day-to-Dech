@@ -33,6 +33,7 @@ import {
 import {
   clearGoogleAccessToken,
   connectGmailAccess,
+  consumePendingGmailRedirect,
   formatGoogleAuthError,
   getGoogleAccessToken,
   initGoogleAuth,
@@ -515,6 +516,10 @@ export function AppProvider({children}: {children: React.ReactNode}) {
                 refreshToken: data.refreshToken || '',
                 expiresAt: data.expiresAt,
               });
+              if (accessToken && consumePendingGmailRedirect()) {
+                setGmailConnected(true);
+                setGmailNeedsReauth(false);
+              }
               setIsCheckingAuth(false);
               return;
             }
@@ -679,6 +684,9 @@ export function AppProvider({children}: {children: React.ReactNode}) {
     isManualLoginRef.current = true;
     try {
       const googleRes = await signInWithGoogle();
+      if (googleRes.redirected) {
+        return {ok: true};
+      }
       const apiRes = await fetch('/v1/auth/google-session', {
         method: 'POST',
         credentials: 'include',
@@ -1191,6 +1199,9 @@ export function AppProvider({children}: {children: React.ReactNode}) {
       setEmailError(null);
       try {
         const conn = await connectGmailAccess(preferredEmail);
+        if (conn.redirected) {
+          return {ok: true, message: 'Redirecting to Google to connect Gmail…'};
+        }
         setGmailConnected(true);
         setGmailNeedsReauth(false);
         const userId = session?.user.id ?? 'user_local';

@@ -1,6 +1,7 @@
 import React, {useMemo, useState} from 'react';
-import {AlertCircle, ArrowLeft, Check, Eye, EyeOff, Moon, Sun} from 'lucide-react';
+import {AlertCircle, ArrowLeft, Check, ExternalLink, Eye, EyeOff, Moon, Sun} from 'lucide-react';
 import {useApp} from '../store/AppContext';
+import {isEmbeddedWebView} from '../services/firebaseAuth';
 import {GlassShardHero} from './glass/GlassShardHero';
 import {WebsiteLanding} from './WebsiteLanding';
 import {BrandCrest} from './ui';
@@ -45,6 +46,7 @@ export function LoginDashboard() {
   const passwordsMismatch = confirmPassword.length > 0 && password !== confirmPassword;
 
   const isDark = resolvedTheme === 'dark';
+  const inWebView = useMemo(() => isEmbeddedWebView(), []);
 
   const switchMode = (next: AuthMode) => {
     setMode(next);
@@ -200,6 +202,25 @@ export function LoginDashboard() {
                   Allow pop-ups in your browser bar and retry, or sign in with your Name &amp; Password below.
                 </p>
               ) : null}
+            </div>
+          ) : null}
+
+          {inWebView ? (
+            <div className="mb-5 rounded-2xl border border-black/10 bg-black/[0.03] px-4 py-3 text-xs leading-relaxed text-[#09090B]/70 dark:border-white/10 dark:bg-white/[0.04] dark:text-white/65">
+              <p>
+                In-app browsers often block Google sign-in. For the smoothest login, use your{' '}
+                <span className="font-semibold text-[#09090B] dark:text-white">Name &amp; Password</span>{' '}
+                below or open this site in Chrome/Safari.
+              </p>
+              <a
+                href={typeof window !== 'undefined' ? window.location.origin : 'https://day-2-dech.onrender.com'}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-2 inline-flex items-center gap-1.5 font-semibold text-[#09090B] underline-offset-4 hover:underline dark:text-white"
+              >
+                <span>Open in browser</span>
+                <ExternalLink className="h-3.5 w-3.5" />
+              </a>
             </div>
           ) : null}
 
